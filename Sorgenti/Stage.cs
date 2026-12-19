@@ -1,0 +1,1 @@
+class Stage {static void Main(string[] a){Mesh.Generate(a[0],a[1],a[2],System.Console.WriteLine);}}

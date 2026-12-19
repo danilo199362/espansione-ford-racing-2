@@ -1,0 +1,183 @@
+FORD RACING 2    /    ESPANSIONE DLL 2.1 PER PATCH 25.1
+Revisione con generazione locale. Le DLL di gioco restano invariate.
+Se usi già la stessa versione non occorre reinstallare. Per installare
+usa i dati locali originali e conserva i backup. La compilazione richiede
+gli strumenti descritti in README.md. L'installazione automatica funziona
+offline e non richiede un'installazione separata di Python.
+
+Windows x64 con .NET Framework 4.8, Ford Racing 2 PC 2004
+
+NOVITÀ DELLA 2.1
+
+Il modulo della patch 25.1 attenua gli scatti degli altri piloti umani
+in LAN su tutte le auto e le piste. La 2.1 gli passa il modello visibile,
+anche dopo un cambio in Staffetta. Il filtro agisce sull'immagine e lascia
+invariati bot, guida locale, collisioni e dati inviati in rete.
+
+Le 24 auto importate conservano la carrozzeria dettagliata a distanza
+in LAN e a schermo suddiviso. L'espansione gestisce questa correzione
+anche se disattivi il filtro LAN. Le auto di serie mantengono i loro
+livelli di dettaglio. Il costo grafico può aumentare quando molte auto
+importate sono visibili in lontananza.
+
+A gioco chiuso puoi impostare LanSmoothing=0 nella sezione [Patch]
+di FR2Mod/Config.ini. Per riattivare il filtro imposta LanSmoothing=1.
+Se la voce manca, il filtro è attivo. Con Telemetry=1, il registro locale
+FR2Mod/Expansion-score.txt riporta LAN Patch 25.1 ON oppure OFF all'avvio
+e Visual 2.1 per le proiezioni filtrate e i modelli corretti a fine gara.
+
+NOVITÀ DELLA 1.50
+
+Se confermi una pista importata e premi Indietro dalla schermata
+con Partenza, ritrovi la stessa sezione con la pista selezionata.
+Puoi confermarla di nuovo o scegliere un altro percorso.
+
+A Harbour Side inverso i bot più veloci iniziano a rallentare
+in anticipo per la curva a circa 3.078 metri. La modifica riguarda
+solo i bot in quel tratto e in quel senso di marcia. In LAN la
+frenata dei bot dipende dalla versione dell'host.
+Per i risultati delle prove vedi Sorgenti/SIMULAZIONI.txt.
+
+HARBOUR SIDE NELLA 1.49
+
+La 1.49 interviene sulla frenata dei bot in tre tratti per ciascun
+senso di marcia. In senso normale i bot veloci preparano la prima
+curva già negli ultimi 60 m del giro precedente. In LAN i bot sono
+gestiti dall'host. Le 54 zone delle versioni precedenti restano identiche.
+
+Nel tratto segnalato a sinistra sul percorso inverso quattro gruppi
+di alberi avevano i centri di visibilità lontani dalle chiome. La 1.49
+li ricentra nelle due varianti mantenendo la posizione degli alberi
+e le texture esistenti.
+
+PACIFIC B NELLA 1.4
+
+Corretta la frenata anomala dei bot sul rettilineo vicino al traguardo.
+La modifica riguarda un solo raggio della traiettoria importata PACBF.
+Il gioco usa questa traiettoria anche in senso inverso, invertendo i punti.
+Restano invariati la griglia, il traguardo, la geometria e gli altri circuiti.
+Per verificare la modifica, prova la partenza e il passaggio al giro successivo
+in entrambi i sensi. In LAN aggiorna anche gli altri PC.
+
+CARICAMENTO PISTE IMPORTATE
+
+Risolto il superamento della soglia TRACK BASE riscontrato in LAN su
+PACAF con 967 KB di texture. Per le sole piste importate il controllo
+usa 1216 KB, come per gli altri gruppi della pista. Sui circuiti di FR2
+rimangono 960 KB. Le texture, lo specchietto e le regole di rete restano
+invariati. Aggiorna sia l'host sia i client.
+
+TELECAMERA DOPO LA GARA
+
+Sulle 26 varianti importate, durante la regia automatica del dopogara,
+la telecamera esterna segue la vettura scelta dal gioco. L'inquadratura
+resta legata all'auto anche quando cambia il tratto di pista. Questo
+vale per lo sfondo dei risultati, dei Record e del menu finale.
+Se il gioco non trova la telecamera adatta, mantiene la vista corrente.
+Restano invariate le visuali di guida e la regia delle piste di FR2.
+
+MENU CLASSI IN LAN
+
+Quando l'host sceglie Storiche, sul client compare solo Storiche.
+Il cursore seleziona la voce e il pannello a destra mostra le due auto
+storiche. Se l'host sceglie Classica, sul client compare solo Classica.
+L'host mantiene la scelta completa.
+
+AGGIORNAMENTO DALLA 2.0
+
+Chiudi FR2. Salva Expansion.ini, disinstalla la 2.0 con il suo installer
+e aggiorna la patch alla 25.1 della stessa edizione. Installa la 2.1
+indicando entrambe le cartelle di gioco. Ripristina Expansion.ini per
+mantenere le tue preferenze. Conserva FR2-Backup-Expansion.
+La 2.1 installa la propria DLL FR2Mod/FR2X82.dll. Il caricatore, la LAN,
+la configurazione e gli altri file della patch rimangono invariati.
+Come per le versioni precedenti, alcuni file di dati del gioco originale
+sono adattati e salvati nel backup per la disinstallazione.
+
+PRIMA INSTALLAZIONE
+
+1. A gioco chiuso installa la patch DLL 25.1 privata o pubblica.
+2. Avvia Installa-FR2-Espansione-DLL-2.1.exe e seleziona la cartella
+   di FR2 con fr2.exe e quella di FR3 con DATA e SND. Premi "Install".
+   L'installer legge i dati locali di FR3 senza modificarli.
+3. Conserva FR2-Backup-Expansion per la disinstallazione. Avvia fr2.exe.
+
+Il catalogo comprende 24 vetture, 14 piste con 26 varianti, Turbo,
+Staffetta e Sorpasso. Per rimuovere l'espansione, chiudi il gioco,
+riapri l'installer, seleziona la cartella di FR2 e premi "Uninstall".
+Rimuovi sempre l'espansione prima di disinstallare la patch base.
+
+STANZE DINAMICHE IN LAN CON PATCH 25.1
+
+In Multigiocatore scegli Schermo suddiviso o Rete LAN. Per l'uso a
+distanza consulta TAILSCALE.txt della patch base. In LAN si inseriscono
+l'indirizzo IPv4 dell'host e la porta UDP, normalmente 27602.
+
+L'host sceglie da 2 a 8 posti umani, incluso il proprio. I posti
+rimanenti possono essere assegnati ai bot. Si può creare la stanza
+anche da soli. Per partire occorrono almeno due piloti umani.
+I posti umani liberi restano disponibili per altri piloti.
+Solo l'host vede il conteggio dei piloti collegati, inclusi quelli in
+attesa. Chi entra durante una gara attende la successiva.
+
+Per la LAN usa la patch 25.1 su tutti i PC, tutti con espansione 2.1
+oppure tutti senza espansione.
+
+MULTIPLAYER 2.1
+
+L'host sceglie la modalita' e il tracciato. Sul client la schermata di
+attesa nasconde le icone e la descrizione delle modalita' e impedisce
+alle frecce di scorrere tra le voci. Quando l'host conferma l'auto,
+il client passa alla scelta della propria vettura.
+Nelle opzioni di gara il cursore si aggiorna quando entra nella riga
+del verso, anche tornando da Partenza. Il caricamento usa il tracciato
+FR3 scelto anche quando il gioco imposta due piloti locali per la rete.
+I limiti della Staffetta restano invariati.
+
+CONFIGURAZIONE
+
+Le opzioni di rete, le difficolta', il verso dei percorsi e le voci private
+rimangono in FR2Mod\Config.ini. Lascia Enabled=1 con l'espansione installata.
+Per tornare ai soli contenuti della base rimuovi l'espansione con l'installer.
+I due tasti Turbo si impostano nei comandi del gioco. Vengono memorizzati
+separatamente in Expansion.ini insieme alla selezione della modalita'.
+In Expansion.ini, sezione [Expansion], Telemetry=1 abilita la diagnostica
+locale e i marcatori F9. Telemetry=0 disattiva la registrazione. Valore
+iniziale 1 per la base privata e 0 per la pubblica. Chiudi FR2 prima di
+modificare il file. I CSV sono in FR2Mod\Telemetry, il registro degli eventi
+in FR2Mod\Expansion-score.txt. Nessun caricamento automatico dei log.
+Con la diagnostica attiva, F9 salva anche pista, verso, posizione e
+velocità nel registro degli eventi. Quando i due CSV da 16 MiB ruotano,
+il registro degli eventi mantiene la posizione dei punti segnalati.
+
+DISINSTALLAZIONE
+
+Chiudi FR2. Riapri lo stesso installer, scegli la cartella FR2 e premi
+"Uninstall". La cartella FR3 non serve per rimuovere l'espansione.
+L'operazione ripristina la patch di base. Per tornare al gioco originale
+rimuovi poi la patch con il suo installer. Salvataggi e log sono conservati.
+I file installati e poi modificati, ad esempio Expansion.ini, vengono
+conservati in una cartella FR2-Conservati-... alla rimozione.
+
+COPIA MANUALE FACOLTATIVA
+
+Richiede Python 3.12 e .NET Framework 4.8 su Windows x64. Esempio dal
+terminale aperto nella cartella estratta, con una destinazione nuova
+
+    python Prepara-manuale.py "D:\Giochi\FR2" "D:\Giochi\FR3" "D:\FR2-pronta"
+
+Lo script compila il convertitore C# locale e genera la cartella di copia.
+In alternativa l'installer offre lo stesso comando con --prepare e i tre
+percorsi. A gioco chiuso copia TUTTO il contenuto generato nella stessa
+installazione FR2 usata per generarlo, inclusa FR2-Backup-Expansion.
+Unisci le cartelle, conferma la sostituzione dei file previsti e non
+cancellare le directory preesistenti. Non combinare con l'installazione
+automatica. Non distribuire la cartella generata, contiene dati dei giochi
+e il backup specifico per quella copia. Per rimuovere usa "Uninstall".
+
+PROVE CONSIGLIATE
+
+Controlla prima il profilo e una gara standard. Poi prova una vettura e un
+percorso importati, Turbo a schermo diviso, il riavvio di Sorpasso e i due
+cambi di Staffetta. Per la rete usa la stessa versione su tutti i PC.
+Le prove automatiche e di avvio non coprono una gara completa o una LAN.

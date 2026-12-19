@@ -1,0 +1,642 @@
+/* Expansion 2.1. The installed base patch owns the room, transport and driver seats. */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <math.h>
+#include <stdint.h>
+#include <string.h>
+#ifndef U
+#define U(a) (*(DWORD*)(uintptr_t)(a))
+#endif
+typedef struct {int init,lap,armed,boosts;float pos,prev,progress,charge,elapsed;float xyz[3];} Car;
+static DWORD raceBase;
+static DWORD retiredActors100[8];
+static int diagnostics82;
+static Car cars[8];
+static int mode,enabled,segments,started,score,down,holder,finished;
+static float elapsed,baton,lockout;
+static int behind[8],humans=1,net,pressed[8];
+static int (__cdecl *baseEvent)(int,void*);
+static void report(const char *msg){
+#ifndef LAB
+ if(!diagnostics82)return;
+ FILE *f=fopen("FR2Mod\\Expansion-score.txt","a");
+ if(f){fprintf(f,"%.1fs  %s  |  Turbo %d  |  Sorpassi %d  |  Staffetta %.2f / 3  |  Testimone auto %d\n",
+ elapsed,msg,cars[0].boosts,mode==2?score:0,baton,holder+1);fclose(f);}
+#endif
+}
+#include "race/shared97.h"
+static Room97 room97;
+static int race76(DWORD ctx,int selected){
+ int split=!net&&ctx&&U(ctx+0xb80)==3;
+ humans=split||(ctx&&U(ctx+0x58)==2)?2:1;
+ if(!ctx||U(ctx)!=5)return 0;
+ int id=net?net-1:selected;
+ return humans>1&&id!=1&&id!=3?0:id;
+}
+static float dist(Car*,Car*);
+#include "locale77.h"
+#include "overtake19.h"
+#include "turbo38.h"
+#include "relay49.h"
+static int ended42,mask45,check42;
+static void init(int id,int n){
+ ended42=mask45=check42=0;
+ memset(drive38,0,sizeof drive38);
+ memset(pace46,0,sizeof pace46);reset19();
+ memset(pressed,0,sizeof pressed);memset(cars,0,sizeof cars);memset(behind,0,sizeof behind);
+ reset49();mode=id;segments=n;enabled=id>=1&&id<=3&&n>8&&n<1024;
+ elapsed=baton=lockout=0;score=down=started=holder=finished=0;
+ for(int i=0;i<8;i++)cars[i].boosts=2;
+}
+static float dist(Car *a,Car *b){
+ float d=0;for(int i=0;i<3;i++){float x=a->xyz[i]-b->xyz[i];d+=x*x;}return sqrtf(d);
+}
+static void tick(int i,float pos,float dt,float *p,float *vel,int key){
+ if(!enabled||finished||i<0||i>7||!isfinite(pos)||pos<0||pos>=1||!isfinite(dt)||dt<=0||dt>.15f)return;
+ Car *c=cars+i;
+ float speed=hypotf(vel[0],vel[2]);
+ if(!isfinite(speed))return;
+ if(mode==2&&!i)reference91(speed,dt);
+ memcpy(c->xyz,p,12);
+ if(!started&&(i==0||mode==2||(mode==1&&!net&&i<humans))&&speed>2){started=1;report("Partenza");}
+ if(!started||!c->init){
+  c->pos=pos;c->progress=pos>.75f?pos-1:pos;c->init=1;return;
+ }
+ if(i==0){elapsed+=dt;lockout=fmaxf(0,lockout-dt);}
+ float delta=pos-c->pos;c->pos=pos;
+ if(delta<-.5f)delta+=1;else if(delta>.5f)delta-=1;
+ if(fabsf(delta)>.045f){if(i)memset(encounter+i,0,sizeof(Encounter));else memset(encounter,0,sizeof encounter);return;}
+ c->progress+=delta;
+ if(c->progress>=c->lap+1){c->lap++;if(mode==1&&c->charge>0)drive38[i].refill=1;else c->boosts=2;if(!i)report("Giro");}
+ int press=key==1&&!pressed[i];pressed[i]=key==1;
+ if(mode==1){
+  turbo38(i,speed,dt,vel,key,press);
+ }else if(mode==2){
+  if(i)traffic47(i,speed,dt,vel);
+  else judge19(c,speed,dt,delta,vel);
+ }
+}
+#ifndef LAB
+#include "controls.h"
+#include "garage.h"
+static Catalog97 local97;
+#include "opponents85.h"
+#include "screen84.h"
+// Race difficulty belongs to the engine. Menu values can lag behind on a restart.
+static DWORD menu61;
+static void pace61(const BYTE *w){
+ if(!started||finished||!U(0x52cf9c))return;
+ DWORD scene=U(U(0x52cf9c)+4);
+ if(!scene)return;
+ DWORD level=U(scene+0x6c);
+ int expert=U((raceBase+0x1f28))==5;
+ unsigned bit=1u<<(6+cpu91.rival);
+ if(elapsed>=2&&!(relay.logged&bit)){
+  char buf[164];
+  snprintf(buf,sizeof buf,"Relay AI lap=%d menu=%lu engine=%lu expert=%d power=%.3f gas=%.3f ghost<=140km/h",cpu91.rival,menu61,level,expert,*(float*)(w+0xf4),*(const float*)(w+0x30));
+  report(buf);relay.logged|=bit;
+ }
+}
+#include "swap57.h"
+#include "paint98.h"
+#include "lights63.h"
+#include "extra12.h"
+#include "records20.h"
+#include "vintage25.h"
+#include "grid29.h"
+#include "bump30.h"
+#include "terrain32.h"
+#include "pacific141.h"
+#include "telemetry18.h"
+#include "visual200.h"
+#include "pass39.h"
+// Native 471c10 / 4c9524: the scan code is field 0. Field 3 is the axis.
+static int keyboard45(const DWORD *binding,int focused,SHORT state){
+ return focused&&binding[0]>0&&binding[0]<256&&!binding[1]&&!binding[2]&&(state&0x8000);
+}
+#ifndef LABX
+static void drive45(BYTE *w,DWORD ctx){
+ static const int cmd[]={1,2,10,11};
+ static const BYTE bits[]={8,16,2,4};
+ static const DWORD press[]={0x4c9b90,0x4c9c30,0x4c9640,0x4c9670};
+ static const DWORD release[]={0x4c9c10,0x4c9cb0,0x4c9650,0x4c9680};
+ DWORD profile=U(0x77c960),phase=U(ctx+0xc14),pid=0;
+ if(profile>=12||(phase!=3&&phase!=6))return;
+ GetWindowThreadProcessId(GetForegroundWindow(),&pid);
+ int held=0;
+ for(int k=0;k<4;k++){
+  DWORD *binding=(DWORD*)(0x77c9a8+profile*3380+16*cmd[k]);
+  DWORD scan=binding[0];
+  if(scan==0||scan>=256||binding[1]||binding[2])continue;
+  UINT vk=MapVirtualKeyA((scan&127)|((scan&128)?0xe000:0),3);
+  if(vk&&keyboard45(binding,pid==GetCurrentProcessId(),GetAsyncKeyState(vk)))held|=bits[k];
+ }
+ if((held&6)==6)held&=~6;
+ void (__cdecl *send)(BYTE*,DWORD)=(void*)(raceBase+0x72d40);
+ for(int k=0;k<4;k++)if((mask45&bits[k])&&!(held&bits[k]))send(w,release[k]);
+ for(int k=0;k<4;k++)if(held&bits[k]){
+  if(!(w[4]&bits[k])||(k<2&&*(float*)(w+0x14+4*k)<=0)||(k>=2&&*(float*)(w+0x40)==0))send(w,press[k]);
+ }
+ mask45=held;
+ if(started&&elapsed>=check42&&check42<12){
+  char msg[160];snprintf(msg,sizeof msg,"Drive phase=%lu held=%d bits=%u clutch=%u gas=%.2f steer=%.2f",phase,held,w[4],w[0x12],*(float*)(w+0x30),*(float*)(w+0x40));
+  report(msg);check42=(int)elapsed+1;
+ }
+}
+#endif
+#ifndef LABX
+#include "register251.h"
+__declspec(dllexport) int __cdecl RegisterExpansion251(const Host251 *api){
+ if(!api||api->version!=API251||api->size!=sizeof *api||!api->dispatch||!api->queue||!api->addon)return 0;
+ const wchar_t *assets[]={L"Expansion.ini",L"DATA\\ASCII\\CARS\\CARSET80.DAT",L"FR2Mod\\Engines88.dat",
+   L"SOUNDS\\x88_0.spc",L"SOUNDS\\x88_1.spc",L"SOUNDS\\x88_2.spc",L"SOUNDS\\x88_3.spc"};
+ for(unsigned i=0;i<N251(assets);i++)
+  if(GetFileAttributesW(assets[i])==INVALID_FILE_ATTRIBUTES)return 0;
+ if(!registerLayout(api))return 0;
+ raceBase=(DWORD)api->addon;
+ baseEvent=api->dispatch;
+ patchDraw=api->draw;
+ strcpy(ini,".\\Expansion.ini");
+ settings();
+ diagnostics82=GetPrivateProfileIntA("Expansion","Telemetry",0,ini)!=0;
+ if(GetPrivateProfileIntA("Expansion","EngineSounds",1,ini)){
+  engines88=read88("FR2Mod\\Engines88.dat");
+  if(!engines88)return 0;
+  report("Engine audio FR3: 24 profiles ready");
+ }
+ report(patchDraw?"LAN Patch 25.1 ON":"LAN Patch 25.1 OFF");
+ local97.paint=colour24;
+ for(int k=0;k<24;k++){
+  local97.category[k]=specs[k].category?specs[k].category:6;
+  local97.colors[k]=count24(k);
+ }
+ return baseEvent(195,&local97);
+}
+#endif
+__declspec(dllexport) int __cdecl Event(int action,void *entity){
+ if(!baseEvent)return 0;
+ if(action==203)return (int)draw151(entity);
+ if(action==199)return (int)prepare98((DWORD)entity);
+ if(action==200){if(U(raceBase+0x1030))baseEvent(202,entity);return (int)visual98((DWORD)entity);}
+ if(action==194)return (int)record96();
+ if(action==192)return opponents85((BYTE*)entity,U(0x52c5d0),U(raceBase+0x1030));
+ if(action==191)return (int)existing84(U(0x5297dc),(const char*)entity);
+ if(action==30||action==31||action==60||(action>=72&&action<=78))resources84(action);
+ if(action==190)return (int)lights63((DWORD)entity);
+ if(action==189)return head57==(DWORD)entity?(int)load57:(int)entity;
+ if(action==186)return prepare57((DWORD)entity);
+ if(action==187||action==193)return (int)body57((DWORD)entity,action==187?1:2);
+ if(action==188){
+  if(mode!=3||!enabled||!relay.soundPending||!entity||U(0x785290)!=(DWORD)entity)return 0;
+  relay.soundPending=0;report("Relay engine audio rebind");return 1;
+ }
+ if(action==30||action==31||action==0){
+  reset151();
+  pac141.route=0;
+  U(raceBase+0x96e0)=0;memset(retiredActors100,0,sizeof retiredActors100);
+ }
+ if(action==185){
+  DWORD mask=U(raceBase+0x96e0);
+  for(unsigned j=1;mask&&j<8;j++)if(mask&(1u<<j)){
+   if(retiredActors100[j]==(DWORD)entity)return 0;
+   if(enabled&&mode==3){
+    Relay91 *r=runner97(j);
+    for(int k=0;k<3;k++)if(r->models[k]==(DWORD)entity)return 0;
+   }
+  }
+  return (int)render51((DWORD)entity);
+ }
+ if(action==184){
+  BYTE *ghost=entity,*g=*(BYTE**)(ghost+4),*actor=*(BYTE**)(g+0xac);
+  if(!actor)return 0;
+  DWORD tag=U(g+0x120)-0x524c5900;
+  if(tag>=16)return 0;
+  Relay91 *runner=runner97(tag/2);
+  int leg=1+(tag&1);
+  runner->models[leg]=(DWORD)actor;
+  int driving=runner->applied==leg;
+  int leading=runner->active&&runner->lap==leg+1;
+  if(!enabled||mode!=3||(!driving&&!leading)||!runner->player.valid){
+   actor[0x68]&=~1;return 0;
+  }
+  Pose49 *pose=driving?&runner->player:&runner->lead;
+  if(!pose->valid){actor[0x68]&=~1;return 0;}
+  float *previous=(float*)(g+0x14);
+  float distance=hypotf(previous[12]-pose->m[12],previous[14]-pose->m[14]);
+  memcpy(g+0x200,pose->m,64);memcpy(g+0x240,previous,64);
+  memcpy(g+0x14,pose->m,64);
+#ifndef LABX
+  if(distance>.001f&&distance<9)((void (__cdecl *)(BYTE*))(raceBase+0x73360))(ghost);
+#endif
+  memcpy(actor+8,pose->m,64);
+  actor[0x68]|=1;
+
+  return driving?0x3f800000:0x3ee66666;
+ }
+ if(action>=72&&action<=78){
+  if(action==78)event18("engine_error");
+  static const char *label[]={"Selected","Loading","Scene","Geometry OK","Scene setup OK","Line OK","Engine error"};
+  char msg[512];
+  const char *track=(const char*)U(action==72?(raceBase+0x9008):(raceBase+0x900c));
+  if(action==78||action==72||track){
+   snprintf(msg,sizeof msg,"%lu %s track=%.8s selection=%d %.380s",GetTickCount(),label[action-72],track?track:"FR2",selection,action==78&&entity?(char*)entity:"");
+   report(msg);
+  }
+  return 0;
+ }
+ if(action>=80&&action<=82){
+  int value=action==80?(int)texture98(entity):0;
+  if(!value)value=garage(action,entity);
+  if(action==80&&value){
+   char msg[100];snprintf(msg,sizeof msg,"Vernice %.60s %s",(char*)entity,((char*)value)+3);report(msg);
+  }
+  return value;
+ }
+ if(action==68){
+  DWORD skin=body98(entity);if(skin)return (int)skin;
+  if(entity&&*(char*)entity=='X')for(int i=0;i<24;i++)
+   if(!strcmp(entity,(char*)variants[i].body+0x58))return U(variants[i].car+0x174)?(int)U(variants[i].car+0x174):(int)variants[i].body;
+  return 0;
+ }
+ if(action==71){
+  if(enabled&&mode==2)return score==goal39;
+  return (int)entity;
+ }
+ if(action==69){if(U((raceBase+0x9520)))save25();else if(U((raceBase+0x9444)))save20();else save12();return 0;}
+ if(action==180){
+  DWORD *table=entity;
+  if((selection==2||selection==3)&&table&&table[0]==37&&table[1]==4&&table[2]==39&&table[22]==40&&table[62]==26){
+   if(selection==3){menu61=table[81];table[21]=3;table[41]=U(0x52c5d0)&&U(U(0x52c5d0)+0xb80)==3?0:1;return 0;}
+   difficulty39=table[81]>=1&&table[81]<=3?(int)table[81]:2;
+   table[21]=2;table[41]=7;
+  }
+  return 0;
+ }
+ if(action==181)return (int)lanes39;
+ if(action==183)return (int)results46();
+ if(action==182)return (int)panel43();
+ if(action==179){
+  DWORD player=U(0x7997bc);
+  if(mode==3){
+   if(!enabled||net||humans!=2||player>1||!entity)return 0;
+   float b[2];memcpy(b,entity,sizeof b);
+   return (int)hud97(player,b[0],b[1]);
+  }
+  if(humans==2&&!net&&entity&&(DWORD)entity>1){
+   float bounds[2];memcpy(bounds,entity,sizeof bounds);
+   return (int)split76(player,bounds[0],bounds[1]);
+  }
+  return (int)meter38(player);
+ }
+ if(action==79){
+  if(mode==3){
+   if(!enabled||!relay.active||(!net&&humans==2))return 0;
+#ifndef LABX
+   arrow91(U(raceBase+0x95b0),(Ray52)0x4226b0);
+   streaks52(relay.quality,relay.phase,U((raceBase+0x95b0)),(Ray52)0x4226b0);
+   if(U(0x7998cc)&&U(0x7998b8)&&*(float*)0x7998d0>0&&*(float*)0x7998c0>0&&*(float*)0x7998bc>0){
+    if(!(relay.logged&8)){report("Relay HUD native");relay.logged|=8;}
+    float anchor[]={0,.95f,.200f};
+   ((void (__stdcall *)(float,float*))0x4dd930)(relay.bar,anchor);
+    return (int)display49();
+   }
+   if(!(relay.logged&16)){report("Relay HUD fallback");relay.logged|=16;}
+#endif
+   return (int)fallback50();
+  }
+  if(!enabled)return 0;
+  if(!U((raceBase+0x9030))){U((raceBase+0x9030))=1;report("HUD19 lap panel");}
+  return hud12((DWORD)entity);
+ }
+ if(action==70){
+  
+  return hud12((DWORD)entity);
+ }
+ if(action==31){U((raceBase+0x95f8))=0;U((raceBase+0x95fc))=0;U((raceBase+0x95f4))=0;U((raceBase+0x95e8))=0;open25();U((raceBase+0x9534))=(DWORD)vintageTitle();U((raceBase+0x9524))=U((raceBase+0x9520));U((raceBase+0x9520))=0;event18("unload");open12();open20();U((raceBase+0x944c))=U((raceBase+0x9444));U((raceBase+0x9444))=0;U((raceBase+0x9024))=0;enabled=0;}
+ if(action==60){
+  if(U(raceBase+0x1030)==2){
+   int g=baseEvent(198,NULL);
+   if(g)entity=(void*)(g==6?257:g);
+  }
+  DWORD first=garage(action,entity);
+  for(unsigned k=0;k<countGallery;k++)for(int x=0;x<24;x++)
+   if(gallery[k]==(DWORD)&variants[x])local97.node[x]=gallery[k];
+  if(vintageGallery&&countGallery==2&&first==(DWORD)&variants[0]&&gallery[1]==(DWORD)&variants[1]){
+   U((raceBase+0x9540))=(DWORD)variants[0].car;U((raceBase+0x9544))=(DWORD)variants[1].car;
+  }
+  return first;
+ }
+ // Page resets (66) also occur during retries. Keep these static nodes until the next session.
+ if(action==0)memset(local97.node,0,sizeof local97.node);
+ if(action==65)U((raceBase+0x9534))=(DWORD)vintageTitle();
+ if(action>=60&&action<=67)return garage(action,entity);
+ if(action>=50&&action<=55){
+  int value=configure(action,(int)entity);
+  if(action==55){U((raceBase+0x9034))=selection;char msg[100];snprintf(msg,sizeof msg,"%lu Confirm button=%d mode=%d",GetTickCount(),(int)entity,selection);report(msg);}
+  if(action==55||action==54)baseEvent(56,(void*)selection);
+  return value;
+ }
+ int r=baseEvent(action,entity);
+ if(action==30&&entity){
+  DWORD ctx=U(0x52c5d0);
+  net=baseEvent(57,NULL);
+  memset(&room97,0,sizeof room97);
+  if(net)baseEvent(196,&room97);
+  int id=race76(ctx,selection);
+  U((raceBase+0x9500))=0;*(WORD*)0x530058=0;
+  init(id,U((BYTE*)entity+0x94));
+  // baseEvent(30) already reversed the coordinates and returned their count.
+  if(imported33() && segments>0&&segments<=MAX_LINE143 && (!r||r==segments)){
+   const char *course=(const char*)U(raceBase+0x900c);
+   if(!r||GetPrivateProfileIntA("Patch","ReverseAIBraking",1,".\\FR2Mod\\Config.ini"))
+    prepare141(course,segments,r!=0,(const Point141*)U(entity));
+   if(pac141.route)report(r?"Track AI 2.1 reverse":"Track AI 2.1 forward");
+  }
+  memset(bumps30,0,sizeof bumps30);
+  memset(grid29,0,sizeof grid29);
+  memset(slip35,0,sizeof slip35);start32();begin18(ctx);U((raceBase+0x95f8))=enabled&&mode==3;U((raceBase+0x95fc))=0;
+
+  if(enabled&&mode==2){
+   DWORD n=U(ctx+0xc28);
+   float mph=n?*(float*)(((n+31)&~15u)+0x14c):130;
+   // Keep the 0.86 overtake time budget independent of drivetrain tuning.
+   static const float originalClockMph[24]={
+#include "clock87.inc"
+   };
+   if(vehicle18>=100&&vehicle18<124&&(ready27&(1u<<(vehicle18-100))))mph=originalClockMph[vehicle18-100];
+   clock39(track18,mph);
+  }
+  if(vehicle18>=100&&vehicle18<124){
+   int i=vehicle18-100;
+   char msg[100];
+   if(engines88&&U(variants[i].car+0x180)==(DWORD)&active88[i]){
+    snprintf(msg,sizeof msg,"X%02d engine audio bank=%lu pitch=%.3f",i,active88[i].bank,active88[i].pitch);report(msg);
+   }
+   snprintf(msg,sizeof msg,"X%02d profile=%s ref_mph=%.1f",i,(ready27&(1u<<i))?"FR3":"fallback FR2",*(float*)(variants[i].car+0x14c));
+   report(msg);
+  }
+  U((raceBase+0x9520))=ctx&&U(ctx)==5&&humans==1&&!net&&(vehicle18==100||vehicle18==101);
+  if(U((raceBase+0x9520)))open25();
+  if(id)open12();
+  U((raceBase+0x9038))=U((raceBase+0x9024))=enabled?id:0;
+  race20();U((raceBase+0x95f4))=0;U((raceBase+0x902c))=0;U((raceBase+0x9030))=0;
+  char log[120];sprintf(log,"Mode %d selected %d net %d scan %d segments %d enabled %d humans %d scan2 %d",id,selection,net,turbo,segments,enabled,humans,turbo2);report(log);
+ }
+ if(action==9&&entity){
+  BYTE *props=((BYTE**)entity)[1];if(!props)return r;
+  BYTE *w=*(BYTE**)(props+0xc8);if(!w)return r;
+  BYTE *body=*(BYTE**)w;if(!body)return r;
+  DWORD j=*body,ctx=U(0x52c5d0);
+  if(!ctx||j>=8||U(0x78e7c0+j*0x14c)!=(DWORD)body)return r;
+  if(r==100&&j){
+   clear151(j);
+   retiredActors100[j]=U(props+0xcc);
+   U(raceBase+0x96e0)|=1u<<j;
+   return 0;
+  }
+  if(U(ctx)!=5)return r;
+  int imported32=imported33();
+  bump30(j,U(0x78e7c0+j*0x14c+0xb4),(float*)(body+0x638),*(float*)0x52e810,imported32);
+  if(net||humans==2)track151(j,props);
+  if(imported32)terrain32(j,*(BYTE**)(body+0x6d8),(float*)(body+0x638),*(float*)0x52e810);
+  if(imported32&&*(BYTE**)(body+0x6d8))stabilize35(j,(float*)(body+0x638),(float*)(body+0x34),*(float*)0x52e810);
+  if(imported32&&pac141.route&&*(BYTE**)(body+0x6d8)&&
+     bot141(j,U(props+0x114),humans,net,room97.seat,room97.players,room97.total))
+   brake141(U(props+0x10)>>16,(float*)(body+0x5e8),(float*)(body+0x638),
+            *(float*)0x52e810,road32[j].ground);
+  onGrid29(j,body,w,U(0x78e7c0+j*0x14c+0xb4),GetTickCount());
+  if(!enabled){sample18(j,props,body,0);return r;}
+  int key=0;if(!j||(!net&&j<humans)){
+   DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);
+   if(pid==GetCurrentProcessId()){int scan=scan77(j);DWORD state=U(0x541070+4*scan);key=state==1||state==3;
+    if(!key){UINT vk=MapVirtualKeyA((scan&127)|((scan&128)?0xe000:0),3);int other=scan77(1-j);
+     if(vk&&(humans==1||net||vk!=MapVirtualKeyA((other&127)|((other&128)?0xe000:0),3))&&(GetAsyncKeyState(vk)&0x8000))key=1;}}
+  }
+  if(net)key=baseEvent(58,(void*)(j|(key<<8)));
+  float pos41=(float)U(props+0x10)/(65536.f*segments);
+  if(mode==2){
+#ifndef LABX
+   if(!j&&!finished&&!net&&humans==1&&U(props+0x114)==4&&U(0x52cf9c)&&U(0x785290)==(DWORD)entity)drive45(w,ctx);
+#endif
+   grid41(j,w,props,body);
+#ifndef LABX
+   if(j==1&&started&&elapsed>=5&&!logged48&&U(0x52cf9c)&&U(U(0x52cf9c)+4)){
+    DWORD scene=U(U(0x52cf9c)+4);
+    char dbg[144];snprintf(dbg,sizeof dbg,"Traffic 92%% menu=%d engine=%lu expert=%d power=%.3f",difficulty39,U(scene+0x6c),U((raceBase+0x1f28))==5,*(float*)(w+0xf4));
+    report(dbg);logged48=1;
+   }
+#endif
+   float path=*(float*)(props+0x68);
+   if(path>=0&&path<1)pos41=path;
+  }
+  tick(j,pos41,*(float*)0x52e810,(float*)(body+0x5e8),(float*)(body+0x638),key);
+  if(mode==3&&(net||humans==2)){
+   Relay91 *runner=runner97(j);
+   runner->owner=(DWORD)entity;runner->reverse=w[0x11]==255;
+   runner->braking=!runner->reverse&&braking59(props,w);
+   if(!runner->models[0])runner->models[0]=U(props+0xcc);
+   float path=*(float*)(props+0x68);
+   race97(j,props[0x12e],path>=0&&path<1?path:pos41,*(float*)0x52e810,(float*)(props+0x14),(float*)(body+0x638));
+   DWORD lastLeg=runner->applied;
+   swap57(props,w,runner);
+   if(!j&&net&&lastLeg!=runner->applied)audit65(props);
+  }
+  if(mode==3&&j==1&&!net&&humans==1){
+
+   float path=*(float*)(props+0x68);
+   pace61(w);
+   cpu91.owner=(DWORD)entity;
+   cpu91.reverse=w[0x11]==255;
+   cpu91.braking=!cpu91.reverse&&braking59(props,w);
+   if(!cpu91.models[0])cpu91.models[0]=U(props+0xcc);
+   run91(&cpu91,props[0x12e],path>=0&&path<1?path:pos41,*(float*)0x52e810,(float*)(props+0x14),(float*)(body+0x638));
+   swap57(props,w,&cpu91);
+  }
+  if(mode==3&&!net&&humans==1&&!j&&
+     ((U(props+0x114)==4&&U(0x785290)==(DWORD)entity)||relay.owner==(DWORD)entity)){
+   relay.owner=(DWORD)entity;
+   relay.reverse=w[0x11]==255;
+   relay.braking=!relay.reverse&&braking59(props,w);
+   if(!relay.models[0])relay.models[0]=U(props+0xcc);
+   if(!finished&&props[0x12e]>=4)report("Relay finish - retain current car");
+
+   float path=*(float*)(props+0x68);
+   run91(&relay,props[0x12e]>=4?4:props[0x12e],path>=0&&path<1?path:pos41,*(float*)0x52e810,(float*)(props+0x14),(float*)(body+0x638));
+   DWORD old65=relay.applied;
+   swap57(props,w,&relay);
+#ifndef LABX
+   camera65(props);
+#endif
+   if(old65!=relay.applied)audit65(props);
+  }
+  if(mode==2&&started&&!finished)recycle39(j,w,props,body);
+  sample18(j,props,body,key);
+  if(mode==2&&started&&!ended42){
+   U((raceBase+0x902c))=1;
+#ifndef LABX
+   if(!j&&finished&&U(0x52cf9c)&&U(0x785288)==1&&U(0x785290)&&U(U(0x785290)+4)==(DWORD)props){
+    ended42=1;U((raceBase+0x95f4))=score==goal39?1:2;
+    char summary95[144];
+    snprintf(summary95,sizeof summary95,"Finish %s points=%d passes=%d/%d clean=%d bonus=+%ds penalties=%d lost=%ds total=%.2fs",
+     score==goal39?"win":"loss",points95(),score,goal39,cleanTotal95,bonus19,penalty19/PENALTY_SECONDS95,penalty19,adjusted96());
+    report(summary95);
+    ((void (__cdecl *)(void))(raceBase+0x71ed0))();
+   }
+#endif
+  }
+ }
+ return r;
+}
+#else
+#include <assert.h>
+#include "controls.h"
+int main(void){
+ assert(GetTempPathA(MAX_PATH,ini)>0);
+ char tmp[MAX_PATH];assert(GetTempFileNameA(ini,"fr2",0,tmp));
+ strcpy(ini,tmp);
+ settings();assert(turbo==64);
+ configure(51,0);configure(52,30);assert(turbo==30);
+ configure(52,1);configure(52,14);assert(turbo==30);
+ configure(54,3);assert(selection==1);
+ turbo=0;selection=0;settings();assert(turbo==30&&selection==1);
+ assert(DeleteFileA(tmp));
+ puts("OK Turbo remap, cancellation, mode and persistence");
+ float p[3]={0},v[3]={12,0,0};
+ init(1,240);tick(0,.1,.02,p,v,0);tick(0,.11,.02,p,v,1);
+ assert(v[0]>12&&cars[0].boosts==1);
+ assert(bars38(0,0)==10&&bars38(0,1)==10&&meter38(0)[29].text==NULL);
+ for(int i=0;i<249;i++)tick(0,.11,.02,p,v,1);
+ assert(fabsf(cars[0].charge-5)<.001f&&v[0]>69&&v[0]<92);
+ for(int i=0;i<250;i++)tick(0,.11,.02,p,v,1);
+ assert(!cars[0].charge&&!bars38(0,0)&&bars38(0,1)==10&&meter38(0)[21].text==NULL);
+ assert(cars[0].boosts==1);tick(0,.11,.02,p,v,0);tick(0,.11,.02,p,v,1);
+ assert(!cars[0].boosts);
+ cars[0].progress=.999f;tick(0,.12,.02,p,v,0);
+ assert(drive38[0].refill&&cars[0].boosts==0&&bars38(0,1)==10);
+ for(int i=0;i<501;i++)tick(0,.12,.02,p,v,0);
+ assert(!drive38[0].refill&&cars[0].boosts==2);
+ tick(0,.12,.02,p,v,1);
+ for(int i=0;i<501;i++)tick(0,.12,.02,p,v,0);
+ tick(0,.12,.02,p,v,1);
+ for(int i=0;i<501;i++)tick(0,.12,.02,p,v,0);
+ assert(bars38(0,1)==0);
+ for(int i=12;i<=114;i++)tick(0,(i%100)*.01f,.02,p,v,0);
+ assert(cars[0].boosts==2);
+ for(int j=1;j<8;j++){
+  float bot[3]={25,0,0};
+  tick(j,.32,.02,p,bot,0);
+  for(int n=0;n<100;n++){bot[0]=25*cosf(n*.03f);bot[2]=25*sinf(n*.03f);tick(j,.32,.02,p,bot,0);}
+  assert(cars[j].boosts==2);
+  for(int n=0;n<50;n++)tick(j,.32,.02,p,bot,0);
+  assert(cars[j].boosts==1&&cars[j].charge>0);
+ }
+ puts("OK seven AI, bends, acceleration, HUD, 10s charges");
+ humans=2;init(1,240);tick(0,.1,.02,p,v,0);tick(1,.1,.02,p,v,0);
+ tick(1,.11,.02,p,v,1);assert(cars[1].boosts==1&&cars[0].boosts==2);
+ net=2;init(1,240);tick(0,.1,.02,p,v,0);tick(3,.1,.02,p,v,0);
+ tick(3,.11,.02,p,v,1);assert(cars[3].boosts==1&&cars[0].boosts==2);net=0;humans=1;
+ init(2,240);tick(0,.1,.02,p,v,0);float other[3]={0,0,6};tick(1,.13,.02,other,v,0);
+ tick(0,.11,.02,p,v,0);tick(0,.14,.02,p,v,0);assert(score==1);
+ elapsed=90;tick(0,.15,.02,p,v,0);assert(finished);
+ init(2,240);for(int k=0;k<10;k++)pass19(0);
+ assert(clean19==10&&score==10&&end19==100&&bonus19==10&&notice19==5);
+ contact19(encounter+1);contact19(encounter+1);assert(clean19==0&&end19==95&&penalty19==5);
+ pass19(1);assert(clean19==0&&score==11);
+ contact19(encounter+2);assert(penalty19==10&&end19==90);
+ init(2,240);for(int k=0;k<19;k++)pass19(0);
+ assert(!finished&&bonus19==15);
+ pass19(0);pass19(0);assert(finished&&score==goal39&&bonus19==20);
+ init(2,240);elapsed=86;hits40=2;cars[1].init=1;cars[1].pos=.13f;cars[0].pos=.13f;
+ judge19(cars,10,.01f,.001f,v);assert(finished&&!score&&penalty19==5);
+ init(2,240);for(int m=0;m<2;m++){
+  cars[1].init=1;cars[1].pos=.13f;cars[1].xyz[2]=6;
+  cars[0].pos=.12f;judge19(cars,10,.01f,.001f,v);
+  cars[0].pos=.14f;judge19(cars,10,.01f,.001f,v);
+  elapsed+=6;
+ }
+ assert(score==1);
+ passed39[1]=0;cars[0].progress=1;cars[0].pos=.12f;judge19(cars,10,.01f,.001f,v);
+ cars[0].pos=.14f;judge19(cars,10,.01f,.001f,v);assert(score==2);
+ for(int hz=30;hz<=120;hz*=2){
+  init(2,240);cars[1].init=1;cars[1].pos=.15f;cars[0].pos=.14f;
+  clean19=4;
+  judge19(cars,10,.01f,0,v);assert(!penalty19&&clean19==4);
+  for(int n=0;n<=6*hz;n++){
+   hits40=2;
+   elapsed=(float)n/hz;judge19(cars,10,1.f/hz,0,v);assert(penalty19==5*(1+n/(3*hz)));
+  }
+  assert(penalty19==15&&clean19==0&&score==0);
+  cars[1].xyz[2]=6;elapsed+=.1f;judge19(cars,10,.01f,0,v);
+  cars[1].xyz[2]=0;hits40=2;elapsed+=.02f;judge19(cars,10,.02f,0,v);
+  assert(penalty19==20);
+  cars[1].xyz[2]=6;cars[0].pos=.16f;judge19(cars,10,.02f,.01f,v);
+  assert(score==1&&passed39[1]&&!clean19);
+  cars[1].xyz[2]=0;hits40=2;elapsed+=2;judge19(cars,10,.02f,0,v);
+  assert(penalty19==20);
+ }
+ puts("OK 30/60/120 Hz held, new impact and post-pass immunity");
+ puts("OK 20 passes, streak bonuses, penalty per car, expiry, no repeat");
+ float m49[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1},v49[]={0,0,30};
+ for(int hz=30;hz<=120;hz*=2){
+  float dt=1.f/hz;
+  for(int level=1;level<=4;level++){
+   difficulty39=level;
+   init(2,240);
+   float bot[]={42,3,56};
+   reference91(50,dt);
+   for(int k=0;k<4*hz;k++)traffic47(2,hypotf(bot[0],bot[2]),dt,bot);
+   assert(fabsf(hypotf(bot[0],bot[2])-46.f)<.01f&&bot[1]==3);
+   assert(fabsf(ceiling91()-46.f)<.01f);
+   float savedAvg=avg39;
+   avg39=43.f;
+   init(2,240);
+   reference91(30,dt);
+   assert(fabsf(spawn46(3)-27.6f)<.01f);
+   avg39=savedAvg;
+   bot[0]=10;bot[2]=0;traffic47(2,10,dt,bot);assert(bot[0]==10);
+   init(2,240);assert(!playerPace91);
+  }
+  init(3,240);
+  for(int n=0;n<60*hz;n++){
+   m49[14]=50.f*n/hz;v49[2]=50;
+   run91(&cpu91,1,n/(60.f*hz),dt,m49,v49);
+   run91(&relay,1,n/(60.f*hz),dt,m49,v49);
+  }
+  assert(!display49()&&!score&&!cpu91.active);
+  for(int lap=2;lap<=3;lap++){
+   Relay91 *fast=lap==2?&relay:&cpu91,*slow=lap==2?&cpu91:&relay;
+   m49[12]=m49[14]=0;v49[2]=50;
+   run91(fast,lap,0,dt,m49,v49);
+   assert(relay.active&&cpu91.active&&display49());
+   assert(cpu91.lead.m[14]-relay.lead.m[14]>6);
+   int steps=0;
+   while((fast->active||slow->active)&&steps<51*hz){
+    m49[12]=fast->lead.m[12];m49[14]=fast->lead.m[14]-5;v49[2]=39;
+    run91(fast,lap,.1f,dt,m49,v49);
+    m49[12]=slow->lead.m[12];m49[14]=slow->lead.m[14]-125;v49[2]=39;
+    run91(slow,lap,.1f,dt,m49,v49);
+    if(++steps==hz){
+     printf("lap %d %.3f %.3f q %.2f speed %.1f\n",lap,fast->left,slow->left,fast->quality,fast->speed);
+     assert(fabsf(fast->left-39)<.1f&&fabsf(slow->left-49)<.05f);
+     assert(fabsf(fast->speed*3.6f-140)<.1f);
+    }
+    if(steps==6*hz){
+     assert(!fast->active&&!fast->lead.valid&&fast->completed==lap-1);
+     assert(slow->active&&slow->lead.valid&&slow->completed==lap-2);
+     assert((display49()!=NULL)==(slow==&relay));
+    }
+   }
+   assert(abs(steps-50*hz)<=2&&score==lap-1&&cpu91.completed==lap-1);
+   assert(!display49()&&!cpu91.lead.valid&&!relay.lead.valid);
+  }
+  run91(&relay,4,0,dt,m49,v49);assert(finished);
+  init(3,240);assert(!cpu91.active&&!cpu91.applied&&!relay.active&&!count91);
+ }
+ assert(quality511(6,0,1,0)==1&&quality511(-1,0,1,0)==0&&quality511(6,0,-1,0)==0);
+ for(int i=0;i<24;i++)assert(quality511(8+i,0,1,0)>quality511(9+i,0,1,0));
+ for(int i=5;i<38;i++)assert(quality511(6,i*.1f,1,0)>quality511(6,(i+1)*.1f,1,0));
+ puts("OK traffic 92%, paired relay both orders, 11x draft / 50s offset at 30/60/120 Hz");
+ return 0;
+}
+#endif

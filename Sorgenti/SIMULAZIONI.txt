@@ -1,0 +1,73 @@
+ESPANSIONE DLL 2.1   /   PROVE
+
+MODELLI A DISTANZA
+
+Sulla copia del 2004 è stata confrontata la geometria dei 24 modelli
+X00-X23 con i rispettivi modelli di base. Per tutti e 24 la quarta
+carrozzeria visibile era identica alla carrozzeria di base. Le prime
+tre differivano. La 1.51 riusa il secondo modello con parti mobili
+per entrambe le distanze maggiori in multigiocatore.
+
+check151.py, incluso in verify83.py, esegue il codice del selettore
+e della proiezione del 2004 in emulazione su quattro indirizzi.
+72 casi per indirizzo controllano indici, cambio distanza, coordinate
+di disegno e ripristino dopo il passaggio grafico. La chiamata finale
+di disegno è simulata. testVisual200.c verifica separatamente il filtro
+e la scelta del modello con 24 importazioni, auto nativa, 2-8 umani,
+bot, schermo suddiviso e cambio in Staffetta.
+
+OSCILLAZIONI LAN
+
+test25.c della patch 25.1 simula una decelerazione da 48 a 16 m/s in 4 s. A 15 campioni
+di rete al secondo introduce coppie di correzioni opposte di 30 cm in
+verticale e 45 cm sul piano. La tabella riporta il massimo spostamento
+verticale in un aggiornamento. Il salto fisico simulato separatamente
+senza correzioni di rete mantiene la traiettoria originale.
+
+Frequenza     Prima     Con filtro
+30 Hz         30 cm      10,76 cm
+60 Hz         30 cm       5,98 cm
+120 Hz        30 cm       3,15 cm
+
+Per ripetere la simulazione esegui python -B build.py da Sorgenti
+con i sorgenti della patch 25.1 disponibili come indicato nel README.
+
+Le prove non misurano il frame rate né sostituiscono una gara fra due PC.
+Il filtro agisce sugli scatti di posizione della rete. Un cambio brusco
+di orientamento o un vero rimbalzo della fisica può rimanere visibile.
+
+ESPANSIONE DLL 1.50   /   PROVE
+
+HARBOUR SIDE INVERSO
+
+Un marcatore F9 a circa 3.078 m. Il profilo ENG_AR149 aggiunge
+una zona da 2.875 a 3.158 m con obiettivo di 158 km/h a 3.010 m.
+La correzione è progressiva e si applica ai soli bot sopra soglia.
+
+Prova longitudinale sulla linea di gara con cinque passaggi registrati,
+a 30, 60 e 120 Hz, con accelerazioni di 0, 3,5 e 5 m/s² e velocità
+di ingresso registrate o aumentate di 15 km/h. Tre punti di controllo
+per scenario, per un totale di 270 misure. Al punto obiettivo la mediana
+dei passaggi originali era 203 km/h. Il massimo simulato dopo la modifica
+è 163,3 km/h. A otto metri dal rilascio il massimo è 160,8 km/h.
+La simulazione misura la velocità lungo la traiettoria. Sterzo, sorpassi
+e collisioni fra vetture richiedono una verifica in gara.
+
+Per ripetere una prova indipendente con velocità iniziali di riferimento
+e quattro ruote a terra, esegui simula144.py indicando la cartella FR2.
+testPacific141.c copre tutte le 61 zone e verifica che la nuova frenata
+sia assente nello stesso punto del percorso normale.
+
+RITORNO ALLA SCELTA DELLA PISTA
+
+verify83.py esegue check150.py con quattro indirizzi di caricamento.
+Per ogni indirizzo, in singolo e come host, il test conferma ciascuna
+delle 14 piste e ripete due volte il ritorno con pulsanti ricreati.
+Verifica la sezione, la scheda e il tracciato dopo la nuova conferma.
+Controlla anche il comportamento nativo per i client, le piste originali,
+il menu disattivato, i pulsanti mancanti e l'avvio di una gara.
+I test eseguono il codice del menu in emulazione senza grafica 3D.
+
+Prova visiva consigliata. Scegli la terza pista di una sezione importata,
+premi Indietro dalla schermata di partenza e controlla la selezione.
+Ripeti con Ovale 2, poi cambia sezione e avvia una gara.
