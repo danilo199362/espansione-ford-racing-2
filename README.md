@@ -4,6 +4,10 @@
 
 For a new installation, download the latest [public patch](https://github.com/danilo199362/mod-ford-racing-2/releases/latest) first. If you want the extra cars, tracks and modes, also download the latest [expansion](https://github.com/danilo199362/espansione-ford-racing-2/releases/latest). Use the same versions on every LAN PC.
 
+**[Read the changelog and upgrade instructions](RELEASE_NOTES.md)**
+
+**Upgrading an existing installation?** You need the installers for the versions already installed. Close the game and back up your saves and settings. Use the [old expansion installer](https://github.com/danilo199362/espansione-ford-racing-2/releases/tag/v2.1) first and the [old patch installer](https://github.com/danilo199362/mod-ford-racing-2/releases/tag/v25.1) second to uninstall the previous pair. These links are for 2.1 and 25.1. For other versions, use their matching installers. Then install the new public patch first and the optional expansion second.
+
 Each release includes an English installer under **Assets**. To rebuild that exact version, extract its **Source code (zip)** and run `.\Compila.ps1 -Verifica` from the extracted folder in PowerShell. See [the build requirements](INSTALL_EN.txt) and [reference checksums](Riferimento.sha256). For a modified build, use `-Sviluppo`.
 
 [English installation guide for both packages](INSTALL_EN.txt) · [License](LICENSE.txt)
@@ -42,8 +46,6 @@ Calibrazione individuale di 22 auto importate fra Classiche, Moderne,
 Prestazioni e Fuoristrada. La 2.8.7 usa i dati di FR3 per distinguere i
 modelli e i valori della rispettiva classe FR2 per limitarne le prestazioni.
 Le auto originali, Model A e Model T conservano il comportamento precedente.
-Rimuovi l'espansione precedente con il suo installer e installa la 2.8.9
-su tutti i PC della partita LAN. Conserva una copia di Expansion.ini.
 
 Dalla versione 2.8.6
 
@@ -59,7 +61,6 @@ Colonial Run e Asuka Battle, tutti i tracciati nei due sensi.
 La visibilità dello scenario ora tiene conto delle dimensioni degli oggetti.
 Le file di alberi con origine distante sono associate a settori più vicini.
 Il calcolo avviene sulla copia locale di ogni giocatore, anche in LAN.
-Rimuovi l'espansione precedente con il suo installer e aggiorna tutti i PC.
 
 Dalla versione 2.8.4
 
@@ -69,7 +70,6 @@ di attrito e resistenza di FR3. L'installer crea FR2Mod/Terrain284.dat
 da DATA/ASCII/SURFACE.DAT, TRACKS.DAT e dai materiali locali del 3.
 Non usa i profili Guida. Il motore fisico e gli pneumatici restano quelli
 di FR2 con la taratura dell'espansione. In LAN aggiorna tutti i PC.
-Per aggiornare rimuovi la vecchia espansione con il suo installer.
 
 Dalla versione 2.8.3
 
@@ -140,9 +140,6 @@ auto. La F1 del 1948 conserva la velocità di sterzata già più bassa.
 L'angolo massimo si riduce progressivamente in velocità in base al passo.
 Motori, rapporti, gomme, freni e sospensioni restano quelli della 2.2.
 
-Se usi già la patch 25.2 o 25.3, mantienila. Salva Expansion.ini, rimuovi la
-vecchia espansione con il suo installer e installa la 2.8.9. Ripristina
-le preferenze e usa la stessa versione su tutti i PC in LAN.
 
 ## Funzioni già disponibili nella 2.2
 
@@ -164,7 +161,6 @@ il carico entro il massimo precedente. Usa la 2.8.9 su tutti i PC in LAN.
 
 Come la 2.1.2, questa versione usa la distribuzione dei pesi, la frenata e le curve di tenuta laterale di FR3 per le 24 auto importate. Conserva motori, rapporti, masse totali, resistenza aerodinamica e trazione longitudinale della 2.1.1. La ripartizione dei carichi e le sospensioni possono comunque influenzare la partenza e l’uscita dalle curve.
 
-Se hai una patch precedente alla 25.2, dopo la rimozione della vecchia espansione aggiorna la patch alla 25.2 o 25.3 della stessa edizione.
 
 L'installer pronto all'uso è `Installa-FR2-Espansione-DLL-2.8.9.exe`. Per installazione, rimozione e aggiornamento leggi [LEGGIMI.txt](LEGGIMI.txt). Per la compilazione non servono i giochi. La procedura non installa nulla nelle loro cartelle e lascia intatto `fr2.exe`.
 

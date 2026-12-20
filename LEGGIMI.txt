@@ -1,5 +1,23 @@
 FORD RACING 2    /    ESPANSIONE DLL 2.8.9 PER PATCH 25.2 / 25.3
 
+COME AGGIORNARE MOD ED ESPANSIONE
+
+Chiudi FR2 e copia fuori dalla cartella del gioco i salvataggi,
+FR2Mod\Config.ini ed Expansion.ini. Conserva le cartelle di backup.
+Per disinstallare servono gli installer delle versioni già installate.
+Se li hai persi, scaricali dalla sezione Assets delle rispettive release.
+
+1. Rimuovi prima la vecchia espansione con il suo installer (Uninstall).
+   Per la 2.1 usa https://github.com/danilo199362/espansione-ford-racing-2/releases/tag/v2.1
+2. Rimuovi poi la vecchia mod con il suo installer (Uninstall).
+   Per la 25.1 usa https://github.com/danilo199362/mod-ford-racing-2/releases/tag/v25.1
+3. Installa la patch pubblica 25.3 con il nuovo installer (Install).
+4. Installa l'espansione 2.8.9 con il nuovo installer (Install).
+
+Per altre versioni usa i rispettivi installer. Su una copia pulita parti
+dal punto 3. Se usi solo la patch, salta i passaggi dell'espansione.
+Ripristina le tue preferenze e conserva i nuovi installer.
+
 Scarica sempre l'ultima patch pubblica e, se usi i contenuti aggiuntivi,
 anche l'ultima espansione. In LAN usa le stesse versioni su tutti i PC.
 
@@ -34,8 +52,6 @@ Calibrazione individuale di 22 auto importate fra Classiche, Moderne,
 Prestazioni e Fuoristrada. La 2.8.7 usa i dati di FR3 per distinguere i
 modelli e i valori della rispettiva classe FR2 per limitarne le prestazioni.
 Le auto originali, Model A e Model T conservano il comportamento precedente.
-Rimuovi l'espansione precedente con il suo installer e installa la 2.8.9
-su tutti i PC della partita LAN. Conserva una copia di Expansion.ini.
 
 Dalla versione 2.8.6
 
@@ -51,7 +67,6 @@ Colonial Run e Asuka Battle, tutti i tracciati nei due sensi.
 La visibilità dello scenario ora tiene conto delle dimensioni degli oggetti.
 Le file di alberi con origine distante sono associate a settori più vicini.
 Il calcolo avviene sulla copia locale di ogni giocatore, anche in LAN.
-Rimuovi l'espansione precedente con il suo installer e aggiorna tutti i PC.
 
 Dalla versione 2.8.4
 
@@ -61,7 +76,6 @@ di attrito e resistenza di FR3. L'installer crea FR2Mod/Terrain284.dat
 da DATA/ASCII/SURFACE.DAT, TRACKS.DAT e dai materiali locali del 3.
 Non usa i profili Guida. Il motore fisico e gli pneumatici restano quelli
 di FR2 con la taratura dell'espansione. In LAN aggiorna tutti i PC.
-Per aggiornare rimuovi la vecchia espansione con il suo installer.
 
 Dalla versione 2.8.3
 
@@ -132,15 +146,9 @@ auto. La F1 del 1948 conserva la velocità di sterzata già più bassa.
 L'angolo massimo si riduce progressivamente in velocità in base al passo.
 Motori, rapporti, gomme, freni e sospensioni restano quelli della 2.2.
 
-Se usi già la patch 25.2 o 25.3, mantienila. Salva Expansion.ini, rimuovi la
-vecchia espansione con il suo installer e installa la 2.8.9. Ripristina
-le preferenze e usa la stessa versione su tutti i PC in LAN.
 
 Staffetta usa i giri scelti nelle opzioni di gara. In LAN sceglie l'host.
 Con un giro non ci sono cambi. Dal quarto si alternano le due riserve.
-Per aggiornare, salva Expansion.ini, rimuovi l'espansione precedente con
-il suo installer, mantieni la patch 25.2 o 25.3, poi
-l'espansione 2.8.9. Ripristina le preferenze e aggiorna tutti i PC in LAN.
 
 
 La Capri Mk I RS2600 conserva i rapporti e la curva di coppia. A pieno
@@ -234,12 +242,6 @@ Il cursore seleziona la voce e il pannello a destra mostra le due auto
 storiche. Se l'host sceglie Classica, sul client compare solo Classica.
 L'host mantiene la scelta completa.
 
-AGGIORNAMENTO DALLA 2.0
-
-Chiudi FR2. Salva Expansion.ini, disinstalla la 2.0 con il suo installer
-e mantieni la patch 25.2 o 25.3. Installa la 2.8.9
-indicando entrambe le cartelle di gioco. Ripristina Expansion.ini per
-mantenere le tue preferenze. Conserva FR2-Backup-Expansion.
 La 2.8.9 installa la propria DLL FR2Mod/FR2X82.dll. Il caricatore, la LAN,
 la configurazione e gli altri file della patch rimangono invariati.
 Come per le versioni precedenti, alcuni file di dati del gioco originale
@@ -247,7 +249,7 @@ sono adattati e salvati nel backup per la disinstallazione.
 
 PRIMA INSTALLAZIONE
 
-1. A gioco chiuso installa la patch DLL 25.2 o 25.3 privata o pubblica.
+1. A gioco chiuso installa la patch DLL 25.3 pubblica.
 2. Avvia Installa-FR2-Espansione-DLL-2.8.9.exe e seleziona la cartella
    di FR2 con fr2.exe e quella di FR3 con DATA e SND. Premi "Install".
    L'installer legge i dati locali di FR3 senza modificarli.
