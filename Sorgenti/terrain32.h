@@ -1,32 +1,24 @@
 typedef struct { int ground,seen; unsigned surfaces;float air,wet,extra; } Road32;
 static Road32 road32[8];
 static DWORD names32[48];
-static float surface33[6][11];
+#include "terrain284.h"
 static int imported33(void){
  DWORD p=U((raceBase+0x900c));
  return p>=(raceBase+0x8900)&&p<(raceBase+0x8f80)&&!(p&63);
 }
-static void surfaces33(void){
- U((raceBase+0x95e8))=0;
- if(!imported33())return;
- const int types[]={11,14,15,2,4,5};
- for(int j=0;j<6;j++){
-  int id=types[j];
-  float *src=(float*)0x799414+11*id,*d=surface33[j];
-  if(*(BYTE*)src!=id)return;
-  memcpy(d,src,44);
-  if(j>=3){
-   // Reduce drag asymmetry at the edge, retaining lower grip than asphalt.
-   d[1]*=j==5?.50f:.72f;
-   d[2]+=(.95f-d[2])*.27f;
-   continue;
-  }
-  d[1]=j?(j==1?.38f:.80f):.68f;
-  d[3]=fminf(d[3],j?.014f:.006f);
-  d[5]=fminf(d[5],.006f);
-  d[8]=j?.024f:.065f;
+static const Route284 *surfaces33(void){
+ if(!imported33()){
+  U(raceBase+0x95e8)=0;selected284=NULL;
+  return NULL;
  }
- U((raceBase+0x95e8))=(DWORD)surface33;
+ if(!loaded284){
+  loaded284=load284("FR2Mod\\Terrain284.dat")?1:-1;
+  if(loaded284<0)report("Missing or invalid Terrain284.dat, using native surfaces");
+ }
+ DWORD token=U(raceBase+0x900c);
+ const Route284 *r=loaded284>0?select284((const char*)token,(const Ground284*)0x799414):NULL;
+ U(raceBase+0x95e8)=r?(DWORD)contacts284:0;
+ return r;
 }
 static void start32(void){
  surfaces33();
@@ -40,27 +32,20 @@ static void start32(void){
 static void terrain32(unsigned j,BYTE *cp,float *v,float dt){
  Road32 *s=road32+j;
  if(!cp||!(dt>.001f&&dt<=.05f))return;
- int n=0,sand=0,wet=0;
-
+ // The native wheel solver now reads both grip and drag directly.
+ // Retain contact telemetry without applying the old second shoreline brake.
+ int n=0,wet=0;
  s->surfaces=0;
  for(unsigned i=0;i<4;i++,cp+=0x104){
   if(!cp[0x74])continue;
   n++;unsigned type=cp[6];
   if(type<20)s->surfaces|=1u<<type;
-  if(type==11)wet++;else if(type==14||type==15)sand++;
-
+  if(selected284&&type<19&&contacts284[type].wet>=1.f)wet++;
  }
  s->ground=n;
- float speed2=v[0]*v[0]+v[2]*v[2];
  if(n){
   s->seen=1;s->air=0;
-  if((wet||sand)&&speed2>1.f){
-   // Pacific A shoreline: symmetric horizontal resistance, proportional to wet contacts.
-   DWORD route=U((raceBase+0x900c));
-   float waterRate=(route==(raceBase+0x8e00)||route==(raceBase+0x8e40))?.080f:.0175f;
-   float drag=(waterRate*wet+.014f*sand)*dt;
-   v[0]*=1.f-drag;v[2]*=1.f-drag;if(wet)s->wet+=dt;
-  }
+  if(wet&&v[0]*v[0]+v[2]*v[2]>1.f)s->wet+=dt;
  }else if(s->seen)s->air+=dt;
 }
 typedef struct {float x,z,window,total;int valid;} Slip35;

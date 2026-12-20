@@ -1,4 +1,4 @@
-/* Expansion 2.1. The installed base patch owns the room, transport and driver seats. */
+/* Expansion 2.8.9. The installed base patch owns the room, transport and driver seats. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
@@ -15,14 +15,19 @@ static int diagnostics82;
 static Car cars[8];
 static int mode,enabled,segments,started,score,down,holder,finished;
 static float elapsed,baton,lockout;
+static int relayLaps22=3,localLaps22;
+static int laps22(unsigned laps){return laps>=1&&laps<=99?(int)laps:3;}
+// Two reserve actors per seat. Keep absolute change counters on the wire
+// and reuse existing models alternately after the third lap.
+static int reserve22(int changes){return changes>0?1+((changes-1)&1):0;}
 static int behind[8],humans=1,net,pressed[8];
 static int (__cdecl *baseEvent)(int,void*);
 static void report(const char *msg){
 #ifndef LAB
  if(!diagnostics82)return;
  FILE *f=fopen("FR2Mod\\Expansion-score.txt","a");
- if(f){fprintf(f,"%.1fs  %s  |  Turbo %d  |  Sorpassi %d  |  Staffetta %.2f / 3  |  Testimone auto %d\n",
- elapsed,msg,cars[0].boosts,mode==2?score:0,baton,holder+1);fclose(f);}
+ if(f){fprintf(f,"%.1fs  %s  |  Turbo %d  |  Sorpassi %d  |  Staffetta %.2f / %d  |  Testimone auto %d\n",
+ elapsed,msg,cars[0].boosts,mode==2?score:0,baton,relayLaps22,holder+1);fclose(f);}
 #endif
 }
 #include "race/shared97.h"
@@ -39,13 +44,36 @@ static float dist(Car*,Car*);
 #include "overtake19.h"
 #include "turbo38.h"
 #include "relay49.h"
+// Event 215 supplies the real per-camera viewport before the gauges.
+// Rotate in FR2's 4:3 HUD space, including horizontal and vertical splits.
+static int drawTurbo283(unsigned view,const float *box,DWORD sprite,Ray52 draw){
+ if(!enabled||mode!=1||!box||!sprite||!draw)return 0;
+ unsigned j=humans==2&&!net?view:0;
+ if(j>1||!(cars[j].charge>0&&cars[j].charge<=10))return 0;
+ float l=box[0],t=box[1],w=box[2]-l,h=box[3]-t;
+ if(!(l>=0&&t>=0&&box[2]<=1&&box[3]<=1&&w>.25f&&h>.25f))return 0;
+ float scale=fminf(w,h);
+ int drawn=0;
+ for(int k=0;k<RAYS283;k++){
+  Trail283 p=trail283(k,10-cars[j].charge);
+  if((p.tint>>24)<2)continue;
+  float x=l+w*p.x,y=t+h*p.y;
+  float a=atan2f(.75f*h*(p.y-.44f),w*(p.x-.5f));
+  float rx=scale*(.032f+.036f*p.phase),ry=scale*.00780f;
+  draw(x-rx,y-ry,x+rx,y+ry,x,y,a,sprite,p.tint);
+  drawn++;
+ }
+ painted283[j]=drawn>0;
+ return drawn;
+}
 static int ended42,mask45,check42;
 static void init(int id,int n){
+ memset(painted283,0,sizeof painted283);
  ended42=mask45=check42=0;
  memset(drive38,0,sizeof drive38);
  memset(pace46,0,sizeof pace46);reset19();
  memset(pressed,0,sizeof pressed);memset(cars,0,sizeof cars);memset(behind,0,sizeof behind);
- reset49();mode=id;segments=n;enabled=id>=1&&id<=3&&n>8&&n<1024;
+ reset49();relayLaps22=3;mode=id;segments=n;enabled=id>=1&&id<=3&&n>8&&n<1024;
  elapsed=baton=lockout=0;score=down=started=holder=finished=0;
  for(int i=0;i<8;i++)cars[i].boosts=2;
 }
@@ -111,6 +139,7 @@ static void pace61(const BYTE *w){
 #include "telemetry18.h"
 #include "visual200.h"
 #include "pass39.h"
+#include "snow28.h"
 // Native 471c10 / 4c9524: the scan code is field 0. Field 3 is the axis.
 static int keyboard45(const DWORD *binding,int focused,SHORT state){
  return focused&&binding[0]>0&&binding[0]<256&&!binding[1]&&!binding[2]&&(state&0x8000);
@@ -153,6 +182,7 @@ __declspec(dllexport) int __cdecl RegisterExpansion251(const Host251 *api){
    L"SOUNDS\\x88_0.spc",L"SOUNDS\\x88_1.spc",L"SOUNDS\\x88_2.spc",L"SOUNDS\\x88_3.spc"};
  for(unsigned i=0;i<N251(assets);i++)
   if(GetFileAttributesW(assets[i])==INVALID_FILE_ATTRIBUTES)return 0;
+ if(!read212("DATA\\ASCII\\CARS\\FR3INFO.DAT"))return 0;
  if(!registerLayout(api))return 0;
  raceBase=(DWORD)api->addon;
  baseEvent=api->dispatch;
@@ -165,7 +195,7 @@ __declspec(dllexport) int __cdecl RegisterExpansion251(const Host251 *api){
   if(!engines88)return 0;
   report("Engine audio FR3: 24 profiles ready");
  }
- report(patchDraw?"LAN Patch 25.1 ON":"LAN Patch 25.1 OFF");
+ report(patchDraw?"LAN Patch 25.2 ON":"LAN Patch 25.2 OFF");
  local97.paint=colour24;
  for(int k=0;k<24;k++){
   local97.category[k]=specs[k].category?specs[k].category:6;
@@ -176,6 +206,26 @@ __declspec(dllexport) int __cdecl RegisterExpansion251(const Host251 *api){
 #endif
 __declspec(dllexport) int __cdecl Event(int action,void *entity){
  if(!baseEvent)return 0;
+#ifndef LAB
+ if(action==216)return resolve284(surfaces33(),(const char*)entity);
+#endif
+ if(action==215){
+#ifndef LABX
+  if(entity){
+   DWORD view=U(0x7997bc),sprite=U(raceBase+0x95b0);
+   int n=0;
+   if(snow28.on){
+    n=drawSnow28(view,(const float*)entity,sprite,(Ray52)0x4226b0);
+    if(!snow28.logged && (n||!sprite)){
+     report(n?"Logging Company snowfall active":"Snow sprite unavailable");
+     snow28.logged=1;
+    }
+   }
+   return n+drawTurbo283(view,(const float*)entity,sprite,(Ray52)0x4226b0);
+  }
+#endif
+  return 0;
+ }
  if(action==203)return (int)draw151(entity);
  if(action==199)return (int)prepare98((DWORD)entity);
  if(action==200){if(U(raceBase+0x1030))baseEvent(202,entity);return (int)visual98((DWORD)entity);}
@@ -192,11 +242,16 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   relay.soundPending=0;report("Relay engine audio rebind");return 1;
  }
  if(action==30||action==31||action==0){
+  snow28.on=0;
   reset151();
   pac141.route=0;
   U(raceBase+0x96e0)=0;memset(retiredActors100,0,sizeof retiredActors100);
  }
  if(action==185){
+#if !defined(LABX) && !defined(LAB)
+  if(snow28.on && entity && U(0x6649a4) && fabsf(*(float*)0x676cf8)>.0001f && fabsf(*(float*)0x676d18)>.0001f)
+   cameraSnow28((const float*)U(0x6649a4),fabsf(*(float*)0x676cf0 / *(float*)0x676cf8),fabsf(*(float*)0x676d14 / *(float*)0x676d18));
+#endif
   DWORD mask=U(raceBase+0x96e0);
   for(unsigned j=1;mask&&j<8;j++)if(mask&(1u<<j)){
    if(retiredActors100[j]==(DWORD)entity)return 0;
@@ -216,7 +271,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   int leg=1+(tag&1);
   runner->models[leg]=(DWORD)actor;
   int driving=runner->applied==leg;
-  int leading=runner->active&&runner->lap==leg+1;
+  int leading=runner->active&&reserve22(runner->lap-1)==leg;
   if(!enabled||mode!=3||(!driving&&!leading)||!runner->player.valid){
    actor[0x68]&=~1;return 0;
   }
@@ -267,7 +322,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
  if(action==180){
   DWORD *table=entity;
   if((selection==2||selection==3)&&table&&table[0]==37&&table[1]==4&&table[2]==39&&table[22]==40&&table[62]==26){
-   if(selection==3){menu61=table[81];table[21]=3;table[41]=U(0x52c5d0)&&U(U(0x52c5d0)+0xb80)==3?0:1;return 0;}
+   if(selection==3){menu61=table[81];localLaps22=laps22(table[21]);table[41]=U(0x52c5d0)&&U(U(0x52c5d0)+0xb80)==3?0:1;return 0;}
    difficulty39=table[81]>=1&&table[81]<=3?(int)table[81]:2;
    table[21]=2;table[41]=7;
   }
@@ -313,7 +368,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   
   return hud12((DWORD)entity);
  }
- if(action==31){U((raceBase+0x95f8))=0;U((raceBase+0x95fc))=0;U((raceBase+0x95f4))=0;U((raceBase+0x95e8))=0;open25();U((raceBase+0x9534))=(DWORD)vintageTitle();U((raceBase+0x9524))=U((raceBase+0x9520));U((raceBase+0x9520))=0;event18("unload");open12();open20();U((raceBase+0x944c))=U((raceBase+0x9444));U((raceBase+0x9444))=0;U((raceBase+0x9024))=0;enabled=0;}
+ if(action==31){localLaps22=0;U((raceBase+0x95f8))=0;U((raceBase+0x95fc))=0;U((raceBase+0x95f4))=0;U((raceBase+0x95e8))=0;open25();U((raceBase+0x9534))=(DWORD)vintageTitle();U((raceBase+0x9524))=U((raceBase+0x9520));U((raceBase+0x9520))=0;event18("unload");open12();open20();U((raceBase+0x944c))=U((raceBase+0x9444));U((raceBase+0x9444))=0;U((raceBase+0x9024))=0;enabled=0;}
  if(action==60){
   if(U(raceBase+0x1030)==2){
    int g=baseEvent(198,NULL);
@@ -346,17 +401,22 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   int id=race76(ctx,selection);
   U((raceBase+0x9500))=0;*(WORD*)0x530058=0;
   init(id,U((BYTE*)entity+0x94));
+  if(enabled&&mode==3){
+   relayLaps22=laps22(net?baseEvent(214,NULL):(localLaps22?localLaps22:U(0x77f8f4)));
+   char line[80];snprintf(line,sizeof line,"Relay laps=%d LAN=%d humans=%d",relayLaps22,net,humans);report(line);
+  }
   // baseEvent(30) already reversed the coordinates and returned their count.
   if(imported33() && segments>0&&segments<=MAX_LINE143 && (!r||r==segments)){
    const char *course=(const char*)U(raceBase+0x900c);
    if(!r||GetPrivateProfileIntA("Patch","ReverseAIBraking",1,".\\FR2Mod\\Config.ini"))
     prepare141(course,segments,r!=0,(const Point141*)U(entity));
-   if(pac141.route)report(r?"Track AI 2.1 reverse":"Track AI 2.1 forward");
+   if(pac141.route)report(r?"Track AI 2.8.9 reverse":"Track AI 2.8.9 forward");
   }
   memset(bumps30,0,sizeof bumps30);
   memset(grid29,0,sizeof grid29);
   memset(slip35,0,sizeof slip35);start32();begin18(ctx);U((raceBase+0x95f8))=enabled&&mode==3;U((raceBase+0x95fc))=0;
 
+  startSnow28(imported33()?track18:NULL);
   if(enabled&&mode==2){
    DWORD n=U(ctx+0xc28);
    float mph=n?*(float*)(((n+31)&~15u)+0x14c):130;
@@ -396,6 +456,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    return 0;
   }
   if(U(ctx)!=5)return r;
+  if(snow28.on && j<2)stepSnow28(j,(float*)(props+0x14),(float*)(body+0x638),*(float*)0x52e810);
   int imported32=imported33();
   bump30(j,U(0x78e7c0+j*0x14c+0xb4),(float*)(body+0x638),*(float*)0x52e810,imported32);
   if(net||humans==2)track151(j,props);
@@ -459,10 +520,10 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    relay.reverse=w[0x11]==255;
    relay.braking=!relay.reverse&&braking59(props,w);
    if(!relay.models[0])relay.models[0]=U(props+0xcc);
-   if(!finished&&props[0x12e]>=4)report("Relay finish - retain current car");
+   if(!finished&&props[0x12e]>relayLaps22)report("Relay finish - retain current car");
 
    float path=*(float*)(props+0x68);
-   run91(&relay,props[0x12e]>=4?4:props[0x12e],path>=0&&path<1?path:pos41,*(float*)0x52e810,(float*)(props+0x14),(float*)(body+0x638));
+   run91(&relay,props[0x12e]>relayLaps22?relayLaps22+1:props[0x12e],path>=0&&path<1?path:pos41,*(float*)0x52e810,(float*)(props+0x14),(float*)(body+0x638));
    DWORD old65=relay.applied;
    swap57(props,w,&relay);
 #ifndef LABX
@@ -505,7 +566,7 @@ int main(void){
  float p[3]={0},v[3]={12,0,0};
  init(1,240);tick(0,.1,.02,p,v,0);tick(0,.11,.02,p,v,1);
  assert(v[0]>12&&cars[0].boosts==1);
- assert(bars38(0,0)==10&&bars38(0,1)==10&&meter38(0)[29].text==NULL);
+ assert(bars38(0,0)==10&&bars38(0,1)==10&&meter38(0)[TOTAL38].text==NULL);
  for(int i=0;i<249;i++)tick(0,.11,.02,p,v,1);
  assert(fabsf(cars[0].charge-5)<.001f&&v[0]>69&&v[0]<92);
  for(int i=0;i<250;i++)tick(0,.11,.02,p,v,1);

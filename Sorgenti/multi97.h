@@ -11,7 +11,7 @@ static Ghost97 encode97(Relay91 *r){
  return s;
 }
 static int accept97(Relay91 *r,const Ghost97 *s){
- if(s->leg<r->completed||s->leg>2||s->active>1||s->leg+s->active>2)return 0;
+ if(s->leg<r->completed||s->active>1||s->leg+s->active>=relayLaps22)return 0;
  float m[16]={0};
  if(s->active){
   for(int k=0;k<3;k++){
@@ -30,14 +30,14 @@ static int accept97(Relay91 *r,const Ghost97 *s){
  r->active=r->lead.valid=s->active;return 1;
 }
 static void localRace97(Relay91 *r,int lap,float pos,float dt,float *m,float *v){
- if(lap==4){r->active=r->lead.valid=r->marker=0;return;}
+ if(lap>relayLaps22){r->active=r->lead.valid=r->marker=0;return;}
  float speed=hypotf(v[0],v[2]);
  if(!isfinite(speed))return;
  if(speed>2)r->started=1;
  if(!r->started)return;
  if(pos>.65f&&pos<.9f)r->armed=1;
  if(lap>r->rival){r->rival=lap;r->armed=0;}
- else if(r->armed&&pos>=0&&pos<.04f&&r->rival<3){r->rival++;r->armed=0;}
+ else if(r->armed&&pos>=0&&pos<.04f&&r->rival<relayLaps22){r->rival++;r->armed=0;}
  if(r->rival==1){
   clock91+=dt;
   if(count91<8192&&(!count91||clock91-line91[count91-1].time>=.04f)){

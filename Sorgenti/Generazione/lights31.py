@@ -80,22 +80,19 @@ def convert(i):
  dest=lights(d);orig=lights(p)
  assert len(dest)==3 and len(orig)>=2
  roots=[struct.unpack_from('<I',db(d),a-32)[0] for a,_,_ in tree(d)]
- shells=dict(w.shells(b,76));refs=list(w.shells(sb,88))
+
  a=bytearray(db(d));r=db(p)
  def points(buf,o,stride):
   return [(j,struct.unpack_from('<3f',buf,j)) for j in range(o,o+stride*struct.unpack_from('<I',buf,o-4)[0],stride)]
  anchors=points(r,96,84)
  for lod,root in enumerate(roots):
-  target=shells.get(root,shells[1]);ref=refs[lod if root in shells else 0][1]
-  def project(pt):
-   return tuple(target[k]+(v-ref[k])*(target[k+1]-target[k])/(ref[k+1]-ref[k]) for k,v in zip([1,3,5],pt))
   if not lod:
    for off,(x,y,z) in points(a,92,80):
     opts=[v for _,v in anchors if v[2]*z>0]
     if not opts:continue
-    pt=min(opts,key=lambda v:math.dist(project(v),(x,y,z)))
+    pt=min(opts,key=lambda v:math.dist(v,(x,y,z)))
     if pt[0]*x<0:pt=(-pt[0],pt[1],pt[2])
-    struct.pack_into('<3f',a,off,*project(pt))
+    struct.pack_into('<3f',a,off,*pt)
   mat=next(struct.unpack_from('<H',c,2)[0] for c,v,t in obj[root][0] if c[2:4]!=b'\xff\xff')
   source={**orig[1],**orig[0],**orig[min(lod,len(orig)-1)]}
   def add(key):
@@ -107,7 +104,7 @@ def convert(i):
      c=c.copy();v=v.copy();c[1]&=15
      if c[2:4]!=b'\xff\xff':struct.pack_into('<H',c,2,mat)
      for m,pt in enumerate(xyz(v,c)):
-      projected=project([x+y for x,y in zip(pt,offset)])
+      projected=[x+y for x,y in zip(pt,offset)]
       struct.pack_into('<3f',v,12*m,*(x-y for x,y in zip(projected,local)))
      new[k].append((c,v,t))
      if i==15 and key.startswith('BRAKE'):
@@ -125,6 +122,7 @@ def convert(i):
    else:
     obj[slot]=new;bounds(b,slot,new)
    return [pt for part in new for c,v,t in part for pt in xyz(v,c)]
+  if 'HEADLIGHTS_ON' in dest[lod] and 'HEADLIGHTS_ON' in source:add('HEADLIGHTS_ON')
   pts=add('HEADLIGHTS_OFF')
   assert min(x for x,y,z in pts)<-.1 and max(x for x,y,z in pts)>.1 and min(z for x,y,z in pts)>.3,(i,lod,pts[:2])
   for kind in ['BRAKE_LIGHTS','REVERSE_LIGHTS']:
@@ -134,15 +132,6 @@ def convert(i):
     if state=='_ON' and key not in dest[lod]:continue
     pts=add(key)
     assert max(z for x,y,z in pts)<.2,(i,lod,key,pts[:2])
-  if i==0:
-   # The T has effect positions but no separate toggled stop lens in FR3.
-   for key,(j,local) in dest[lod].items():
-    if not key.startswith('BRAKE'):continue
-    for part in obj[j]:
-     for c,v,t in part:
-      for m,(x,y,z) in enumerate(xyz(v,c)):
-       struct.pack_into('<3f',v,m*12,x*1.1,y+.14,-1.88)
-    bounds(b,j,obj[j])
   bounds(b,root,obj[root])
  mesh,verts=save(b,obj)
  assert list(w.anchors(a))==list(w.anchors(db(d)))

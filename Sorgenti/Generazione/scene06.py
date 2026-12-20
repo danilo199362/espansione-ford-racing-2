@@ -54,6 +54,7 @@ def prepare(source,mesh,out):
   orig=source/'3ddata/tracks'/t
   layout=json.loads(P(__file__).with_name('Visibility.json').read_text())[t]
   b=distances(convert((orig/'3dobjdb.bin').read_bytes(),layout),layout)
+  b=city_lamps(t,b)
   idx=info((orig/'bininfo.bin').read_bytes())
   assert all((t+z).encode()+b'\0' in idx for z in ['_CUT_UP','_OBJECTS'])
   surface={'TARMAC':0,'KERB':1,'GRASS':2,'GRAVEL':3,'CONCRETE':4,'DIRT':5,'SNOW':5}
@@ -85,4 +86,48 @@ def distances(raw,layout):
    assert 0<=old<=800
    value=min(750.,max(old*1.65,old+135.)) if op=='extend' else float(op)
    struct.pack_into('<f',out,off,value)
+ return bytes(out)
+
+def city_lamps(tag,raw):
+ # Validated FR2 layout after conversion. The lamp heads share one flare LOD.
+ # Keep the existing light sprites visible out to the posts' last visible LOD.
+ if tag not in ('JAPAF','JAPAR'):return raw
+ base,first,mesh=(150552,216,744) if tag=='JAPAF' else (138368,218,685)
+ def fields(fmt,pos):
+  return struct.unpack_from('<'+fmt,raw,pos)
+ limits=[]
+ for n,off in enumerate((base,base+112,base+328)):
+  if raw[off:off+16]!=b'\xff'*16 or fields('I',off+16)!=(first+n,):
+   raise ValueError(tag+' unexpected lamp object')
+  if n<2:
+   m=mesh+n*3
+   if fields('5I',off+92)!=(4,m,m+1,m+2,0) or fields('I3f',off+44)!=(4,0.,50.,100.):
+    raise ValueError(tag+' unexpected post detail levels')
+   limits.append(fields('f',off+60)[0])
+  elif fields('Iff',off+44)!=(2,0.,200.) or fields('3I',off+84)!=(2,mesh+8,0):
+   raise ValueError(tag+' unexpected lamp flare')
+ if limits[0]!=limits[1] or not 200.<limits[0]<=750.:
+  raise ValueError(tag+' invalid post visibility')
+ out=bytearray(raw)
+ struct.pack_into('<f',out,base+328+52,limits[0])
+
+ # The FR2 cell renderer draws 0xffff objects first. It skips the separate
+ # 0xfffe list for distant cells, before evaluating individual mesh LODs.
+ # Submit just LAMP_FLARE in the same list as LAMP_POST2 and LAMP. Retain
+ # the original transparent material, placement, orientation and LOD limit.
+ group,end,count=(114920,149832,1072) if tag=='JAPAF' else (105088,137648,999)
+ row=group+356+8*fields('I',group+352)[0]
+ if fields('I',row)!=(count,) or row+4+32*count+40!=end or raw[end:end+16]!=b'\xff'*16:
+  raise ValueError(tag+' unexpected city object table')
+ seen=[0,0,0]
+ for i in range(count):
+  pos=row+4+32*i
+  obj,group_id=fields('II',pos)
+  if not first<=obj<=first+2:continue
+  kind=obj-first
+  if group_id!=(0xfffe if kind==2 else 0xffff):
+   raise ValueError(tag+' unexpected lamp render group')
+  seen[kind]+=1
+  if kind==2:struct.pack_into('<I',out,pos+4,0xffff)
+ if seen!=[160,41,240]:raise ValueError(tag+' unexpected city lamp counts')
  return bytes(out)

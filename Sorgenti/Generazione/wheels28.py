@@ -16,55 +16,69 @@ def shells(b,stride):
 def raw(p):return bytearray(zlib.decompress(p.read_bytes()[4:]))
 def pack(b):return struct.pack('<I',len(b))+zlib.compress(b,6)
 def build(root=P('.')):
+ # Match the FR3 visual tyres independently of the tuned tyre physics.
+ import lights31 as l
  out={}
- db=g.blocks(P('.'),'TYREDATA')
  for i,name in enumerate(names):
   key=f'X{i:02d}'
   p=P('3ddata/cars',key);d=root/p;src=f/'3ddata/cars'/name
-  r=sum(float(g.field(db[k+key[1:]],'RADIUS')) for k in 'XY')/2
-  b=raw(d/'3dobjs.xbx');data=raw(d/'3dobjsp.xbx')
-  objects=dict(shells(b,76));target=dict(shells(raw(src/'3dobjs.xbx'),88))
-  orig=objects[1];ref=target[1]
-  def project(x,k):return orig[k]+(x-ref[k])*(orig[k+1]-orig[k])/(ref[k+1]-ref[k])
-  hubs={}
-  for off,x,y,z in anchors((src/'3dobjdb.bin').read_bytes()):
-   if i==22 and abs(x)>=1:continue
-   hubs.setdefault((x>0,z>0),(project(x,1),project(y,3),project(z,5)))
-  assert len(hubs)==4,(key,hubs)
-  dy=r-sum(v[1] for v in hubs.values())/4
-  a=bytearray((d/'3dobjdb.bin').read_bytes())
-  mounts=list(anchors(a))
-  assert len(mounts)==12 and abs(dy)<.28,(key,dy)
-  for off,x,y,z in mounts:
-   X,Y,Z=hubs[x>0,z>0]
-   struct.pack_into('<3f',a,off,X,r,Z)
-  wh=dict(w.wheels(d));assert len(wh)>=12
-  q=0
-  for j,k,flags,tr,o,l in w.mesh(d):
-   n=struct.unpack_from('<H',b,o+4)[0]
-   if j in wh or j in objects:
-    for m in range(q+4,q+n*12,12):
-     y,z=struct.unpack_from('<ff',data,m)
-     if j in wh:y,z=y*r/wh[j],z*r/wh[j]
-     else:y+=dy
-     struct.pack_into('<ff',data,m,y,z)
-   q+=n*((16 if flags>>16==65535 else 20)+(4 if flags&64 else 0)+(4 if flags&128 else 0)+(20 if flags&2048 else 0))
-  assert q==len(data)
-  for j in wh.keys()|objects.keys():
-   off=4+76*j
-   rad,x,X,y,Y,z,Z=struct.unpack_from('<7f',b,off)
-   if j in wh:
-    scale=r/wh[j]
-    rad*=max(scale,1)
-    y,Y,z,Z=[v*scale for v in (y,Y,z,Z)]
-    assert abs(Y-r)<.0001
-   else:
-    rad+=abs(dy)
-    y+=dy;Y+=dy
-   struct.pack_into('<7f',b,off,rad,x,X,y,Y,z,Z)
+  hubs={k:v for k,(_,v) in next(l.tree(src))[2].items() if k.startswith('HUB_')}
+  assert len(hubs)==4
+  b,obj=l.load(d,76)
+  a=bytearray(l.db(d))
+  def nodes(folder,data,level):
+   labels=l.sub(folder)
+   def u(o):return struct.unpack_from('<I',data,o)[0]
+   wheel={}
+   def branch(o,axle=None):
+    n=u(o);m=u(o+4+8*n);cursor=o+8+8*n
+    for j in range(m):
+     label=labels[u(o+4+8*j)] if j<n else ''
+     parent=axle
+     if label in hubs:
+      if data is a:struct.pack_into('<3f',data,cursor+8,*hubs[label])
+      parent=label
+     if parent and u(cursor) and not label.startswith('SUSPENSION'):
+      index=u(cursor)
+      assert wheel.setdefault(index,parent)==parent
+     cursor=branch(cursor+32,parent)
+    return cursor
+   start,end,ids=level
+   assert hubs.keys()<=ids.keys() and branch(start)==end
+   return wheel
+  def measure(objects,wheel):
+   result={}
+   for hub in hubs:
+    pts=[q for j,k in wheel.items() if k==hub for part in objects[j] for c,v,t in part for q in l.xyz(v,c)]
+    lo,hi=min(x for x,y,z in pts),max(x for x,y,z in pts)
+    rad=max((y*y+z*z)**.5 for x,y,z in pts)
+    assert .08<hi-lo<.65 and .20<rad<.65,(key,hub,lo,hi,rad)
+    result[hub]=((lo+hi)/2,hi-lo,rad)
+   return result
+  target=measure(l.load(src,88)[1],nodes(src,l.db(src),next(l.tree(src))))
+  levels=list(l.tree(d))
+  assert len(levels)==3
+  seen=set()
+  for level in levels:
+   wheel=nodes(d,a,level)
+   old=measure(obj,wheel)
+   for j,hub in wheel.items():
+    if j in seen:continue
+    seen.add(j)
+    mid,width,radius=target[hub]
+    center,w0,r0=old[hub]
+    if not any(obj[j]):continue
+    for part in obj[j]:
+     for c,v,t in part:
+      for m,(x,y,z) in enumerate(l.xyz(v,c)):
+       struct.pack_into('<fff',v,12*m,mid+(x-center)*width/w0,y*radius/r0,z*radius/r0)
+    l.bounds(b,j,obj[j])
+   check=measure(obj,wheel)
+   assert all(abs(q-r)<1e-5 for k in hubs for q,r in zip(target[k],check[k]))
+  mesh,verts=l.save(b,obj)
   out[str(p/'3dobjdb.bin')]=bytes(a)
-  out[str(p/'3dobjs.xbx')]=pack(b)
-  out[str(p/'3dobjsp.xbx')]=pack(data)
-  print(key,name,round(dy,3),round(r,3),len(wh))
+  out[str(p/'3dobjs.xbx')]=mesh
+  out[str(p/'3dobjsp.xbx')]=verts
  assert len(out)==72
  return out
+

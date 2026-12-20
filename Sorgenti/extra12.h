@@ -39,6 +39,6 @@ static DWORD hud12(DWORD player){
   if(elapsed<until19)swprintf(line,32,L"%ls %d  %d S  %+d S",title,score,sec,notice19);
   else swprintf(line,32,L"%ls %d  %d S  %d/5",title,score,sec,clean19%5);
  }
- else swprintf(line,32,L"%ls %d/3  P%d  %d/2",hud77()->relay,(int)fminf(baton,3),holder+1,score>2?2:score);
+ else swprintf(line,32,L"%ls %d/%d  P%d  %d/%d",hud77()->relay,1+score,relayLaps22,holder+1,score,relayLaps22-1);
  return (DWORD)line;
 }

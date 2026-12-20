@@ -8,7 +8,7 @@ internal static class Balance87 {
  static decimal Number(string s) {
   return decimal.Parse(s,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture);
  }
- static string Set(string text,string section,string key,string field,string oldValue,string newValue) {
+ internal static string Set(string text,string section,string key,string field,string oldValue,string newValue) {
   int start=text.IndexOf("// XP27",StringComparison.Ordinal);
   if(start<0)throw new InvalidDataException("Missing XP27 data.");
   string head="^:"+section+@"[ \t]+"+key+@"[ \t]*\r?\n";

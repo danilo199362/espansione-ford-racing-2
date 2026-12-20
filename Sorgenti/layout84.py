@@ -9,7 +9,8 @@ SCREENS=0x79000
 CAPACITY=2048
 # PC 2004 cut selector, activation and track budget. Keep relocation entries shared
 # between build.py and the x86 tests.
-HOOKS12={0x384dc:(0x77580,"e83f6effff"),
+HOOKS12={0xdc0db:(0x743b0,"89c38b008945e0"),
+         0x384dc:(0x77580,"e83f6effff"),
          0x3851d:(0x77620,"e8ae010000"),
          0x87b40:(0x77500,'31d28955ec85ff'),
          0x4c3d8:(0x77fc0,"b900040000"),
@@ -367,6 +368,8 @@ def layout(extra,parts):
     relay91(0x72f02,'e902300000','jmp 0x822f0f')
     relay91(0x72f02+5+8,None,"push eax; mov eax,[0x52c5d0]; test eax,eax; jz wrong; cmp dword ptr [eax],5; pop eax; ret; wrong: test esp,esp; pop eax; ret")
     # Preserve the number of seats agreed in the lobby.
+    # Leave the native lap selector untouched, also during menu redraw.
+    relay91(0x72e93,'c705f4f8770003000000','nop')
     relay91(0x72e9d,'c705fcf8770001000000','jmp 0x827890')
     relay91(0x77890,None,"""
         cmp dword ptr [0x7b1030],0
@@ -375,6 +378,9 @@ def layout(extra,parts):
     done:
         jmp 0x822ea7
     """)
+    # 21 charge/label glyphs plus up to 18 fallback streaks. Shorter
+    # lists (inactive Turbo and split Relay) still stop at the null entry.
+    relay91(0x75e32,'bf1d000000','mov edi,39')
     # The lap widget supplies per-view bounds to Event(179) in split mode.
     relay91(0x75e89,'e912e3ffff','jmp 0x8278c0')
     relay91(0x778c0,None,"""
@@ -715,6 +721,76 @@ def layout(extra,parts):
         mov eax,[esi+4]
         jmp 0x4a1b46
     """)
+    # Both native material passes (count and populate) use the same
+    # per-route resolver. Keep the existing route range and alignment checks.
+    relay91(0x76421,'56575152e816feffff0fb60a85c9741b8d720289c7f3a674090fb60a8d540a02ebe70fb642015a595f5ec35a595f5e','''
+        cmp dword ptr [0x7b1000],0
+        je 0x826450
+        pushad
+        push eax
+        push 216
+        call dword ptr [0x7b1000]
+        add esp,8
+        mov [esp+28],eax
+        popad
+        ret''')
+    # EDX = wheel material, EAX = id * 44. Preserve native out-of-range
+    # handling and use the exact same stride for the imported table.
+    relay91(0x76c09,'e972f6ffff83fa0e740583fa0f75142d3c0200000305e8957b005ac3a1e8957b005ac3','''
+        cmp edx,18
+        ja 0x826c2c
+        add eax,[0x7b95e8]
+        pop edx
+        ret''')
+    # Load the existing alpha sprite via the native HUD resource loader.
+    # Shared with Relay. The existing texture teardown clears the handle.
+    assert extra[0x8980:0x8987]==b'ALASBF\0' and extra[0x89c0:0x89c7]==b'ALASBR\0'
+    relay91(0x72f40,'0f84d57fcbff','jmp 0x825330')
+    relay91(0x75330,None,'''pushfd
+        pushad
+        call 0x8254a0
+        popad
+        popfd
+        je 0x4daf1b
+        jmp 0x822f46''')
+    relay91(0x754a0,None,'''cmp dword ptr [0x7b9024],1
+        je snow
+        mov eax,[0x7b900c]
+        cmp eax,0x7b8980
+        je snow
+        cmp eax,0x7b89c0
+        jne done
+    snow:
+        cmp dword ptr [0x7b95b0],0
+        jne done
+        mov eax,0x8244c0
+        mov edx,0x7b95b0
+        call 0x4db340
+    done:
+        ret''')
+    # The native viewport has returned normalized L,T,R,B in EAX.
+    # This is before the lap counter and other widgets, in all race modes.
+    relay91(0x743b0,None,'''pushad
+        cmp dword ptr [0x7b1000],0
+        je restore
+        cmp dword ptr [0x7b9024],1
+        je snow
+        mov edx,[0x7b900c]
+        cmp edx,0x7b8980
+        je snow
+        cmp edx,0x7b89c0
+        jne restore
+    snow:
+        push eax
+        push 215
+        call dword ptr [0x7b1000]
+        add esp,8
+    restore:
+        popad
+        mov ebx,eax
+        mov eax,[eax]
+        mov [ebp-0x20],eax
+        jmp 0x4dc0e2''')
     from menu150 import remember150
     remember150(relay91)
     from visual151 import draw151

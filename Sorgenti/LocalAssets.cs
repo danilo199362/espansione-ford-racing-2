@@ -23,10 +23,17 @@ partial class Mesh {
   MenuPatch.Controls(game);
   PaintLocal(roots[1],roots[2],Path.Combine(work,"paint"));
   log("Generating cars, surfaces and track visibility data...");
+  RunLocal(roots,work,tools,"generate.py");
+ }
+ internal static void Scenery285(string[] roots,string work,Action<string> log){
+  log("Adjusting scenery in Colonial Run and Asuka Battle...");
+  RunLocal(roots,work,Path.Combine(work,"tools"),"visibility285.py");
+ }
+ static void RunLocal(string[] roots,string work,string tools,string script){
   var psi=new ProcessStartInfo(Path.Combine(tools,"python.exe")){
    CreateNoWindow=true,UseShellExecute=false,WorkingDirectory=tools,
    RedirectStandardError=true,RedirectStandardOutput=true,
-   Arguments="-I -B -X utf8 generate.py"
+   Arguments="-I -B -X utf8 "+script
   };
   psi.EnvironmentVariables["FR2_INPUT"]=roots[0];
   psi.EnvironmentVariables["FR3_INPUT"]=roots[1];
@@ -45,7 +52,7 @@ partial class Mesh {
   string[] recipes;
   using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("manifest")))
    recipes=reader.ReadToEnd().Split(new[]{'\n','\r'},StringSplitOptions.RemoveEmptyEntries);
-  Check(recipes.Length==786);
+  Check(recipes.Length==790);
   log("Checking local game files...");
   foreach(string entry in recipes){
    var row=entry.Split(';');
@@ -65,7 +72,7 @@ partial class Mesh {
    if(cars){
     byte[] original=Input(roots,row[1]);
     if(Hash(original)=="27C38010284BB3966AD5A0B2099D5F20CCD3AC6FF4B1017084BEFBD1B2FB0366")
-     expected="8589C2F8663BF494A2993E530E40390F18544DCF9265786CE0247BE0B9D6092F";
+     expected="E0BAE1B7E6277DDBEE2554673341BD90E1B525C150288AE47732A9D31309B9B5";
     Check(original.Length==55218&&output.Take(54825).SequenceEqual(original.Take(54825)));
     rel=@"DATA\ASCII\CARS\CARSET80.DAT";
    }

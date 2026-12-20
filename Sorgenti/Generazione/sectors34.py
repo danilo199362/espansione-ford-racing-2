@@ -131,3 +131,32 @@ def convert(p):
  return pack(b),pack(d)
 def tracks():
  return sorted(p for p in Path('3ddata/tracks').iterdir() if re.fullmatch('(JAP|ALAS|ENG|PAC)[ABC][FR]|OVAL[12]F',p.name.upper()))
+
+def city_lamp_faces(p):
+ # Reverse races can use JAPAF with a reversed line. Apply to both scenes.
+ # Each four-index strip has triangles (a,b,c) and (c,b,d).
+ # (d,b,c,a) reverses both faces on the same diagonal. Reuse the material,
+ # vertices and UVs, retaining the two front strips and the original draw call.
+ obj,tex={'JAPAF':(752,63),'JAPAR':(693,65)}[p.name.upper()]
+ b=raw(p/'3dobjs.xbx')
+ rows=list(mesh(p))
+ pos=rows[-1][4]+rows[-1][5]
+ found=None
+ for j,k,flags,_,off,length in rows:
+  start=pos
+  n,count=struct.unpack_from('<HH',b,off+4)
+  for _ in range(count):
+   size=struct.unpack_from('<H',b,pos)[0]
+   pos+=2+size*2
+  if j!=obj:continue
+  if found or (k,flags,n,count)!=(1,(tex<<16)|5,8,2):
+   raise ValueError('Unexpected City Highway lamp material')
+  if b[start:pos]!=struct.pack('<10H',4,0,1,2,3,4,4,5,6,7):
+   raise ValueError('Unexpected City Highway lamp faces')
+  found=off,pos
+ if not found or pos!=len(b) or len(b)+20>=0x400000:
+  raise ValueError('Invalid City Highway strip table')
+ off,end=found
+ struct.pack_into('<H',b,off+6,4)
+ b[end:end]=struct.pack('<10H',4,3,1,2,0,4,7,5,6,4)
+ return pack(b)

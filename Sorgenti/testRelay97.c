@@ -38,14 +38,49 @@ int main(void){
   }
   assert(q==(DWORD)grid97);
  }
- init(3,240);humans=2;net=0;
+ for(int leg=1;leg<=2;leg++)for(int j=0;j<8;j++)for(int k=0;k<j;k++)
+  assert(picks[j][leg]!=picks[k][leg]);
+ // Compare independently built schedules for each seat, even with
+ // identical starting cars. Fake descriptors never leave the given pool.
+ DWORD pool[15],last=0;int changes=0;
+ for(int count=2;count<=8;count++)for(int seed=1;seed<=64;seed++){
+  for(int seat=0;seat<count;seat++){
+   for(int j=0;j<count;j++)legs97(j)[0]=1+(seed%2?0:seat97(j,seat));
+   for(int i=0;i<15;i++)pool[i]=i+1;
+   assert(plan213(pool,15,count,seat,seed));
+   for(int j=0;j<count;j++){
+    DWORD *leg=legs97(j),id=seat97(j,seat);
+    if(!seat)memcpy(picks[id],leg,12);
+    else assert(!memcmp(picks[id],leg,12));
+    assert(leg[1]!=leg[2]&&leg[1]!=leg[0]&&leg[2]!=leg[0]);
+    for(int b=1;b<=2;b++){
+     assert(leg[b]>=1&&leg[b]<=15);
+     for(int k=0;k<j;k++)assert(leg[b]!=legs97(k)[b]);
+     if(count==2)for(int k=0;k<2;k++){
+      assert(leg[b]!=legs97(k)[0]);
+      if(b==2)assert(leg[b]!=legs97(k)[1]);
+     }
+    }
+   }
+  }
+  if(count==8){changes+=picks[0][1]!=last;last=picks[0][1];}
+ }
+ assert(changes>32);
+ for(int j=0;j<8;j++)legs97(j)[0]=1+(j&1);
+ pool[0]=1;pool[1]=2;
+ assert(plan213(pool,2,8,0,123));
+ for(int j=0;j<8;j++)assert(legs97(j)[1]==2-(j&1)&&legs97(j)[2]==legs97(j)[0]);
+ puts("OK relay 448 grids, 2240 seat schedules, distinct replacements and two-model fallback");
+ for(int j=0;j<8;j++)memcpy(legs97(j),picks[j],12);
+ for(int length=1;length<=10;length++){
+ init(3,240);humans=2;net=0;relayLaps22=length;
  float m[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1},v[]={0,0,30},stop[]={0,0,0};
  for(int n=0;n<600;n++)for(int j=0;j<8;j++){
   m[12]=j;m[14]=1.5f*n;
   race97(j,1,n/600.f,.05f,m,v);
   assert(!runner97(j)->active);
  }
- for(int lap=2;lap<=3;lap++){
+ for(int lap=2;lap<=length;lap++){
   m[14]=0;
   for(int j=0;j<8;j++){
    m[12]=j;race97(j,lap,0,.05f,m,v);
@@ -56,7 +91,7 @@ int main(void){
   Relay91 clone={0};Ghost97 ghost=encode97(&relay);
   assert(accept97(&clone,&ghost)&&clone.active&&clone.lap==lap);
   ghost.xyz[0]=NAN;assert(!accept97(&clone,&ghost));
-  ghost.leg=3;assert(!accept97(&clone,&ghost));
+  ghost.leg=length;assert(!accept97(&clone,&ghost));
   for(int n=0;n<1010;n++){
    m[12]=0;m[14]=relay.lead.m[14]-6;
    race97(0,lap,.1f,.05f,m,v);
@@ -66,6 +101,14 @@ int main(void){
   for(int j=0;j<8;j++)assert(runner97(j)->completed==lap-1&&!runner97(j)->active);
   ghost=encode97(&relay);assert(accept97(&clone,&ghost)&&!clone.active&&clone.completed==lap-1);
  }
+ for(int j=0;j<8;j++){
+  Relay91 *r=runner97(j);
+  assert(r->completed==length-1&&reserve22(r->completed)<=2);
+  race97(j,length+1,0,.05f,m,v);
+  assert(!r->active&&r->completed==length-1);
+ }
+ }
+ puts("OK relay 1..10 laps, eight seats, long-race replication and finish");
  init(3,240);
  for(int j=0;j<8;j++)assert(!runner97(j)->completed&&!counts97[j]);
  puts("OK 8 roster permutations, individual ghosts, switches on draft/timeout, split HUD and restart");

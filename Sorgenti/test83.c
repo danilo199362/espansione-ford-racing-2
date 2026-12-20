@@ -61,6 +61,10 @@ static void matrix84(void){
   if(j<47)U(parts[j].node+12)=(DWORD)&parts[j+1];
  }
  U(0x52f798)=U(0x52f8b4)=U(0x52fe5c)=U(0x52fa18)=U(0x52fa78)=U(0x52fa94)=(DWORD)pp;
+ for(int j=0;j<24;j++){
+  *(float*)(parts[j].car+0x28)=5000.f;
+  *(float*)(parts[j].car+0x2c)=5000.f;
+ }
  int seen=0;
  for(int i=0;i<6;i++)for(int page=0;page<2;page++){
   if(page&&!garage(67,NULL))continue;
@@ -76,6 +80,9 @@ static void matrix84(void){
     U(parts[j].car+0x6c)=0x20000+j;
     assert(U(U(d+0x174)+0x6c)==0x20000+j);
     assert(U(d+0x188)==(DWORD)parts[j].car&&U(d+0x19c)==(DWORD)parts[j+24].car);
+    assert(U(d+0x184)==(DWORD)&controls212[j].record);
+    assert(*(float*)(parts[j].car+0x28)==(j==4?4250.f:5000.f));
+    assert(*(float*)(parts[j].car+0x2c)==5000.f);
     assert(*(float*)(d+0x14c)>=(j<2?80:120));
     assert(*d<35&&U(q)==*d);
     assert(garage(62,d)&&garage(63,d));
@@ -102,8 +109,36 @@ static void matrix84(void){
  for(int i=0;i<35;i++)assert(U(list[i].node+12)==(i==34?0:(DWORD)&list[i+1]));
 }
 
+static void handlingTest212(void){
+ Data212 test[24]={0};
+ for(int i=0;i<24;i++){
+  test[i].camera=1.8f+.02f*i;test[i].weight=.65f;test[i].agility=.4f;
+  Steering212 *s=&test[i].steering;
+  s->angleMax=100;s->speedMax=110;s->returnSpeed=6;
+  for(int j=0;j<10;j++){s->angle[j]=30-j;s->wheelAngle[j]=28-j;s->speed[j]=35-j;}
+ }
+ char path[MAX_PATH],dir[MAX_PATH];
+ assert(GetTempPathA(MAX_PATH,dir)&&GetTempFileNameA(dir,"x21",0,path));
+ assert(!read212(path));
+ FILE *f=fopen(path,"wb");assert(f);
+ assert(fwrite("F212",4,1,f)==1&&fwrite(test,sizeof test,1,f)==1);
+ assert(!fclose(f)&&read212(path));
+ assert(DeleteFileA(path));
+ for(int i=0;i<24;i++){
+  BYTE data[0x1a0]={0};
+  U(data+0x158)=5;U(data+0x164)=8;
+  apply212(i,data);
+  assert(U(data+0x158)==5&&U(data+0x164)==8);
+  assert(*(float*)(data+0x150)==test[i].camera&&*(float*)(data+0x160)==test[i].agility&&*(float*)(data+0x168)==test[i].weight);
+  assert(U(data+0x184)==(DWORD)&controls212[i].record&&!(U(data+0x184)&15));
+  assert(!memcmp((void*)(U(data+0x184)+0x18),&test[i].steering,sizeof(Steering212)));
+ }
+ puts("OK 24 control profiles, unchanged speed and acceleration ratings");
+}
+
 int main(void){
  setvbuf(stdout,NULL,_IONBF,0);
+ handlingTest212();
  matrix84();
  baseEvent=unused;
  Extra donor={0};

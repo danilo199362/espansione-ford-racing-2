@@ -7,17 +7,6 @@ static DWORD next57(void){
  if(!state)state=GetTickCount()|1;
  state^=state<<13;state^=state>>17;state^=state<<5;return state;
 }
-static DWORD choose57(DWORD *pool,int count,DWORD previous,DWORD rival,DWORD first){
- DWORD best[59];int n=0,priority=-1;
- for(int i=0;i<count;i++){
-  DWORD d=pool[i];
-  if(!d||d==previous)continue;
-  int rank=2*(d!=first)+(d!=rival);
-  if(rank>priority){priority=rank;n=0;}
-  if(rank==priority)best[n++]=d;
- }
- return n?best[next57()%n]:0;
-}
 static DWORD moreLegs97[6][3];
 static DWORD *legs97(int j){return j==0?legs57:j==1?other91:moreLegs97[j-2];}
 static int driver97(DWORD props){
@@ -25,8 +14,78 @@ static int driver97(DWORD props){
  if(body&&*(BYTE*)body<8)return *(BYTE*)body;
  return U(props+0x114)==4?0:1;
 }
-// Use the canonical seat rather than local display order. Limit models in
-// memory to three extra meshes even when there are sixteen reserve actors.
+// Shuffle on the race seed only. LAN peers may have different local slot
+// orders and different addresses. Neither is used to break ties.
+static void shuffle213(DWORD *a,int n,DWORD *state){
+ for(int i=0;i<n-1;i++){
+  *state=*state*1664525u+1013904223u;
+  int k=i+(*state>>8)%(n-i);
+  DWORD tmp=a[i];a[i]=a[k];a[k]=tmp;
+ }
+}
+static int plan213(DWORD *pool,int n,int count,unsigned seat,DWORD state){
+ DWORD *order[8]={0},cars[11],uses[11]={0};
+ int size=0;
+ if(n<2||count<2||count>8||seat>=(unsigned)count)return 0;
+ for(int j=0;j<count;j++){
+  unsigned k=seat97(j,seat);
+  if(k>=(unsigned)count||order[k])return 0;
+  order[k]=legs97(j);
+  order[k][1]=order[k][2]=0;
+ }
+ // Stay inside the previous maximum of 8 starting + 3 extra models.
+ // Include available starters, then sample the rest of the class.
+ shuffle213(pool,n,&state);
+ int outside=0;
+ for(int j=0;j<count;j++){
+  DWORD car=order[j][0];
+  int k=0;
+  while(k<n&&pool[k]!=car)k++;
+  if(k==n){outside++;continue;}
+  k=0;while(k<size&&cars[k]!=car)k++;
+  if(k==size)cars[size++]=car;
+  uses[k]++;
+ }
+ for(int i=0;i<n&&size<11-outside;i++){
+  int k=0;while(k<size&&cars[k]!=pool[i])k++;
+  if(k==size&&pool[i])cars[size++]=pool[i];
+ }
+ if(size<2)return 0;
+ int full=(1<<count)-1;
+ for(int leg=1;leg<=2;leg++){
+  DWORD ids[11],pick[256]={0};
+  int costs[256];
+  for(int m=0;m<size;m++)ids[m]=m;
+  shuffle213(ids,size,&state);
+  // One bit per assigned driver, four bits per chosen model. Try every
+  // unique model first. Only small classes need a second copy, etc.
+  costs[0]=0;
+  for(int mask=1;mask<=full;mask++)costs[mask]=1000000;
+  for(int copy=0;copy<count&&costs[full]==1000000;copy++){
+   for(int a=0;a<size;a++){
+    int m=ids[a],price=1000*copy+uses[m];
+    for(int mask=full-1;mask>=0;mask--){
+     if(costs[mask]==1000000)continue;
+     for(int j=0;j<count;j++){
+      int bit=1<<j;
+      if((mask&bit)||cars[m]==order[j][leg-1]||(size>=3&&cars[m]==order[j][0]))continue;
+      int next=mask|bit;
+      if(costs[mask]+price<costs[next]){
+       costs[next]=costs[mask]+price;
+       pick[next]=pick[mask]|((DWORD)m<<(4*j));
+      }
+     }
+    }
+   }
+  }
+  if(costs[full]==1000000)return 0;
+  for(int j=0;j<count;j++){
+   int m=(pick[full]>>(4*j))&15;
+   order[j][leg]=cars[m];uses[m]++;
+  }
+ }
+ return 1;
+}
 static DWORD prepareRoom97(DWORD head,Room97 *room){
  DWORD seen=0,total=0,group=0,db=U(0x52f8b8),pool[59],n=0;
  memset(moreLegs97,0,sizeof moreLegs97);
@@ -46,22 +105,10 @@ static DWORD prepareRoom97(DWORD head,Room97 *room){
  }
  for(int i=0;i<24;i++)if(specs[i].category==(group==6?0:group)&&(ready27&(1u<<i))&&
    (!room->total||local97.node[i]))pool[n++]=(DWORD)variants[i].car;
- if(n<2)return head;
- DWORD state=room->seed?room->seed:next57();
- for(DWORD k=0;k<n;k++){
-  state=state*1664525u+1013904223u;
-  DWORD pick=k+(state>>8)%(n-k),a=pool[k];pool[k]=pool[pick];pool[pick]=a;
- }
- if(n>3)n=3;
+ if(!plan213(pool,n,total,room->seat,room->seed?room->seed:next57()))return head;
  for(DWORD j=0;j<total;j++){
-  DWORD *leg=legs97(j),seat=seat97(j,room->seat);
+  DWORD *leg=legs97(j);
   for(unsigned b=1;b<=2;b++){
-   DWORD pick=(seat+b)%n;
-   for(unsigned k=0;k<n;k++){
-    DWORD candidate=pool[(pick+k)%n];
-    if(candidate!=leg[b-1]&&(n<3||candidate!=leg[0])){leg[b]=candidate;break;}
-   }
-   if(!leg[b])return head;
    unsigned index=2*j+b-1;load57[index].car=leg[b];
    load57[index].node[3]=(index+1==2*total)?head:(DWORD)&load57[index+1];
   }
@@ -95,13 +142,11 @@ static DWORD prepare57(DWORD head){
  }
  for(int i=0;i<24;i++)if(specs[i].category==group&&(ready27&(1u<<i)))pool[count++]=(DWORD)variants[i].car;
  legs57[0]=first;other91[0]=bot;
+ if(!plan213(pool,count,2,0,next57())){
+  memset(legs57,0,sizeof legs57);memset(other91,0,sizeof other91);return head;
+ }
  for(int i=1;i<=2;i++){
-  DWORD car=choose57(pool,count,legs57[i-1],bot,first);
-  DWORD rival=choose57(pool,count,other91[i-1],car,bot);
-  // Two-model classes can require the same body, but always use distinct actors.
-  if(!car||!rival){memset(legs57,0,sizeof legs57);memset(other91,0,sizeof other91);return head;}
-  legs57[i]=car;other91[i]=rival;
-  load57[i-1].car=car;load57[i+1].car=rival;
+  load57[i-1].car=legs57[i];load57[i+1].car=other91[i];
  }
  for(int i=0;i<4;i++)load57[i].node[3]=i==3?head:(DWORD)&load57[i+1];
  head57=head;
@@ -122,10 +167,50 @@ static int dial58(float rpm){
  if(!(rpm>=3000&&rpm<=16000))return 0;
  return rpm<=5000?6:rpm<=6000?7:rpm<=7000?8:rpm<=9000?10:rpm<=12000?14:16;
 }
-static void gauge58(float rpm){
+// FR2 loads the cap once for both views. Reload it only on an import
+// transition, including a return to the original car's own cap.
+static DWORD cap261(DWORD hud,DWORD target){
+ const DWORD texture=0x7997c8;
+ if(!target||!U(texture))return hud;
+ const char *want=(const char*)(target+0x18);
+ int vintage=!_stricmp(want,"_oldbzl");
+ if((!vintage&&_stricmp(want,"_bezel"))||!_stricmp((const char*)(hud+0x18),want))return hud;
+ char path[64];snprintf(path,sizeof path,"graphics\\speedo\\%s.psd",want);
+ DWORD fresh[5]={0};
+#ifndef LABX
+ ((void (__cdecl *)(char*,DWORD*))(raceBase+0x73c50))(path,fresh);
+#else
+ fresh[0]=vintage?31:23;
+#endif
+ if(!fresh[0]){report("Relay bezel unavailable");return hud;}
+ if(hud!=(DWORD)overlay58){
+  memcpy(overlay58,(void*)hud,sizeof overlay58);
+  U(0x799a3c)=hud=(DWORD)overlay58;
+ }
+ DWORD old=U(texture);
+ memcpy(&U(texture),fresh,sizeof fresh);
+ memcpy((void*)(hud+0x18),want,16);
+#ifndef LABX
+ ((void (__cdecl *)(DWORD))(raceBase+0x73c70))(old);
+#endif
+ return hud;
+}
+#include "classic262.h"
+static void gauge58(DWORD motor,DWORD car,int wasImport){
  DWORD hud=U(0x799a3c);
- int scale=dial58(rpm);
+ int scale=motorDial26(motor);
+ int imported=scale!=0;
+ if(!scale)scale=dial58(*(float*)(motor+0x2c));
  if(!hud||!scale)return;
+ if(car&&(imported||wasImport)){
+  DWORD target=U(car+0x190);
+  hud=cap261(hud,target);
+  if(!imported&&target){
+   float native=*(float*)(target+0x94);
+   if(native==6000||native==7000||native==8000||native==10000||native==14000||native==16000)
+    scale=(int)(native/1000.f);
+  }
+ }
  for(int view=0;view<2;view++){
   DWORD texture=0x7998e0+20*view,off=0x90+4*view;
   if(!U(texture)||*(float*)(hud+off)==scale*1000.f)continue;
@@ -142,7 +227,7 @@ static void gauge58(float rpm){
    U(0x799a3c)=hud=(DWORD)overlay58;
   }
   DWORD old=U(texture);
-  memcpy((void*)texture,fresh,sizeof fresh);
+  memcpy(&U(texture),fresh,sizeof fresh);
   *(float*)(hud+off)=scale*1000.f;
 #ifndef LABX
   ((void (__cdecl *)(DWORD))(raceBase+0x73c70))(old);
@@ -196,7 +281,7 @@ static int align60(DWORD cp,const Hub60 *old,const Hub60 *fresh,DWORD traction){
  return 1;
 }
 static void swap57(BYTE *props,BYTE *w,Relay91 *r){
- int bot=slot97(r),leg=r->completed;
+ int bot=slot97(r),leg=reserve22(r->completed);
  if(leg<1||leg>2||r->applied==leg||!r->models[leg])return;
  DWORD car=legs97(bot)[leg];
  if(!car)return;
@@ -204,7 +289,7 @@ static void swap57(BYTE *props,BYTE *w,Relay91 *r){
  if(!gear||!motor||!drive||!U(car+0x180)||*(BYTE*)(gear+0x14)<3)return;
  // Same component ordering as 4b7390. Preserve controller, transform and velocity.
  DWORD slot=0x78e7c0+bot*0x14c;
- DWORD previous=U(slot+0xc0);
+ DWORD previous=U(slot+0xc0),oldMotor=U(slot+0xc4);
  U(props+0x134)=U(slot+0xb0)=car;
  U(slot+0xb4)=gear;U(slot+0xb8)=U(car+0x184);U(slot+0xbc)=U(car+0x178);
  U(slot+0xc0)=U(car+0x174);U(slot+0xc4)=motor;U(slot+0xc8)=drive;
@@ -225,10 +310,13 @@ static void swap57(BYTE *props,BYTE *w,Relay91 *r){
  int maxGear=*(BYTE*)(gear+0x14)-2;
  if((signed char)w[0x11]>maxGear)w[0x11]=maxGear;
  U(w+0x98)=U(drive+0x14);
- if(!bot)gauge58(*(float*)(motor+0x2c));
+ if(!bot){
+  gauge58(motor,car,motorDial26(oldMotor)!=0);
+  if(roundMotor262(motor)||roundMotor262(oldMotor))relayPanel262(U(car+0x190));
+ }
  r->brakeParts=0;r->applied=leg;r->soundPending=!bot;
  r->lead.valid=r->active;
- char msg[120];snprintf(msg,sizeof msg,"Relay %s applied leg %d %.19s motor %.12s gears %d",bot?"CPU":"player",leg+1,(char*)U(car+0x174)+0x58,(char*)motor,maxGear);report(msg);
+ char msg[120];snprintf(msg,sizeof msg,"Relay %s applied leg %d %.19s motor %.12s gears %d",bot?"CPU":"player",r->completed+1,(char*)U(car+0x174)+0x58,(char*)motor,maxGear);report(msg);
 }
 
 // Camera groups used by the native view selector (4a5bdf).

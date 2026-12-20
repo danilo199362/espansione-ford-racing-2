@@ -94,7 +94,7 @@ def test(stock,base):
  for m in re.finditer(rb'[\xe8\xe9]|\x0f[\x80-\x8f]',addon):
   i=m.end()
   if 0x401000<=(0x7b0004+i+u32(addon,i))&0xffffffff<0x4f1000:changes[i]=u32(addon,i)-delta
- assert len(changes)==1632,len(changes)
+ assert len(changes)==1648,len(changes)
  for i,v in changes.items():store(addon,i,v)
  for off in text_operands(addon):
   store(addon,off,u32(addon,off)+delta//4)
@@ -110,6 +110,12 @@ def test(stock,base):
  emu.mem_map(base,SIZE)
  emu.mem_write(0x400000,bytes(image))
  emu.mem_write(base,bytes(addon))
+ from checkSnow28 import verify_snow
+ verify_snow(emu,base)
+ from checkTurbo281 import verify_turbo
+ verify_turbo(emu,base)
+ from checkTerrain284 import verify_terrain
+ verify_terrain(emu,base)
  def lookup(index):
   emu.reg_write(UC_X86_REG_ESP,0x8df000)
   emu.mem_write(0x8df000,struct.pack('<I',0x401000))

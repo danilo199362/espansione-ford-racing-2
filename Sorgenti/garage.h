@@ -2,13 +2,13 @@
 typedef struct __attribute__((aligned(16))) {
  BYTE node[16],car[0x1a0],body[0x70];
 } Extra;
-#include "performance27.h"
 #include "engine88.h"
 static unsigned ready27;
 static Extra variants[24];
 static const struct {int donor,category;const char *shape;const wchar_t *title;} specs[]={
 #include "models.inc"
 };
+#include "performance27.h"
 static unsigned char colour24[24],splitColours98[2][24];
 static int splitPaint98(void){
  if(raceBase&&U(raceBase+0x1030))return 0;
@@ -106,7 +106,7 @@ static DWORD garage(int action,void *arg){
   for(int z=0;z<4;z++)U(e->car+0x4c+20*z)=U(e->car+0x4c);
   for(int z=0;z<4;z++)sprintf((char*)e->car+0x3c+20*z,"X%02d%c",i,"DABC"[z]);
   attach88(i,e->car);
-  if(apply27(i,e))ready27|=1u<<i;else ready27&=~(1u<<i);
+  if(apply27(i,e)){ready27|=1u<<i;instruments262(i,e->car,orig);}else ready27&=~(1u<<i);
   gallery[countGallery++]=(DWORD)e;
  }
  if(!countGallery){pageGallery=0;vintageGallery=0;countGallery=base;}

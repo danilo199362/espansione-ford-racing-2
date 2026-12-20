@@ -1,16 +1,167 @@
-FORD RACING 2    /    ESPANSIONE DLL 2.1 PER PATCH 25.1
-Revisione con generazione locale. Le DLL di gioco restano invariate.
-Se usi già la stessa versione non occorre reinstallare. Per installare
-usa i dati locali originali e conserva i backup. La compilazione richiede
-gli strumenti descritti in README.md. L'installazione automatica funziona
-offline e non richiede un'installazione separata di Python.
+FORD RACING 2    /    ESPANSIONE DLL 2.8.9 PER PATCH 25.2 / 25.3
 
-Windows x64 con .NET Framework 4.8, Ford Racing 2 PC 2004
+Scarica sempre l'ultima patch pubblica e, se usi i contenuti aggiuntivi,
+anche l'ultima espansione. In LAN usa le stesse versioni su tutti i PC.
 
-NOVITÀ DELLA 2.1
+Patch pubblica
+https://github.com/danilo199362/mod-ford-racing-2/releases/latest
 
-Il modulo della patch 25.1 attenua gli scatti degli altri piloti umani
-in LAN su tutte le auto e le piste. La 2.1 gli passa il modello visibile,
+Espansione
+https://github.com/danilo199362/espansione-ford-racing-2/releases/latest
+
+Nella sezione Assets di ogni release trovi l'installer e i sorgenti
+della stessa versione. Per ricompilarla estrai Source code (zip) ed esegui
+.\Compila.ps1 -Verifica in PowerShell. I requisiti sono nel README.
+
+Le 18 scie del Turbo sono lunghe il doppio e si muovono a velocità
+doppia rispetto alla 2.8.8. Lo spessore resta invariato. Il centro
+della strada rimane libero in singolo, in LAN e a schermo suddiviso.
+La spinta, la durata del Turbo e la calibrazione delle auto restano
+invariate. Usa la 2.8.9 su tutti i PC della partita LAN.
+
+Dalla versione 2.8.8
+
+Sui tratti asciutti di cinque circuiti stradali importati sparisce la
+scia d'acqua artificiale in entrambi i sensi. I guadi restano bagnati.
+Su Giappone C sono corretti i limiti di visibilità delle chiome in due
+zone e le foglie sono visibili anche dal lato opposto. Nessuna nuova
+texture. La calibrazione dei veicoli e l'aderenza restano invariate.
+Usa la 2.8.9 su tutti i PC della partita LAN.
+
+Dalla versione 2.8.7
+
+Calibrazione individuale di 22 auto importate fra Classiche, Moderne,
+Prestazioni e Fuoristrada. La 2.8.7 usa i dati di FR3 per distinguere i
+modelli e i valori della rispettiva classe FR2 per limitarne le prestazioni.
+Le auto originali, Model A e Model T conservano il comportamento precedente.
+Rimuovi l'espansione precedente con il suo installer e installa la 2.8.9
+su tutti i PC della partita LAN. Conserva una copia di Expansion.ini.
+
+Dalla versione 2.8.6
+
+Le 18 scie del Turbo hanno spessore doppio rispetto alla 2.8.5.
+Durata, posizione, trasparenza e spinta rimangono invariate.
+Su City Highway, in entrambi i sensi, i pali e le luci restano visibili
+a distanza maggiore. Anche i due pali che ne erano privi hanno ora
+un alone luminoso. Installa la stessa versione su tutti i PC in LAN.
+
+Dalla versione 2.8.5
+
+Colonial Run e Asuka Battle, tutti i tracciati nei due sensi.
+La visibilità dello scenario ora tiene conto delle dimensioni degli oggetti.
+Le file di alberi con origine distante sono associate a settori più vicini.
+Il calcolo avviene sulla copia locale di ogni giocatore, anche in LAN.
+Rimuovi l'espansione precedente con il suo installer e aggiorna tutti i PC.
+
+Dalla versione 2.8.4
+
+Le 18 scie del Turbo hanno spessore doppio. Posizioni e durata sono invariate.
+Solo sui tracciati importati, FR2 usa per ogni ruota i valori originali
+di attrito e resistenza di FR3. L'installer crea FR2Mod/Terrain284.dat
+da DATA/ASCII/SURFACE.DAT, TRACKS.DAT e dai materiali locali del 3.
+Non usa i profili Guida. Il motore fisico e gli pneumatici restano quelli
+di FR2 con la taratura dell'espansione. In LAN aggiorna tutti i PC.
+Per aggiornare rimuovi la vecchia espansione con il suo installer.
+
+Dalla versione 2.8.3
+
+Con il Turbo attivo, 18 scie si muovono verso i quattro bordi della
+visuale. Il centro della strada resta libero. L'effetto si attenua
+vicino agli strumenti e funziona separatamente per ogni giocatore
+a schermo diviso. Spinta e durata restano invariate.
+
+Dalla versione 2.8.2
+
+A Logging Company, in entrambi i sensi, la simulazione genera il 40%
+di fiocchi in più. Ogni fiocco è più grande del 12%. Anche in schermo
+diviso la nevicata è più fitta. La velocità di caduta, la trasparenza
+e l'aderenza restano invariate.
+
+Dalla versione 2.8.1
+
+Con il Turbo attivo le scie laterali passano da 4 a 12 per lato.
+Le nuove scie partono in momenti diversi nella stessa fascia della visuale.
+Spinta e durata del Turbo restano invariate. In schermo diviso ciascun
+pilota vede le scie solo quando usa il proprio Turbo.
+
+Dalla versione 2.8
+
+Su Logging Company ora nevica in entrambi i sensi. La configurazione
+originale di FR3 prevede la neve per ALASBF e ALASBR. La DLL ricrea la
+nevicata con fiocchi che scendono anche da fermi e seguono la prospettiva
+della visuale di ciascun pilota. La simulazione non modifica l'aderenza,
+la fisica o il meteo degli altri percorsi.
+
+Dalla versione 2.7
+
+Su City Highway gli aloni dei 240 punti luce ora sono visibili anche
+arrivando dal lato opposto. La modalità inversa può usare lo stesso
+scenario del percorso normale. La 2.7 aggiunge solo le facce posteriori
+degli aloni in entrambi gli scenari, mantenendo le facce anteriori, i
+colori e le posizioni della 2.6.3.
+
+Dalla versione 2.6.3
+
+Su City Highway le 240 luci in ciascun senso di marcia usano lo
+stesso gruppo di visibilità dei pali. Questo evita il controllo aggiuntivo
+che poteva nascondere le luci di un intero settore. La distanza massima
+resta di 495 metri. Nessuna modifica alle texture o alle prestazioni delle auto.
+
+Dalla versione 2.6.2
+
+Nella visuale con lo specchietto la Convertible del 1946, la Ranchero GT
+del 1972 e la Fairlane GT del 1966 usano il tachimetro tondo di FR2 con
+la marcia a destra. Il fondo scala di 280 km/h o 160 mph copre la velocità
+teorica calcolata in ultima marcia al limitatore, circa 245,5 km/h senza
+Turbo. Il contagiri esterno e le prestazioni restano quelli della 2.6.1.
+
+Sulle 24 auto importate la zona rossa comincia al limite del motore
+e il quadrante prosegue per altri 1.000 giri. Le Classiche importate
+usano il centro azzurro della lancetta. I quadranti da 5.000 giri per
+Model T e Model A vengono generati dai file locali di FR2. Sono rimasti
+invariati gli strumenti delle auto originali, le cambiate e la fisica.
+
+Sulla RS200 del 1985 (Fuoristrada) la 2.4 rimuove il secondo pilota e
+il volante della Ford EX rimasti nel modello da vicino e a media distanza.
+Restano il pilota della RS200 e il casco adattato. Le altre auto e
+i parametri di guida della 2.3 rimangono invariati.
+
+La 2.3 modifica solo lo sterzo delle 24 vetture importate. Il ritorno al
+centro segue la categoria FR2. Lo sterzo entra più gradualmente su 23
+auto. La F1 del 1948 conserva la velocità di sterzata già più bassa.
+L'angolo massimo si riduce progressivamente in velocità in base al passo.
+Motori, rapporti, gomme, freni e sospensioni restano quelli della 2.2.
+
+Se usi già la patch 25.2 o 25.3, mantienila. Salva Expansion.ini, rimuovi la
+vecchia espansione con il suo installer e installa la 2.8.9. Ripristina
+le preferenze e usa la stessa versione su tutti i PC in LAN.
+
+Staffetta usa i giri scelti nelle opzioni di gara. In LAN sceglie l'host.
+Con un giro non ci sono cambi. Dal quarto si alternano le due riserve.
+Per aggiornare, salva Expansion.ini, rimuovi l'espansione precedente con
+il suo installer, mantieni la patch 25.2 o 25.3, poi
+l'espansione 2.8.9. Ripristina le preferenze e aggiorna tutti i PC in LAN.
+
+
+La Capri Mk I RS2600 conserva i rapporti e la curva di coppia. A pieno
+acceleratore il cambio automatico ora consente la scalata quando il regime
+previsto nella marcia inferiore scende sotto 4250 giri/min. Rimangono
+500 giri/min di margine rispetto al passaggio alla marcia superiore.
+
+In Staffetta, in singolo, a schermo diviso e in LAN, le riserve vengono
+sorteggiate nella classe scelta. A ogni cambio si usano modelli distinti
+quando possibile. Ogni pilota evita di ripetere la sua auto iniziale se
+ci sono almeno tre modelli. Con due modelli si alternano le due auto.
+Il limite di 11 modelli complessivi, incluse le auto iniziali, mantiene
+il carico entro il massimo precedente. Usa la 2.8.9 su tutti i PC in LAN.
+
+Le 24 auto importate tornano alle sospensioni della 2.1.1. Restano
+distribuzione dei pesi, carreggiata e frenata della 2.1.3.
+
+FUNZIONI DELLA 2.1 CONSERVATE
+
+Il modulo della patch 25.2 attenua gli scatti degli altri piloti umani
+in LAN su tutte le auto e le piste. La 2.8.9 gli passa il modello visibile,
 anche dopo un cambio in Staffetta. Il filtro agisce sull'immagine e lascia
 invariati bot, guida locale, collisioni e dati inviati in rete.
 
@@ -23,8 +174,8 @@ importate sono visibili in lontananza.
 A gioco chiuso puoi impostare LanSmoothing=0 nella sezione [Patch]
 di FR2Mod/Config.ini. Per riattivare il filtro imposta LanSmoothing=1.
 Se la voce manca, il filtro è attivo. Con Telemetry=1, il registro locale
-FR2Mod/Expansion-score.txt riporta LAN Patch 25.1 ON oppure OFF all'avvio
-e Visual 2.1 per le proiezioni filtrate e i modelli corretti a fine gara.
+FR2Mod/Expansion-score.txt riporta LAN Patch 25.2 ON oppure OFF all'avvio
+e Visual 2.8.9 per le proiezioni filtrate e i modelli corretti a fine gara.
 
 NOVITÀ DELLA 1.50
 
@@ -86,18 +237,18 @@ L'host mantiene la scelta completa.
 AGGIORNAMENTO DALLA 2.0
 
 Chiudi FR2. Salva Expansion.ini, disinstalla la 2.0 con il suo installer
-e aggiorna la patch alla 25.1 della stessa edizione. Installa la 2.1
+e mantieni la patch 25.2 o 25.3. Installa la 2.8.9
 indicando entrambe le cartelle di gioco. Ripristina Expansion.ini per
 mantenere le tue preferenze. Conserva FR2-Backup-Expansion.
-La 2.1 installa la propria DLL FR2Mod/FR2X82.dll. Il caricatore, la LAN,
+La 2.8.9 installa la propria DLL FR2Mod/FR2X82.dll. Il caricatore, la LAN,
 la configurazione e gli altri file della patch rimangono invariati.
 Come per le versioni precedenti, alcuni file di dati del gioco originale
 sono adattati e salvati nel backup per la disinstallazione.
 
 PRIMA INSTALLAZIONE
 
-1. A gioco chiuso installa la patch DLL 25.1 privata o pubblica.
-2. Avvia Installa-FR2-Espansione-DLL-2.1.exe e seleziona la cartella
+1. A gioco chiuso installa la patch DLL 25.2 o 25.3 privata o pubblica.
+2. Avvia Installa-FR2-Espansione-DLL-2.8.9.exe e seleziona la cartella
    di FR2 con fr2.exe e quella di FR3 con DATA e SND. Premi "Install".
    L'installer legge i dati locali di FR3 senza modificarli.
 3. Conserva FR2-Backup-Expansion per la disinstallazione. Avvia fr2.exe.
@@ -107,7 +258,7 @@ Staffetta e Sorpasso. Per rimuovere l'espansione, chiudi il gioco,
 riapri l'installer, seleziona la cartella di FR2 e premi "Uninstall".
 Rimuovi sempre l'espansione prima di disinstallare la patch base.
 
-STANZE DINAMICHE IN LAN CON PATCH 25.1
+STANZE DINAMICHE IN LAN CON PATCH 25.2
 
 In Multigiocatore scegli Schermo suddiviso o Rete LAN. Per l'uso a
 distanza consulta TAILSCALE.txt della patch base. In LAN si inseriscono
@@ -120,10 +271,10 @@ I posti umani liberi restano disponibili per altri piloti.
 Solo l'host vede il conteggio dei piloti collegati, inclusi quelli in
 attesa. Chi entra durante una gara attende la successiva.
 
-Per la LAN usa la patch 25.1 su tutti i PC, tutti con espansione 2.1
+Per la LAN usa la stessa patch su tutti i PC, tutti con espansione 2.8.9
 oppure tutti senza espansione.
 
-MULTIPLAYER 2.1
+MULTIPLAYER 2.8.9
 
 L'host sceglie la modalita' e il tracciato. Sul client la schermata di
 attesa nasconde le icone e la descrizione delle modalita' e impedisce
@@ -132,7 +283,7 @@ il client passa alla scelta della propria vettura.
 Nelle opzioni di gara il cursore si aggiorna quando entra nella riga
 del verso, anche tornando da Partenza. Il caricamento usa il tracciato
 FR3 scelto anche quando il gioco imposta due piloti locali per la rete.
-I limiti della Staffetta restano invariati.
+Il numero di giri della Staffetta viene scelto dall'host.
 
 CONFIGURAZIONE
 

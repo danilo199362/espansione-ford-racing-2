@@ -102,7 +102,75 @@ static int scoring95(void){
  return 0;
 #undef CHECK95
 }
+static const float *box283;
+static int count283,edges283,ray289;
+static float clock289;
+static void __stdcall sample283(float l,float t,float r,float b,float x,float y,float angle,DWORD tex,DWORD tint){
+ float w=box283[2]-box283[0],h=box283[3]-box283[1];
+ float u=(x-box283[0])/w,v=(y-box283[1])/h;
+ float pad=1.34f*hypotf((r-l)*.5f,(b-t)*.5f);
+ assert(fabsf((b-t)-.01560f*fminf(w,h))<1e-6f);
+ Trail283 ray;
+ do{
+  assert(ray289<RAYS283);
+  ray=trail283(ray289++,clock289);
+ }while((ray.tint>>24)<2);
+ assert(fabsf(ray.x-u)<1e-6f&&fabsf(ray.y-v)<1e-6f);
+ float oldLength=2.f*fminf(w,h)*(.016f+.018f*ray.phase);
+ assert(fabsf((r-l)-2.f*oldLength)<1e-6f);
+ assert(tex==88 && (tint>>24)>=2 && (tint>>24)<140);
+ assert(x-pad>box283[0]&&y-pad>box283[1]&&x+pad<box283[2]&&y+pad<box283[3]);
+ assert(u+pad/w<.32f||u-pad/w>.68f||v+pad/h<.30f||v-pad/h>.63f);
+ assert(fabsf(sinf(angle)*w*(u-.5f)-cosf(angle)*.75f*h*(v-.44f))<.00001f);
+ edges283|=(u<.31f?1:0)|(u>.69f?2:0)|(v<.30f?4:0)|(v>.65f?8:0);
+ count283++;
+}
+static void testStreaks283(void){
+ _Static_assert(TOTAL38==39,"match the HUD draw limit");
+ float boxes[][4]={{0,0,1,1},{0,0,1,.5},{0,.5,1,1},{0,0,.5,1},{.5,0,1,1},{0,0,1,1}};
+ for(int v=0;v<6;v++){
+  net=v==5?2:0;humans=v>0&&v<5?2:1;init(1,240);
+  unsigned j=v==2||v==4;
+  box283=boxes[v];
+  for(int k=0;k<RAYS283;k++){
+   for(int hz=30;hz<=120;hz*=2){
+    int samples=0;
+    for(int n=1;n<10*hz;n++){
+     Trail283 prev=trail283(k,(float)(n-1)/hz),cur=trail283(k,(float)n/hz);
+     if(cur.phase<prev.phase)continue;
+     // Each trail exits through one edge. Normalize by its edge distance.
+     float speed=(k<10?fabsf(cur.x-prev.x)/.50f:fabsf(cur.y-prev.y)/(k<14?.44f:.56f))*hz;
+     assert(fabsf(speed-2.f*1.9f*.45f)<.001f);
+     samples++;
+    }
+    assert(samples>8*hz);
+   }
+  }
+  for(int n=0;n<1200;n++){
+   cars[j].charge=10.f-n/120.f;
+   cars[1-j].charge=0;
+   count283=edges283=ray289=0;clock289=10.f-cars[j].charge;
+   if(humans==2)assert(!drawTurbo283(1-j,box283,88,sample283));
+   int rays=drawTurbo283(j,box283,88,sample283);
+   assert(rays==count283&&rays>=16&&rays<=18&&edges283==15);
+   Glyph38 *g=meter38(j);
+   assert(g&&g[20].text&&!g[21].text);
+   assert(!drawTurbo283(j,box283,0,sample283));
+   g=meter38(j);
+   assert(g[38].text&&!g[39].text);
+   for(int i=21;i<39;i++){
+    assert(g[i].x>0&&g[i].x<.93f&&g[i].y>0&&g[i].y<.94f);
+    assert(!wcscmp(g[i].text,trail283(i-21,clock289).phase>.58f?L"----":L"--"));
+   }
+  }
+  cars[j].charge=0;assert(!drawTurbo283(j,box283,88,sample283)&&!meter38(j)[21].text);
+ }
+ net=0;humans=1;init(0,240);
+ assert(!drawTurbo283(0,box283,88,sample283));
+ puts("OK Turbo: 7200 views, 18 radial paths at 2x length and speed (30/60/120 Hz), road clearance, bounds, solo, LAN, split, fallback and expiry");
+}
 int main(void){
+ testStreaks283();
  if(scoring95())return 1;
  testTraffic85();
  testLanguages77();
@@ -129,8 +197,8 @@ int main(void){
  assert(cars[0].boosts==1&&bars38(0,0)==10);
  for(int j=0;j<2;j++)for(int vert=0;vert<=1;vert++){
   Glyph38 *g=split76(j,!vert&&j?.5f:.05f,vert&&!j?.49f:.915f);
-  assert(g&&g[28].text&&!g[29].text);
-  for(int k=0;k<29;k++){
+  assert(g&&g[TOTAL38-1].text&&!g[TOTAL38].text);
+  for(int k=0;k<TOTAL38;k++){
    float z=vert?g[k].x:g[k].y;
    assert(z>=.5f*j&&z<.5f*(1+j));
   }

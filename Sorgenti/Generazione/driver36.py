@@ -17,11 +17,9 @@ def roof(ts,x,z):
   if min(m,n,1-m-n)>=-1e-5:top=max(top,y+m*(u-y)+n*(v-y))
  return top
 def target(d,p):
- dst=dict(w.shells(w.raw(d/'3dobjs.xbx'),76))[1]
- src=dict(w.shells(w.raw(p/'3dobjs.xbx'),88))[1]
  j,off=next(tree(p))[2]['HELMET']
  pts=[pt for part in load(p,88)[1][j] for c,v,t in part for pt in xyz(v,c)]
- return tuple(dst[k]+(v+(min(ax)+max(ax))/2-src[k])*(dst[k+1]-dst[k])/(src[k+1]-src[k]) for k,v,ax in zip((1,3,5),off,zip(*pts)))
+ return tuple(v+(min(ax)+max(ax))/2 for v,ax in zip(off,zip(*pts)))
 def groups(obj):
  g=collections.defaultdict(set)
  for tri in tris(obj):
@@ -85,14 +83,14 @@ def build(i):
   root=struct.unpack_from('<I',a,start-32)[0]
   shell=obj[root]
   if opened:
-   gs=[g for g in groups(shell) if 40<=len(g)<=90 and any(abs(j-x)<.08 and -.16<k-y<.1 and -.08<l-z<.08 for j,k,l in g)]
+   gs=[g for g in groups(shell) if 40<=len(g)<=90 and min(q[1] for q in g)<y-.4 and any(abs(j-x)<.15 and -.25<k-y<.1 and -.15<l-z<.15 for j,k,l in g)]
    if gs:
     assert len(gs)==1
     body=suit(shell,gs[0])
    else:assert lod==2 and i in (1,9)
    shell[0].append(body)
-   if lod==2 and i==5:
-    baked,=[g for g in groups(shell) if len(g)==23 and any(abs(j-x)<.1 and 0<k-y<.16 and abs(l-z)<.1 for j,k,l in g)]
+   if lod==2 and i in (5,12):
+    baked,=[g for g in groups(shell) if len(g) in (23,25) and any(abs(j-x)<.15 and 0<k-y<.2 and abs(l-z)<.15 for j,k,l in g)]
     suit(shell,baked)
   if 'HELMET' in ids:
    j,off=ids['HELMET'];assert j and j!=root
@@ -113,7 +111,7 @@ def build(i):
      for m,pt in enumerate(xyz(v,c)):
       struct.pack_into('<3f',v,12*m,*[(r-base)*scale+h for r,base,h in zip(pt,mid,(0,.118,0))])
    bounds(b,j,obj[j])
-  elif lod<2 or (i==9 and lod==2):
+  elif lod<2:
    shell[0].extend(helmet((x,y,z)))
   bounds(b,root,shell)
  assert list(w.anchors(a))==list(w.anchors(db(d)))

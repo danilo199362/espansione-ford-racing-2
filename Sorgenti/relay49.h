@@ -35,7 +35,7 @@ static void blend49(float *out,const float *a,const float *b,float t){
  for(int i=0;i<16;i++)out[i]=a[i]+t*(b[i]-a[i]);
 }
 static int valid51(int lap,float dt,const float *m){
- if(!(dt>0&&dt<=.15f)||lap<1||lap>4)return 0;
+ if(!(dt>0&&dt<=.15f)||lap<1||lap>relayLaps22+1)return 0;
  for(int k=0;k<16;k++)if(!isfinite(m[k]))return 0;
  return 1;
 }
@@ -104,8 +104,8 @@ static void start91(Relay91 *r,int lap,int index,float lead){
 }
 static void crossing91(Relay91 *r,int lap,float pos,const float *m,float speed){
  if(pos>.65f&&pos<.9f)r->armed=1;
- if(lap>r->rival&&lap<=3){r->rival=lap;r->armed=0;}
- else if(r->armed&&pos>=0&&pos<.04f&&r->rival<3){
+ if(lap>r->rival&&lap<=relayLaps22){r->rival=lap;r->armed=0;}
+ else if(r->armed&&pos>=0&&pos<.04f&&r->rival<relayLaps22){
   r->rival++;r->armed=0;
  }
  if(r->rival<=relay.lap||count91<3||clock91<5)return;
@@ -121,7 +121,7 @@ static void crossing91(Relay91 *r,int lap,float pos,const float *m,float speed){
  float gap=fminf(100.f,23.f+closing*closing/26.f);
  start91(&relay,r->rival,index,gap);
  start91(&cpu91,r->rival,index,gap+9);
- report(relay.lap==2?"Relay pair lap 2":"Relay pair lap 3");
+ char lapMsg[54];snprintf(lapMsg,sizeof lapMsg,"Relay pair lap %d of %d",relay.lap,relayLaps22);report(lapMsg);
 }
 static float quality511(float gap,float side,float cosine,float height){
  float depth=clamp511((32-gap)/24)*clamp511((gap-1)/3);
@@ -162,7 +162,7 @@ static void chase91(Relay91 *r,float dt,const float *m,float *v){
 static void run91(Relay91 *r,int lap,float pos,float dt,const float *m,float *v){
  if(finished||!valid51(lap,dt,m))return;
  memcpy(r->player.m,m,64);r->player.valid=1;
- if(lap==4){
+ if(lap>relayLaps22){
   r->active=r->lead.valid=0;
   if(r==&relay){finished=1;cpu91.active=cpu91.lead.valid=0;}
   return;
@@ -269,7 +269,7 @@ static DWORD render51(DWORD actor){
  int driver=actor==original;
  if(!original||!r->player.valid)return driver?original:0;
  DWORD live=r->models[r->applied];
- DWORD target=r->active&&r->lead.valid?r->models[r->lap-1]:0;
+ DWORD target=r->active&&r->lead.valid?r->models[reserve22(r->lap-1)]:0;
  if(!driver&&(actor!=target||actor==live))return 0;
  DWORD draw=driver?live:target;
  if(draw==original)return original;

@@ -1,4 +1,4 @@
-// The expansion resolves the visible model and LOD. Patch 25.1 owns LAN poses.
+// The expansion resolves the visible model and LOD. Patch 25.2 owns LAN poses.
 #include "lan25_api.h"
 static DrawLan25 patchDraw;
 typedef struct { DWORD actor,level,count; } Request151;
@@ -8,7 +8,7 @@ static unsigned lodDraws151,filteredDraws151;
 static void reset151(void){
  if(diagnostics82&&(lodDraws151||filteredDraws151)){
   char line[120];
-  snprintf(line,sizeof line,"Visual 2.1 imported detail draws=%u remote filtered draws=%u",lodDraws151,filteredDraws151);
+  snprintf(line,sizeof line,"Visual 2.8.9 imported detail draws=%u remote filtered draws=%u",lodDraws151,filteredDraws151);
   report(line);
  }
  lodDraws151=filteredDraws151=0;memset(views151,0,sizeof views151);

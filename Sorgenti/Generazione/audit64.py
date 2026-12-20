@@ -15,10 +15,8 @@ def profiles():
   data=l.db(p);start=96 if imp else 92
   b,obj=l.load(d,76);sb,src=l.load(p,88 if imp else 76)
   dest=l.lights(d);orig=l.lights(p)
-  target=next(l.w.shells(b,76))[1];ref=next(l.w.shells(sb,88 if imp else 76))[1]
-  def project(pt):
-   if not imp:return pt
-   return tuple(target[k]+(v-ref[k])*(target[k+1]-target[k])/(ref[k+1]-ref[k]) for k,v in zip([1,3,5],pt))
+  # Both effects and mesh parts use unmodified FR3 vehicle coordinates.
+  def project(pt):return pt
   pts=[project(struct.unpack_from('<3f',data,start+j*step)) for j in range(struct.unpack_from('<I',data,start-4)[0])]
   rear=[pt for pt in pts if pt[2]<0];front=[pt for pt in pts if pt[2]>0]
   assert len(rear)<=8 and len(front)<=10 and len(pts)==len(front)+len(rear)

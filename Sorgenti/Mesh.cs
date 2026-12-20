@@ -70,24 +70,20 @@ partial class Mesh {
  List<Obj> Shells(){return objects.Where(x=>x.Radius>1.7&&x.pass[0].Count>=5).ToList();}
  static string Key(Obj b){return b.pass[0].Count+" / "+b.pass[1].Count;}
  public void Port(Mesh source,string dest,string from){
-  var orig=Shells();var donor=source.Shells();Check(orig.Count>=2&&donor.Count>=2);
+  var orig=Shells();var donor=source.Shells();
+  // FORTYNIN has only four opaque batches in its last body.
+  if(orig.Count==2 && objects.Count>29 && objects[29].pass[0].Count==4)orig.Add(objects[29]);
+  Check(orig.Count==3&&donor.Count==3);
   var mats=orig.SelectMany(x=>x.pass[0].Concat(x.pass[1])).Select(x=>H(x.hdr,2)).Where(x=>x!=65535).Distinct().ToArray();
   Check(mats.Length>0);
   var sourceTex=ReadTextures(Inflate(Path.Combine(from,"textures.dxt")));
   var destTex=ReadTextures(Inflate(Path.Combine(dest,"textures.dxt")));
   for(int z=0;z<Math.Min(orig.Count,donor.Count);z++){
    Obj a=orig[z],b=donor[z];
-   // Keep FR2's object animation, lights, wheels, materials and collision setup.
-   // Preserve the outer dimensions of each donor slot to approximate wheel alignment.
-   float[] scale=new float[3],bias=new float[3];
-   for(int axis=0;axis<3;axis++){
-    int off=4+axis*8;
-    float x=BitConverter.ToSingle(a.desc,off),y=BitConverter.ToSingle(a.desc,off+4);
-    float u=BitConverter.ToSingle(b.desc,off),v=BitConverter.ToSingle(b.desc,off+4);
-    scale[axis]=(y-x)/(v-u);bias[axis]=x-u*scale[axis];Check(scale[axis]>.25&&scale[axis]<4);
-   }
+   // Use FR3 coordinates at all three LODs. Keep FR2's hierarchy and material indices.
+   Buffer.BlockCopy(b.desc,0,a.desc,0,28);
    for(int k=0;k<2;k++){
-    if(a.pass[k].Count==0||b.pass[k].Count==0)continue;
+
     a.pass[k]=b.pass[k];
     foreach(var item in a.pass[k]){
      ushort tex=H(item.hdr,2);
@@ -100,10 +96,6 @@ partial class Mesh {
       BitConverter.GetBytes(dst).CopyTo(item.hdr,2);
      }
      item.hdr[1]&=15;
-     for(int x=0;x<H(item.hdr,4)*3;x++){
-      float value=BitConverter.ToSingle(item.vertices,x*4)*scale[x%3]+bias[x%3];
-      BitConverter.GetBytes(value).CopyTo(item.vertices,x*4);
-     }
     }
    }
   }

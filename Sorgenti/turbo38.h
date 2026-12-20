@@ -42,7 +42,33 @@ static void turbo38(int i,float speed,float dt,float *v,int key,int press){
  request19[i]=fmaxf(0,request19[i]-dt);
 }
 typedef struct {const wchar_t *text;float x,y;DWORD color;} Glyph38;
-static Glyph38 glyph38[2][32];
+enum { METER38=21, RAYS283=18, TOTAL38=METER38+RAYS283 };
+static Glyph38 glyph38[2][TOTAL38+1];
+// The same paths drive native rotated sprites and the no-texture HUD.
+static unsigned char painted283[2];
+typedef struct {float x,y,phase; DWORD tint;} Trail283;
+static Trail283 trail283(int k,float seconds){
+ // Five exits on each side and four each at the top and bottom.
+ static const float edge[RAYS283][2]={
+  {0,.09f},{0,.29f},{0,.47f},{0,.67f},{0,.90f},
+  {1,.11f},{1,.31f},{1,.49f},{1,.70f},{1,.88f},
+  {.17f,0},{.40f,0},{.61f,0},{.85f,0},
+  {.13f,1},{.36f,1},{.64f,1},{.84f,1}
+ };
+ // Leave space for the longer tips at the road and at the viewport edge.
+ // Compensate for the shorter centre path so motion is twice as fast.
+ const float span=.33f, radialSpeed=2.f*.45f*1.9f;
+ float f=fmodf(seconds*(radialSpeed/span)+((k*7)%RAYS283)/(float)RAYS283,1);
+ float r=.46f+span*f;
+ float x=.5f+(edge[k][0]-.5f)*r,y=.44f+(edge[k][1]-.44f)*r;
+ // Fade in away from the road, then fade out before recycling at the edge.
+ float envelope=4*f*(1-f);
+ float edgeFade=fmaxf(.30f-y,y-.67f);
+ float meterFade=fminf(.24f-x,.43f-y);
+ float hud=1.f-.42f*fminf(1.f,12.f*fmaxf(0,fmaxf(edgeFade,meterFade)));
+ DWORD alpha=(DWORD)((68.f+88.f*f)*hud*envelope);
+ return (Trail283){x,y,f,(alpha<<24)|0x00e8f5ff};
+}
 static int bars38(int j,int row){
  Car *c=cars+j;
  if(c->boosts>1-row)return 10;
@@ -61,17 +87,13 @@ static Glyph38 *meter38(DWORD player){
    *g++=(Glyph38){L"I",.051f+n*.0105f,y+row*.031f,n>=count?0xff707582u:0xffffb426u};
  }
  *g++=(Glyph38){L"TURBO",.05f,y+.063f,on?0xffffda44u:0xffffffffu};
- if(on){
-  float t=10-cars[j].charge;
-  for(int k=0;k<4;k++){
-   float f=fmodf(t*1.9f+k*.327f,1);
-   float x=.145f-.135f*f,h=.40f+.08f*k+(.05f*k-.07f)*f;
-   DWORD col=((DWORD)(45+125*(1-f))<<24)|0xe8f5ff;
-   const wchar_t *line=f>.58f?L"---":L"--";
-   *g++=(Glyph38){line,x,h,col};
-   *g++=(Glyph38){line,.935f-x,h,col};
+ if(on&&!painted283[j]){
+  for(int k=0;k<RAYS283;k++){
+   Trail283 p=trail283(k,10-cars[j].charge);
+   *g++=(Glyph38){p.phase>.58f?L"----":L"--",p.x-(p.phase>.58f?.046f:.023f),p.y-.016f,p.tint};
   }
  }
+ painted283[j]=0;
  g->text=NULL;return start;
 }
 
@@ -84,12 +106,12 @@ static Glyph38 *split76(DWORD j,float top,float right){
  float left=vertical&&right>.65f?.5f:0;
  float y=top+(vertical?.188f:.121f);
  for(int i=0;g[i].text;i++){
-  if(i<21){
+  if(i<METER38){
    g[i].x+=left;
    g[i].y=y+(g[i].y-.288f);
   }else{
    if(vertical)g[i].x=left+.5f*g[i].x;
-   else g[i].y=top+.5f*g[i].y;
+   else g[i].y=(j?.5f:0.f)+.5f*g[i].y;
   }
  }
  return g;

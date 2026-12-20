@@ -1,4 +1,4 @@
-"""Verifica prima della distribuzione. Uso: python verifica_coppia.py "cartella patch 25.1" """
+"""Verifica prima della distribuzione. Uso: python verifica_coppia.py "cartella patch 25.2" """
 from pathlib import Path
 import hashlib,sys,re
 
@@ -15,7 +15,9 @@ def check(patch):
         if not ok: raise ValueError(message)
     require(key in table,"Modulo di gara assente in Package.cs")
     version=table[key]
-    require('DLL '+version+'"' in installer,"Versione o edizione della patch diversa")
+    if '25.3' in installer and (patch/"DLL/plugins/FR2Stock253.asi").is_file():
+        version=version.replace("25.2","25.3")
+    require(('DLL Patch '+version+'"' in installer) or ('DLL '+version.replace(' (Private)',' privata')+'"' in installer),"Versione o edizione della patch diversa")
     require(digest(patch/'DLL/plugins/FR2Mod21.asi') in package,"Plugin base non riconosciuto")
     require(digest(patch/'DLL/dsound.dll') in package,"Loader non riconosciuto")
     require(digest(patch/'DLL/plugins/FR2Lan25.asi') in package,"Modulo LAN 25 non riconosciuto")

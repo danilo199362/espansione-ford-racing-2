@@ -57,7 +57,13 @@ save(chassis29.build())
 save(stability30.chassis())
 save(lights31.build())
 save(install36.mass())
+import geometry211
+save(geometry211.build(three))
+import handling212
+save(handling212.build(three))
 for i in range(24):save(install36.build(i))
+import rs200_24
+put(*rs200_24.fix())
 save(install60.stops())
 os.environ['SOURCE_FR2']=str(two)
 import audit64
@@ -96,3 +102,14 @@ for tag in ('ENGBF','ENGBR'):
  save(england.trees(tag))
  save(england.relocate(tag))
  save(england.bake(tag)[0])
+
+import dials26
+for view in ['in','out']:
+ put(dials26.target(view),dials26.build(two,view))
+
+for tag in ('JAPAF','JAPAR'):
+ p=P('3DDATA/TRACKS')/tag
+ put(p/'3dobjs.xbx',sectors34.city_lamp_faces(p))
+
+import terrain284
+put("FR2Mod/Terrain284.dat",terrain284.build(three))

@@ -11,19 +11,19 @@ using System.Drawing;
 using System.Text;
 using System.Threading;
 [assembly: AssemblyTitle("Ford Racing 2 - Multilingual Expansion")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.8.9.0")]
+[assembly: AssemblyFileVersion("2.8.9.0")]
 class Package {
  const string Clean="DE0E88A1BDA9DF8AEBD1EA1D27CE7BAE500645AEA9722E96B385324812E49768";
- const string Title="DLL Expansion 2.1 for Patch 25.1",Layer="Expansion";
+ const string Title="DLL Expansion 2.8.9 for Patch 25.2 / 25.3",Layer="Expansion";
  const string Plugin=@"plugins\FR2Mod21.asi";
  const string Lan=@"plugins\FR2Lan25.asi";
  const string BaseLan="C7D284EEC1DF80E24C8C0AE41473D1A9C4CC6696A9B9598561C26532B9D98043";
- const string Loader251="986FE244BEB268C31DFC1D3814C9F232A1AC803931FFBAF98203FCF3B36D93F8";
+ const string Loader251="E0942E503AFF3591BF8A51C3C4E8E30ECBD3640FED8395F0BA6890523ACF0AAA";
  // Released builds only. The edition also selects the local diagnostics default.
  static readonly Dictionary<string,string> RaceReleases=new Dictionary<string,string>{
-  {"794F74B4F51A135D1D7BFE06ECEE13B4645B5E638EE938FD8EE185B1000EBC49","25.1 (Private)"},
-  {"530199CB801157F7C756DC120686B01B33A8049B939D8A518653BED00D95A3F0","25.1 (Public)"},
+  {"C37A198B08B09090D93EFA72ED95D2BFB4038FEEAA518F03596AF671D46CE593","25.2 (Private)"},
+  {"0770C2D438C13D2C3EF2D57880D2A2242FDC086AAA2D2E5C6B13EF9DF877BDBC","25.2 (Public)"},
  };
  static string Hash(string path){
   if(!File.Exists(path))return "-";
@@ -46,22 +46,22 @@ class Package {
  static void Require(bool ok,string message){if(!ok)throw new IOException(message);}
  static void Prepare(string game,string three,string temp,string stage,string id,Action<string> log){
   string plugin=Hash(At(game,Plugin));
-  Require(id==Clean&&plugin==Loader251,"Install DLL Patch 25.1 on the original 2004 PC version of Ford Racing 2 first.");
+  Require(id==Clean&&plugin==Loader251,"Install DLL Patch 25.2 or 25.3 on the original 2004 PC version of Ford Racing 2 first.");
   bool priv=CheckBase(game,log);
-  Require(Hash(At(game,Lan))==BaseLan,"Install DLL Patch 25.1 first.");
+  Require(Hash(At(game,Lan))==BaseLan,"Install DLL Patch 25.2 or 25.3 first.");
   CheckAssets(game,three,temp,stage,priv,log);
  }
  static bool CheckBase(string game,Action<string> log){
   string race=Hash(At(game,@"FR2Mod\FR2Race21.dll"));
   string release;
-  Require(RaceReleases.TryGetValue(race,out release),"FR2Race21.dll is missing or unrecognized. Install the public or private edition of Patch 25.1 on Ford Racing 2 (2004).");
+  Require(RaceReleases.TryGetValue(race,out release),"FR2Race21.dll is missing or unrecognized. Install the public or private edition of Patch 25.2 or 25.3 on Ford Racing 2 (2004).");
   string lan=Hash(At(game,Lan));
-  Require(lan==BaseLan&&Hash(At(game,Plugin))==Loader251,"The FR2Lan25.asi module from DLL Patch 25.1 is required.");
+  Require(lan==BaseLan&&Hash(At(game,Plugin))==Loader251,"The FR2Lan25.asi module from DLL Patch 25.2 or 25.3 is required.");
   bool priv=release.EndsWith(" (Private)",StringComparison.Ordinal);
   Require(Hash(At(game,"dsound.dll"))=="9F77E5FC7DCCE8D34556A943191E43BF92386ED87EECC6E83423D143E83129F1","Unrecognized DLL loader.");
   foreach(string key in new[]{@"FR2Mod\Config.ini",@"UI\LAN10.UI",@"UI\NET19.UI",@"UI\R18H.UI"})
    Require(File.Exists(At(game,key)),"Missing base patch file: "+key);
-  log("DLL Patch "+release+" verified.");
+  log("Verified DLL Patch 25.2 / 25.3 core "+(priv?"(Private)":"(Public)"));
   return priv;
  }
  // PACBF point 300 is point 1 after the base patch reverses the line.
@@ -81,7 +81,7 @@ class Package {
   Require(Hash(staged)==PacificFixed,"Racing line verification failed for Pacific B (PACBF).");
  }
  static void CheckAssets(string game,string three,string temp,string stage,bool priv,Action<string> log){
-  foreach(string key in new[]{@"FR2Mod\FR2X82.dll",@"FR2Mod\Race82.dll","Expansion.ini"})
+  foreach(string key in new[]{@"FR2Mod\FR2X82.dll",@"FR2Mod\Race82.dll",@"DATA\ASCII\CARS\FR3INFO.DAT","Expansion.ini"})
    Require(!File.Exists(At(game,key)),"Already present: "+key+". Check the previous expansion installation.");
   Require(!String.IsNullOrWhiteSpace(three)&&File.Exists(Path.Combine(three,@"DATA\ASCII\TRACKS\ENGAF.DAT")),"Select the Ford Racing 3 folder containing the game data.");
   three=Path.GetFullPath(three).TrimEnd('\\');
@@ -92,10 +92,12 @@ class Package {
   FixPacific(At(stage,PacificLine));
   Mesh.JapanC145(At(stage,JapanVertices));
   foreach(string tag in new[]{"ENGAF","ENGAR"})Mesh.Harbour149(At(stage,@"3DDATA\TRACKS\"+tag),tag=="ENGAR");
+  Mesh.Scenery285(new[]{game,three,seed},temp,log);
   log("Pacific B racing line verified.");
   Balance84.Install(At(stage,@"DATA\ASCII\CARS\ENGDATA.DAT"));
   Balance87.Install(At(stage,@"DATA\ASCII\CARS\ENGDATA.DAT"),At(stage,@"DATA\ASCII\CARS\CARSET80.DAT"));
-  log("Engines and gear ratios calibrated for imported cars.");
+  Balance287.Install(At(stage,@"DATA\ASCII\CARS"));
+  log("Calibrated 22 imported cars within the original vehicle classes.");
   Engine88.Install(game,three,stage);
   log("Ford Racing 3 engine sounds verified for all 24 cars.");
   Require(File.Exists(At(stage,@"DATA\ASCII\CARS\CARSET80.DAT"))&&!File.Exists(At(stage,@"DATA\ASCII\CARS\CARSETUP.DAT")),"The separate car configuration is missing.");
@@ -112,7 +114,7 @@ class Package {
   Require(!String.IsNullOrWhiteSpace(path),"Select your Ford Racing 2 folder.");
   string game=Path.GetFullPath(path).TrimEnd('\\');
   string exe=At(game,"fr2.exe"),id=Hash(exe);
-  Require(id==Clean,"The original 2004 version of fr2.exe and DLL Patch 25.1 are required.");
+  Require(id==Clean,"The original 2004 version of fr2.exe and DLL Patch 25.2 or 25.3 are required.");
   string[] reserved={Plugin,Lan,@"plugins\FR2WMA.asi","dsound.dll",@"FR2Mod\FR2Race21.dll",@"FR2Mod\Config.ini",@"FR2Mod\UAL-LICENSE.txt",@"UI\LAN10.UI",@"UI\NET19.UI",@"UI\R18H.UI"};
   var frozen=reserved.ToDictionary(k=>k,k=>Hash(At(game,k)));
   using(var guard=File.Open(exe,FileMode.Open,FileAccess.Read,FileShare.Read)){
@@ -153,7 +155,7 @@ class Package {
     using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("module"))
     using(var f=new FileStream(module,FileMode.CreateNew,FileAccess.Write))input.CopyTo(f);
     Require(Hash(module)==Hash(At(game,@"FR2Mod\FR2X82.dll")),"Version mismatch. Uninstall the previous expansion using its installer first.");
-    log("Expansion 2.1 is already installed and has been verified.");return;
+    log("Expansion 2.8.9 is already installed and has been verified.");return;
    }else if(!remove){
     Directory.CreateDirectory(stage);Directory.CreateDirectory(prior);
     log("Checking the game version and preparing files...");
@@ -240,7 +242,7 @@ class Package {
  internal static bool Allowed(string rel){
   if(new[]{@"UI\LAN10.UI",@"UI\NET19.UI",@"UI\R18H.UI"}.Contains(rel,StringComparer.OrdinalIgnoreCase))return false;
   if(rel.Equals(@"DATA\ASCII\CARS\CARSETUP.DAT",StringComparison.OrdinalIgnoreCase))return false;
-  if(rel==@"FR2Mod\Engines88.dat"||System.Text.RegularExpressions.Regex.IsMatch(rel,@"^SOUNDS\\x88_[0-3]\.spc\z"))return true;
+  if(rel==@"FR2Mod\Terrain284.dat"||rel==@"FR2Mod\Engines88.dat"||System.Text.RegularExpressions.Regex.IsMatch(rel,@"^SOUNDS\\x88_[0-3]\.spc\z"))return true;
   return rel=="Expansion.ini"||rel==@"FR2Mod\FR2X82.dll"||
    new[]{@"3DDATA\",@"DATA\ASCII\",@"GRAPHICS\",@"UI\"}.Any(x=>rel.StartsWith(x,StringComparison.OrdinalIgnoreCase));
  }
@@ -269,7 +271,7 @@ class Package {
   TextBox three=null;
 #if EXPANSION
   three=PathRow(f,"Ford Racing 3 folder (required only for the first installation)",153);
-  string note="Requires DLL Patch 25.1 (public or private). Leaves fr2.exe unchanged.";
+  string note="Requires DLL Patch 25.2 or 25.3 (public or private). Leaves fr2.exe unchanged.";
 #else
   f.Controls.Add(new Label{Left=24,Top=157,Width=585,Height=56,Text="Original 2004 audio, up to 8 players, reverse tracks and Super Hard difficulty."+
    (Layer=="Private"?"\r\nPrivate edition with custom menu voices.":"\r\nPublic edition with the original menu voices.")});

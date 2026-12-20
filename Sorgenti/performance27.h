@@ -1,3 +1,4 @@
+#include "dials26.h"
 /* Same string key and aligned list layout as the native component loaders. */
 static DWORD component27(DWORD db,const char *id){
  if(!db)return 0;
@@ -7,6 +8,20 @@ static DWORD component27(DWORD db,const char *id){
   if(!memcmp((void*)d,id,4))return d;
  }
  return 0;
+}
+#include "handling212.h"
+// Capri RS2600. FR2 forces an upshift at 95% redline. Its computed
+// full-throttle downshift limit is peak power (redline on this curve).
+// Keep 500 rpm of hysteresis without touching torque, gears or redline.
+static void capri213(int i,DWORD motor){
+ if(i!=4||!motor||memcmp((void*)motor,"X04",4))return;
+ float limit,redline;
+ memcpy(&limit,(void*)(motor+0x28),4);
+ memcpy(&redline,(void*)(motor+0x2c),4);
+ if(redline==5000.f&&limit>4250.f&&limit<=redline){
+  const float down=4250.f;
+  memcpy((void*)(motor+0x28),&down,4);
+ }
 }
 static int apply27(int i,Extra *e){
  static const float mph[24]={
@@ -22,7 +37,10 @@ static int apply27(int i,Extra *e){
  }
  /* The native loader fills body+0x6c AFTER selection. Use the same live record. */
  if(memcmp((void*)(p[0]+0x58),(void*)p[0],4))return 0;
+ capri213(i,p[3]);
  for(int j=0;j<7;j++)U(e->car+offsets[j])=p[j];
  memcpy(e->car+0x14c,mph+i,4);
+ apply212(i,e->car);
+
  return 1;
 }

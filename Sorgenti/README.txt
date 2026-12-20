@@ -1,15 +1,158 @@
-Ford Racing 2 / Espansione DLL 2.1 per Patch 25.1
+Ford Racing 2 / Espansione DLL 2.8.9 per Patch 25.2 / 25.3
+
+Le 18 scie del Turbo sono lunghe il doppio e si muovono a velocità
+doppia rispetto alla 2.8.8. Lo spessore resta invariato. Il centro
+della strada rimane libero in singolo, in LAN e a schermo suddiviso.
+La spinta, la durata del Turbo e la calibrazione delle auto restano
+invariate. Usa la 2.8.9 su tutti i PC della partita LAN.
+
+Dalla versione 2.8.8
+
+Sui tratti asciutti di cinque circuiti stradali importati sparisce la
+scia d'acqua artificiale in entrambi i sensi. I guadi restano bagnati.
+Su Giappone C sono corretti i limiti di visibilità delle chiome in due
+zone e le foglie sono visibili anche dal lato opposto. Nessuna nuova
+texture. La calibrazione dei veicoli e l'aderenza restano invariate.
+Usa la 2.8.9 su tutti i PC della partita LAN.
+
+Dalla versione 2.8.7
+
+Calibrazione individuale di 22 auto importate fra Classiche, Moderne,
+Prestazioni e Fuoristrada. La 2.8.7 usa i dati di FR3 per distinguere i
+modelli e i valori della rispettiva classe FR2 per limitarne le prestazioni.
+Le auto originali, Model A e Model T conservano il comportamento precedente.
+Rimuovi l'espansione precedente con il suo installer e installa la 2.8.9
+su tutti i PC della partita LAN. Conserva una copia di Expansion.ini.
+
+Dalla versione 2.8.6
+
+Le 18 scie del Turbo hanno spessore doppio rispetto alla 2.8.5.
+Durata, posizione, trasparenza e spinta rimangono invariate.
+Su City Highway, in entrambi i sensi, i pali e le luci restano visibili
+a distanza maggiore. Anche i due pali che ne erano privi hanno ora
+un alone luminoso. Installa la stessa versione su tutti i PC in LAN.
+
+Dalla versione 2.8.5
+
+Colonial Run e Asuka Battle, tutti i tracciati nei due sensi.
+La visibilità dello scenario ora tiene conto delle dimensioni degli oggetti.
+Le file di alberi con origine distante sono associate a settori più vicini.
+Il calcolo avviene sulla copia locale di ogni giocatore, anche in LAN.
+Rimuovi l'espansione precedente con il suo installer e aggiorna tutti i PC.
+
+Dalla versione 2.8.4
+
+Le 18 scie del Turbo hanno spessore doppio. Posizioni e durata sono invariate.
+Solo sui tracciati importati, FR2 usa per ogni ruota i valori originali
+di attrito e resistenza di FR3. L'installer crea FR2Mod/Terrain284.dat
+da DATA/ASCII/SURFACE.DAT, TRACKS.DAT e dai materiali locali del 3.
+Non usa i profili Guida. Il motore fisico e gli pneumatici restano quelli
+di FR2 con la taratura dell'espansione. In LAN aggiorna tutti i PC.
+Per aggiornare rimuovi la vecchia espansione con il suo installer.
+
+Dalla versione 2.8.3
+
+Con il Turbo attivo, 18 scie si muovono verso i quattro bordi della
+visuale. Il centro della strada resta libero. L'effetto si attenua
+vicino agli strumenti e funziona separatamente per ogni giocatore
+a schermo diviso. Spinta e durata restano invariate.
+
+Dalla versione 2.8.2
+
+A Logging Company, in entrambi i sensi, la simulazione genera il 40%
+di fiocchi in più. Ogni fiocco è più grande del 12%. Anche in schermo
+diviso la nevicata è più fitta. La velocità di caduta, la trasparenza
+e l'aderenza restano invariate.
+
+Dalla versione 2.8.1
+
+Con il Turbo attivo le scie laterali passano da 4 a 12 per lato.
+Le nuove scie partono in momenti diversi nella stessa fascia della visuale.
+Spinta e durata del Turbo restano invariate. In schermo diviso ciascun
+pilota vede le scie solo quando usa il proprio Turbo.
+
+Dalla versione 2.8
+
+Su Logging Company ora nevica in entrambi i sensi. La configurazione
+originale di FR3 prevede la neve per ALASBF e ALASBR. La DLL ricrea la
+nevicata con fiocchi che scendono anche da fermi e seguono la prospettiva
+della visuale di ciascun pilota. La simulazione non modifica l'aderenza,
+la fisica o il meteo degli altri percorsi.
+
+Dalla versione 2.7
+
+Su City Highway gli aloni dei 240 punti luce ora sono visibili anche
+arrivando dal lato opposto. La modalità inversa può usare lo stesso
+scenario del percorso normale. La 2.7 aggiunge solo le facce posteriori
+degli aloni in entrambi gli scenari, mantenendo le facce anteriori, i
+colori e le posizioni della 2.6.3.
+
+Dalla versione 2.6.3
+
+Su City Highway le 240 luci in ciascun senso di marcia usano lo
+stesso gruppo di visibilità dei pali. Questo evita il controllo aggiuntivo
+che poteva nascondere le luci di un intero settore. La distanza massima
+resta di 495 metri. Nessuna modifica alle texture o alle prestazioni delle auto.
+
+Dalla versione 2.6.2
+
+Nella visuale con lo specchietto la Convertible del 1946, la Ranchero GT
+del 1972 e la Fairlane GT del 1966 usano il tachimetro tondo di FR2 con
+la marcia a destra. Il fondo scala di 280 km/h o 160 mph copre la velocità
+teorica calcolata in ultima marcia al limitatore, circa 245,5 km/h senza
+Turbo. Il contagiri esterno e le prestazioni restano quelli della 2.6.1.
+
+Sulle 24 auto importate la zona rossa comincia al limite del motore
+e il quadrante prosegue per altri 1.000 giri. Le Classiche importate
+usano il centro azzurro della lancetta. I quadranti da 5.000 giri per
+Model T e Model A vengono generati dai file locali di FR2. Sono rimasti
+invariati gli strumenti delle auto originali, le cambiate e la fisica.
+
+Sulla RS200 del 1985 (Fuoristrada) la 2.4 rimuove il secondo pilota e
+il volante della Ford EX rimasti nel modello da vicino e a media distanza.
+Restano il pilota della RS200 e il casco adattato. Le altre auto e
+i parametri di guida della 2.3 rimangono invariati.
+
+La 2.3 modifica solo lo sterzo delle 24 vetture importate. Il ritorno al
+centro segue la categoria FR2. Lo sterzo entra più gradualmente su 23
+auto. La F1 del 1948 conserva la velocità di sterzata già più bassa.
+L'angolo massimo si riduce progressivamente in velocità in base al passo.
+Motori, rapporti, gomme, freni e sospensioni restano quelli della 2.2.
+
+Se usi già la patch 25.2 o 25.3, mantienila. Salva Expansion.ini, rimuovi la
+vecchia espansione con il suo installer e installa la 2.8.9. Ripristina
+le preferenze e usa la stessa versione su tutti i PC in LAN.
+
+Staffetta usa i giri scelti nelle opzioni di gara. In LAN sceglie l'host.
+Con un giro non ci sono cambi. Dal quarto si alternano le due riserve.
+Per aggiornare, salva Expansion.ini, rimuovi l'espansione precedente con
+il suo installer, mantieni la patch 25.2 o 25.3, poi
+l'espansione 2.8.9. Ripristina le preferenze e aggiorna tutti i PC in LAN.
+
+
+La Capri Mk I RS2600 conserva i rapporti e la curva di coppia. A pieno
+acceleratore il cambio automatico ora consente la scalata quando il regime
+previsto nella marcia inferiore scende sotto 4250 giri/min. Rimangono
+500 giri/min di margine rispetto al passaggio alla marcia superiore.
+
+In Staffetta, in singolo, a schermo diviso e in LAN, le riserve vengono
+sorteggiate nella classe scelta. A ogni cambio si usano modelli distinti
+quando possibile. Ogni pilota evita di ripetere la sua auto iniziale se
+ci sono almeno tre modelli. Con due modelli si alternano le due auto.
+Il limite di 11 modelli complessivi, incluse le auto iniziali, mantiene
+il carico entro il massimo precedente. Usa la 2.8.9 su tutti i PC in LAN.
+
 
 L'installer contiene solo il modulo FR2Mod/FR2X82.dll come codice
 aggiuntivo del gioco. Non distribuisce né installa i plugin della patch.
-La 25.1 espone host251.h. L'espansione registra catalogo, eventi,
+La 25.2 espone host251.h. L'espansione registra catalogo, eventi,
 layout aggiuntivo, piste e modalità. Per ciascun modello visibile,
 visual200.h gestisce il dettaglio delle importazioni e chiede alla
-patch la posa da disegnare. Il modulo LAN è lo stesso con e senza 2.1.
+patch la posa da disegnare. Il modulo LAN è lo stesso con e senza 2.8.9.
 
 La copia in Patch251 contiene i file condivisi necessari per compilare
 in autonomia. Per una build diretta di sviluppo puoi impostare
-FR2_PATCH251_SRC sulla cartella Sorgenti della patch 25.1.
+FR2_PATCH251_SRC sulla cartella Sorgenti della patch 25.2.
 Per una prova isolata Compila.ps1 usa sempre la copia inclusa.
 Non occorre il gioco per compilare. Il file
 build.py genera in una cartella temporanea anche due librerie di test
@@ -77,9 +220,9 @@ Il riepilogo F9 in Expansion-score.txt segue la diagnostica locale.
 testPacific141.c copre le 61 zone a 30, 60 e 120 Hz e verifica il
 rilascio, il controllo dei bot e la protezione dei giocatori.
 Per la prova longitudinale con dati F9 vedere SIMULAZIONI.txt.
-Package.cs riconosce i moduli pubblici e privati della 25.1 tramite SHA-256.
+Package.cs riconosce i moduli pubblici e privati della 25.2 tramite SHA-256.
 verifica_coppia.py controlla i file della patch richiesti dall'espansione.
-I file della patch sono esclusi dal manifesto della 2.1.
+I file della patch sono esclusi dal manifesto della 2.8.9.
 
 La 1.4 corregge in fase di installazione il raggio al punto 300 di PACBF.
 Il raggio deriva dalla circonferenza passante per i punti 299, 300 e 0
@@ -113,8 +256,8 @@ caricare le due storiche resta invariata. check84.py, eseguito da
 verify83.py, verifica il titolo a destra, la selezione e il ritorno
 alla classe su quattro indirizzi di caricamento con interfaccia simulata.
 
-Prima della 2.1 disinstalla le espansioni precedenti. Per la nuova
-installazione servono la patch 25.1 e i dati locali di FR3.
+Prima della 2.8.9 disinstalla le espansioni precedenti. Per la nuova
+installazione servono la patch 25.2 e i dati locali di FR3.
 
 0.99 - verify83.py include check99.py per la selezione del tracciato,
 le due chiamate di caricamento (con funzioni grafiche simulate), il
@@ -135,7 +278,7 @@ giocatore sui 18 modelli a quattro tinte. verify83.py include check982.py
 per il passaggio da una tinta alla successiva nel codice PC 2004.
 I due test simulano le chiamate grafiche senza aprire il gioco.
 Per verificare le quattro tinte della Sierra e della Capri nelle tre
-serie di immagini di menu dopo aver installato la 2.1, esegui
+serie di immagini di menu dopo aver installato la 2.8.9, esegui
 
     python -B verifyMenu981.py "D:\Giochi\FR2"
 
@@ -155,9 +298,9 @@ opzionale in emulazione su quattro indirizzi di caricamento
 Per confrontare i moduli compilati con le versioni accettate
 dall'installer, esegui da Sorgenti
 
-    python -B verifica_coppia.py "..\..\FR2 - Patch DLL 25.1 pubblica"
+    python -B verifica_coppia.py "..\..\FR2 - Patch DLL 25.2 pubblica"
 
-Test di rete locali dalla cartella Sorgenti della patch 25.1
+Test di rete locali dalla cartella Sorgenti della patch 25.2
 
     python -B loop100.py
 
@@ -184,7 +327,7 @@ il trasferimento della selezione del tracciato e 16 attori di riserva.
 Per la resa grafica e le latenze reali resta necessaria una gara su due PC.
 
 FR2004.txt, Expansion.txt e calls.map sono differenze rispetto ai dati
-della patch 25.1. layer.py genera solo gli interventi aggiuntivi.
+della patch 25.2. layer.py genera solo gli interventi aggiuntivi.
 register251.h li invia alla patch e registra le banche audio.
 events.c registra il catalogo tramite l'interfaccia fornita dalla base.
 Lo stesso modulo funziona con entrambe le edizioni.
@@ -199,15 +342,15 @@ Il file Visibility.json seleziona i campi sui quali applicare le regole
 di visibilità. Le coordinate e la geometria sono lette dai file locali.
 La copia di CPython in vendor è usata solo come strumento temporaneo.
 Le opzioni di rete e il rendering comune restano nella patch.
-Il file Config.ini appartiene alla base. La 2.1 genera Expansion.ini.
-L'installer accetta le versioni distribuite della DLL 25.1 tramite SHA-256.
+Il file Config.ini appartiene alla base. La 2.8.9 genera Expansion.ini.
+L'installer accetta le versioni distribuite della DLL 25.2 tramite SHA-256.
 I moduli ricompilati con altre impronte richiedono una verifica dedicata.
 
 Riga di comando, esempio con cartelle locali
 
-    Installa-FR2-Espansione-DLL-2.1.exe --install "D:\FR2" "D:\FR3"
-    Installa-FR2-Espansione-DLL-2.1.exe --prepare "D:\FR2" "D:\FR3" "D:\nuova"
-    Installa-FR2-Espansione-DLL-2.1.exe --remove "D:\FR2"
+    Installa-FR2-Espansione-DLL-2.8.9.exe --install "D:\FR2" "D:\FR3"
+    Installa-FR2-Espansione-DLL-2.8.9.exe --prepare "D:\FR2" "D:\FR3" "D:\nuova"
+    Installa-FR2-Espansione-DLL-2.8.9.exe --remove "D:\FR2"
 
 Usare --install oppure --prepare. Codice di uscita 0 per riuscita,
 1 per errore e 2 per argomenti non validi.
@@ -305,7 +448,7 @@ loader88 emula il caricatore del 2004 con griglie miste e simula le
 chiamate a DirectSound. test88 verifica sia i profili individuali sia
 il ritorno ai suoni precedenti. Per giudicare il mix serve una gara.
 
-Per la LAN e la frenata dei bot vedere i sorgenti della patch DLL 25.1.
+Per la LAN e la frenata dei bot vedere i sorgenti della patch DLL 25.2.
 
 Versione 0.98
 overtake19.h limita al 92% del ritmo del giocatore la velocita' del traffico, incluso il reinserimento.
@@ -327,3 +470,24 @@ Nelle sole tabelle di Sorpasso il campo dei tempi sul giro (indice 1)
 resta riservato ai record precedenti. Il nuovo tempo usa l'indice 4.
 Formato, dimensione e checksum dei salvataggi restano invariati.
 
+
+Geometria 2.1.1
+Mesh.cs trasferisce le carrozzerie senza scalarle. wheels28.py adatta
+le ruote animate di FR2 alle misure visive di FR3. geometry211.py usa
+nove sfere per veicolo, con quattro coppie simmetriche e una centrale.
+Le tabelle hubs60.h e positions64.h riportano mozzi ed effetti luminosi
+nelle coordinate locali dei nuovi modelli. La patch base resta invariata.
+
+Guida 2.1.2
+Generazione/handling212.py legge i profili di FR3 durante l'installazione.
+L'espansione crea FR3INFO.DAT nella cartella DATA/ASCII/CARS. La DLL usa
+24 profili indipendenti. Il volante ha una curva dedicata. Tastiera e pad
+condividono una curva. Il generatore limita la risposta di FR3 secondo
+le curve di FR2 e calcola il passo dai quattro mozzi del modello.
+La massa di ciascun elemento e la zavorra sono normalizzate alla massa
+complessiva della 2.1.1. La versione 2.8.9 conserva invece il gruppo sospensioni
+della 2.1.1, comprese barre, escursione e leveraggi. I giri, i rapporti, la curva longitudinale,
+i coefficienti comuni di aderenza, i raggi, la massa rotante, gli angoli
+aerodinamici e la resistenza restano invariati. La tenuta laterale segue
+la tabella originale FR3. Il cambio conserva la conversione di compatibilità
+QUAIFE in TORSON. Le opzioni esclusive del motore FR3 restano escluse.
