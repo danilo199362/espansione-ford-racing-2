@@ -1,0 +1,28 @@
+name: Publish v2.8.9
+on:
+  push:
+    branches: ['release/v2.8.9']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'danilo199362/espansione-ford-racing-2' && github.event.created == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the original files and publish the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: 'danilo199362/espansione-ford-racing-2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          target='4355c6fc8cc974771c729682eee98556329e0bc7'
+          installer='Installa-FR2-Espansione-DLL-2.8.9.exe'
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$target"
+          for file in "$installer" RELEASE_NOTES.md; do
+            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$target/$file" --output "$file"
+          done
+          echo "667b77a066de99c02316a62b8dbf596c363fec36ede36ea0cbd9c7613ee0879c  $installer" | sha256sum -c -
+          echo "293daf7ef3a5d3fb1e8b9876b1a7820070a1e533f476dbd731795b2a61ef369a  RELEASE_NOTES.md" | sha256sum -c -
+          gh release create 'v2.8.9' "$installer" --target "$target" --latest --title 'Ford Racing 2 - Expansion v2.8.9' --notes-file RELEASE_NOTES.md
