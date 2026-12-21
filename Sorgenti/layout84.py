@@ -9,7 +9,8 @@ SCREENS=0x79000
 CAPACITY=2048
 # PC 2004 cut selector, activation and track budget. Keep relocation entries shared
 # between build.py and the x86 tests.
-HOOKS12={0xdc0db:(0x743b0,"89c38b008945e0"),
+HOOKS12={0xdc27c:(0x77220,"e81ff6ffff"),
+         0xdc0db:(0x743b0,"89c38b008945e0"),
          0x384dc:(0x77580,"e83f6effff"),
          0x3851d:(0x77620,"e8ae010000"),
          0x87b40:(0x77500,'31d28955ec85ff'),
@@ -174,6 +175,21 @@ def layout(extra,parts):
         add edx,187
         push edx
         jmp 0x822330
+    """)
+    # A reserve used to select palette zero independently of its seat.
+    # Ask for the same leg as the body lookup before native materials load.
+    relay91(0x72361,'31c0e9cabec7ff','jmp 0x822388')
+    relay91(0x72388,None,"""
+        pushad
+        push dword ptr [ebx+4]
+        mov eax,[ebp+8]
+        add eax,217
+        push eax
+        call dword ptr [0x7b1000]
+        add esp,8
+        mov [esp+28],eax
+        popad
+        jmp 0x49e232
     """)
     relay91(0x7370a,'83e0fe','and eax,0xfffffff0')
     # Both outcomes of Overtake need the same teardown. The stock order
@@ -369,14 +385,60 @@ def layout(extra,parts):
     relay91(0x72f02+5+8,None,"push eax; mov eax,[0x52c5d0]; test eax,eax; jz wrong; cmp dword ptr [eax],5; pop eax; ret; wrong: test esp,esp; pop eax; ret")
     # Preserve the number of seats agreed in the lobby.
     # Leave the native lap selector untouched, also during menu redraw.
+    # FR2 passes the agreed race length in [ecx+0x48] to 0x4b0a40.
+    # Drop the old Relay-only override between that load and the call.
+    # Keep the separate timing reset at 0x75480 for every race.
+    relay91(0x71d43,'833d24907b00037505b803000000','nop')
     relay91(0x72e93,'c705f4f8770003000000','nop')
     relay91(0x72e9d,'c705fcf8770001000000','jmp 0x827890')
-    relay91(0x77890,None,"""
+    relay91(0x77890,None,'jmp 0x827b10')
+    relay91(0x77b10,None,"""
         cmp dword ptr [0x7b1030],0
         jne done
+        push eax
+        mov eax,[0x52c5d0]
+        cmp dword ptr [eax+0xb80],3
+        je split
+        cmp dword ptr [eax+0x58],2
+        je split
+        pop eax
+        add esp,8
+        jmp 0x827900
+    split:
+        pop eax
         mov dword ptr [0x77f8fc],1
     done:
         jmp 0x822ea7
+    """)
+    # Solo Relay: redraw with the persistent choices, including the first
+    # frame after another mode. FR2 updates them before every redraw.
+    # Do not change the mode descriptor shared with Standard races.
+    relay91(0x77900,None,"""
+        push eax
+        mov eax,[0x77f8f4]
+        cmp eax,2
+        jge upper
+        mov eax,2
+    upper:
+        cmp eax,9
+        jle laps
+        mov eax,9
+    laps:
+        mov [0x77f8f4],eax
+        mov dword ptr [0x77f960],1
+        mov dword ptr [0x77f918],7
+        mov eax,[0x77f8fc]
+        cmp eax,1
+        jge bots
+        mov eax,1
+    bots:
+        cmp eax,7
+        jle redraw
+        mov eax,7
+    redraw:
+        mov [0x77f8fc],eax
+        pop eax
+        jmp 0x825f71
     """)
     # 21 charge/label glyphs plus up to 18 fallback streaks. Shorter
     # lists (inactive Turbo and split Relay) still stop at the null entry.
@@ -429,23 +491,8 @@ def layout(extra,parts):
     # Only the graphics constructor sees the temporary body. Restore the
     # original descriptor before physics, audio, results and relay setup.
     data(0x9bc56,b'\xe8'+struct.pack('<i',0x827aa0-0x49bc5b))
+    # Also select paints on offline AI cars before the graphics constructor.
     relay91(0x77aa0,None,"""
-        cmp dword ptr [0x7b1030],0
-        jne display
-        push eax
-        mov eax,[0x52c5d0]
-        test eax,eax
-        je offline
-        cmp dword ptr [eax+0xb80],3
-        je shared
-        cmp dword ptr [eax+0x58],2
-        je shared
-    offline:
-        pop eax
-        jmp native
-    shared:
-        pop eax
-    display:
         cmp dword ptr [0x7b1000],0
         je native
         pushad
@@ -663,6 +710,52 @@ def layout(extra,parts):
         call 0x475870
         jmp 0x7b69ec
     """)
+    # Turbo HUD after both driving views' widget lists. ECX points to the
+    # adjusted viewport. Preserve native font and colour for the next pass.
+    relay91(0x77220,None,'''pushfd
+        pushad
+        cmp dword ptr [0x7b9024],1
+        jne restore
+        cmp dword ptr [0x7b1000],0
+        je restore
+        push ecx
+        push 219
+        call dword ptr [0x7b1000]
+        add esp,8
+        test eax,eax
+        je restore
+        mov esi,eax
+        push dword ptr [0x54c150]
+        push dword ptr [0x528f30]
+        push dword ptr [0x528f28]
+        mov edx,0x79b65c
+        mov eax,1
+        call 0x4dd5f0
+        mov edi,39
+    glyph:
+        mov eax,[esi]
+        test eax,eax
+        je end
+        mov edx,[esi+12]
+        mov [0x54c150],edx
+        push 0
+        push dword ptr [esi+8]
+        push dword ptr [esi+4]
+        mov edx,0x79b658
+        call 0x410c90
+        fstp st(0)
+        add esi,16
+        dec edi
+        jne glyph
+    end:
+        pop dword ptr [0x528f28]
+        pop dword ptr [0x528f30]
+        pop dword ptr [0x54c150]
+    restore:
+        popad
+        popfd
+        call 0x4db8a0
+        jmp 0x4dc281''')
     # All PC 2004 hooks below use rel32 entries in both loader and tests.
     for site,(dest,pattern) in HOOKS12.items():
         data(site,bytes(ks.asm(f'jmp {0x7b0000+dest}',0x400000+site)[0]).ljust(len(bytes.fromhex(pattern)),bytes([0x90])))
@@ -753,7 +846,10 @@ def layout(extra,parts):
         popfd
         je 0x4daf1b
         jmp 0x822f46''')
-    relay91(0x754a0,None,'''cmp dword ptr [0x7b9024],1
+    relay91(0x754a0,None,'''mov eax,[0x7b9024]
+        cmp eax,1
+        je snow
+        cmp eax,3
         je snow
         mov eax,[0x7b900c]
         cmp eax,0x7b8980
@@ -773,7 +869,10 @@ def layout(extra,parts):
     relay91(0x743b0,None,'''pushad
         cmp dword ptr [0x7b1000],0
         je restore
-        cmp dword ptr [0x7b9024],1
+        mov edx,[0x7b9024]
+        cmp edx,1
+        je snow
+        cmp edx,3
         je snow
         mov edx,[0x7b900c]
         cmp edx,0x7b8980

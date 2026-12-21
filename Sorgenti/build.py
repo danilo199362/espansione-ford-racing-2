@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as t:
  # Test only. The installer does not ship either test DLL.
  cc(str(src/'lan25.c'),d/'lan.dll')
  cc(str(src/'lan25.c'),d/'testlan.dll','-DLAB25')
- for test in ('test77','test83','test91','testModels91','testRelay97','testPaint98','testCycles982','testRetire100','testPacific141','testVisual200','testDials26','testClassic262','testSnow28','testTerrain284'):
+ for test in ('test77','test83','test91','testModels91','testRelay97','testPaint98','testPaint293','testRotation296','testRecovery986','testFlames987','testRelay988','testIndigo989','testExhaust299','testExhaust2991','testLights295','testCycles982','testRetire100','testPacific141','testVisual200','testDials26','testClassic262','testPanel2992','testMustang2993','testGuide2994','test300','test301','test302','test303','test304','test305','test307','test308','testSnow28','testTerrain284'):
   path=d/(test+'.exe')
   subprocess.run([sys.executable,'-m','ziglang','cc','-target','x86-windows-gnu','-O2','-mstackrealign','-I',str(d),'-I',str(src),test+'.c','-Wl,--image-base,0x10000000','-luser32','-o',path],check=True)
   subprocess.run([path],check=True,cwd=d if test=="testVisual200" else root)
@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as t:
   dest=root.parent/'DLL'/rel
   dest.parent.mkdir(parents=True,exist_ok=True)
   dest.write_bytes((d/(key+'.dll')).read_bytes())
- out=root.parent/'Installa-FR2-Espansione-DLL-2.8.9.exe'
+ out=root.parent/'Installa-FR2-Espansione-DLL-3.0.8.exe'
  subprocess.run([P(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe','/nologo','/target:winexe','/optimize+','/platform:x64','/define:EXPANSION','/main:Package',*resources,'/out:'+str(out),*sorted(root.glob('*.cs'),key=lambda f:f.name.lower())],check=True)
  from release_meta import finalize
  finalize(out)

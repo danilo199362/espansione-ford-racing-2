@@ -5,10 +5,10 @@ int main(void){
  static Extra refs[8],copies[8],entry;
  static BYTE old[2][0xc8],frozen[2][0xc8],modern[0xc8],flat[0xc8],car[0x1a0],motor[0x100];
  DWORD orig[35]={0},list[4]={0};
- strcpy((char*)modern+0x48,"_spd180");
+ strcpy((char*)modern+0x48,"_spd240");
  strcpy((char*)modern+0x58,"_spd400");
- strcpy((char*)modern+0x68,"_rvin7");
- strcpy((char*)modern+0x78,"_rvout7");
+ strcpy((char*)modern+0x68,"_rvin10");
+ strcpy((char*)modern+0x78,"_rvout10");
  strcpy((char*)flat+0x48,"_flat160");
  strcpy((char*)flat+0x58,"_flat280");
  U(flat+0x98)=12;
@@ -25,16 +25,29 @@ int main(void){
  }
  memcpy(frozen,old,sizeof frozen);
  memcpy(copies,refs,sizeof copies);
+ static Extra gt;
+ orig[26]=(DWORD)&gt;
+ U(gt.car+0x190)=(DWORD)modern;
+ strcpy((char*)modern+0x18,"_bezel");
+ BYTE snapshot[0xc8];
+ memcpy(snapshot,modern,sizeof snapshot);
  int changed=0;
  for(int i=0;i<24;i++){
   int selected=i==9||i==11||i==12;
   sprintf((char*)motor,"X%02d",i);
   *(float*)(motor+0x2c)=i==9?5000.f:6000.f;
   U(car+0x188)=(DWORD)motor;
-  U(car+0x190)=(DWORD)modern;
+  U(car+0x190)=i==16?(DWORD)old[1]:(DWORD)modern;
+  if(i==16)*(float*)(motor+0x2c)=7000.f;
   assert(roundMotor262((DWORD)motor)==selected);
   instruments262(i,car,orig);
   BYTE *panel=(BYTE*)U(car+0x190);
+  if(i==16){
+   assert(panel==(BYTE*)hud26[16]&&!memcmp(panel,modern,0x68));
+   assert(!strcmp((char*)panel+0x68,"_rvin8")&&!strcmp((char*)panel+0x78,"_rvout8"));
+   assert(*(float*)(panel+0x90)==8000.f&&*(float*)(panel+0x94)==8000.f);
+   assert(*(float*)(motor+0x2c)==7000.f&&!memcmp(snapshot,modern,sizeof snapshot));
+  }
   if(!selected){
    assert(!strcmp((char*)panel+0x58,"_spd400"));
    continue;
@@ -65,6 +78,6 @@ int main(void){
   }
  }
  assert(changed==3&&!memcmp(frozen,old,sizeof frozen)&&!memcmp(copies,refs,sizeof copies));
- puts("OK 3 Classic speedometers, km/h and mph, relay and rollback, 21 other imports and native records preserved");
+ puts("OK 3 Classic speedometers, km/h and mph, relay and rollback, FR100 modern panel (7000/8000 rpm), 20 other imports and native records preserved");
  return 0;
 }

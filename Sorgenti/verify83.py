@@ -94,7 +94,7 @@ def test(stock,base):
  for m in re.finditer(rb'[\xe8\xe9]|\x0f[\x80-\x8f]',addon):
   i=m.end()
   if 0x401000<=(0x7b0004+i+u32(addon,i))&0xffffffff<0x4f1000:changes[i]=u32(addon,i)-delta
- assert len(changes)==1648,len(changes)
+ assert len(changes)==1158+496,len(changes)  # layer.py: absolute + external
  for i,v in changes.items():store(addon,i,v)
  for off in text_operands(addon):
   store(addon,off,u32(addon,off)+delta//4)
@@ -110,6 +110,16 @@ def test(stock,base):
  emu.mem_map(base,SIZE)
  emu.mem_write(0x400000,bytes(image))
  emu.mem_write(base,bytes(addon))
+ from checkLights295 import verify_lights
+ lights=Uc(UC_ARCH_X86,UC_MODE_32)
+ lights.mem_map(0x400000,0x3b0000)
+ lights.mem_map(0x8d0000,0x20000)
+ lights.mem_map(base,SIZE)
+ lights.mem_write(0x400000,bytes(image))
+ lights.mem_write(base,bytes(addon))
+ verify_lights(lights,base)
+ from checkFront298 import verify_front
+ verify_front(lights,base)
  from checkSnow28 import verify_snow
  verify_snow(emu,base)
  from checkTurbo281 import verify_turbo

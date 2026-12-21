@@ -3,9 +3,10 @@
 static struct __attribute__((aligned(16))) Load57 { DWORD node[4],car,pad[3]; } load57[16];
 static DWORD legs57[3],other91[3],head57;
 static DWORD next57(void){
+ if(playing303())return tape303.rotation;
  static DWORD state;
  if(!state)state=GetTickCount()|1;
- state^=state<<13;state^=state>>17;state^=state<<5;return state;
+ state^=state<<13;state^=state>>17;state^=state<<5;return seed303(&tape303.rotation,state);
 }
 static DWORD moreLegs97[6][3];
 static DWORD *legs97(int j){return j==0?legs57:j==1?other91:moreLegs97[j-2];}
@@ -86,6 +87,56 @@ static int plan213(DWORD *pool,int n,int count,unsigned seat,DWORD state){
  }
  return 1;
 }
+// The same model is assigned to every driver for a given exchange.
+// Reserve actors, transforms, timers and chase progress remain per driver.
+// Prefer models outside the starting grid and never repeat the preceding
+// model if another choice exists. Local addresses never determine order.
+#include "rotation296.h"
+static int schedule292(DWORD *pool,int n,int count,unsigned seat,DWORD state){
+ candidates296(pool,n,count,seat,state);
+ if(!same292)return plan213(pool,n,count,seat,state);
+ if(n<1||count<2||count>8||seat>=(unsigned)count)return 0;
+ shuffle213(pool,n,&state);
+ // Host is local index 0 on host and 1 on every client.
+ DWORD previous=legs97(seat?1:0)[0];
+ for(int leg=1;leg<=2;leg++){
+  DWORD best=0;
+  int cost=4;
+  for(int m=0;m<n;m++){
+   DWORD car=pool[m];
+   if(!car)continue;
+   int price=car==previous?2:0;
+   for(int j=0;j<count;j++)if(car==legs97(j)[0]){price++;break;}
+   if(price<cost){best=car;cost=price;}
+   if(!cost)break;
+  }
+  if(!best)return 0;
+  for(int j=0;j<count;j++)legs97(j)[leg]=best;
+  previous=best;
+ }
+ return 1;
+}
+// Stock A..D are distinct performance classes, not four substitutes.
+// Freeze the host's chassis, leaving one independent actor and paint
+// palette per driver and exchange. Slot 1 is the host on every guest.
+static int stockGrid300(DWORD head,unsigned count,unsigned seat,DWORD seed){
+ if(count<2||count>8||seat>=count)return 0;
+ DWORD car=legs97(seat?1:0)[0];
+ if(!car||U(car+0x140)!=5)return 0;
+ Rotation296 *r=&rotation296;
+ memset(r,0,sizeof *r);
+ r->pool[0]=car;r->n=1;r->count=count;r->seat=seat;r->seed=seed;
+ for(DWORD q=head;q;q=U(q+12)){
+  DWORD d=(q+31)&~15u;
+  U(d)=car;
+ }
+ for(unsigned j=0;j<count;j++){
+  for(int b=0;b<3;b++)legs97(j)[b]=car;
+  for(int b=0;b<9;b++)r->deck[j][b]=car;
+ }
+ return 1;
+}
+
 static DWORD prepareRoom97(DWORD head,Room97 *room){
  DWORD seen=0,total=0,group=0,db=U(0x52f8b8),pool[59],n=0;
  memset(moreLegs97,0,sizeof moreLegs97);
@@ -105,7 +156,10 @@ static DWORD prepareRoom97(DWORD head,Room97 *room){
  }
  for(int i=0;i<24;i++)if(specs[i].category==(group==6?0:group)&&(ready27&(1u<<i))&&
    (!room->total||local97.node[i]))pool[n++]=(DWORD)variants[i].car;
- if(!plan213(pool,n,total,room->seat,room->seed?room->seed:next57()))return head;
+ DWORD seed=room->seed?room->seed:next57();
+ if(group==5){
+  if(!stockGrid300(head,total,room->seat,seed))return head;
+ }else if(!schedule292(pool,n,total,room->seat,seed))return head;
  for(DWORD j=0;j<total;j++){
   DWORD *leg=legs97(j);
   for(unsigned b=1;b<=2;b++){
@@ -118,12 +172,21 @@ static DWORD prepareRoom97(DWORD head,Room97 *room){
  report(log);return (DWORD)load57;
 }
 static DWORD prepare57(DWORD head){
- head57=0;memset(other91,0,sizeof other91);memset(legs57,0,sizeof legs57);
+ rotation296.n=rotation296.last=0;soloGrid291=0;head57=0;memset(other91,0,sizeof other91);memset(legs57,0,sizeof legs57);
  DWORD ctx=U(0x52c5d0);
  if(U(raceBase+0x1030)||(ctx&&(U(ctx+0xb80)==3||U(ctx+0x58)==2))){
   Room97 room={0};
   if(U(raceBase+0x1030)&&!baseEvent(196,&room))return head;
   return prepareRoom97(head,&room);
+ }
+ // Read the real list, including on Retry. Keep the original paired
+ // chase for exactly one opponent. The offline grid has no network seat.
+ if(head&&U(head+12)&&U(U(head+12)+12)){
+  Room97 local={0};
+  DWORD prepared=prepareRoom97(head,&local);
+  soloGrid291=prepared==(DWORD)load57;
+  if(!soloGrid291)report("Relay invalid solo grid");
+  return prepared;
  }
  DWORD first=0,bot=0,q=head;
  for(int i=0;q&&i<2;i++,q=U(q+12)){
@@ -142,7 +205,9 @@ static DWORD prepare57(DWORD head){
  }
  for(int i=0;i<24;i++)if(specs[i].category==group&&(ready27&(1u<<i)))pool[count++]=(DWORD)variants[i].car;
  legs57[0]=first;other91[0]=bot;
- if(!plan213(pool,count,2,0,next57())){
+ if(group==5){
+  if(!stockGrid300(head,2,0,next57()))return head;
+ }else if(!schedule292(pool,count,2,0,next57())){
   memset(legs57,0,sizeof legs57);memset(other91,0,sizeof other91);return head;
  }
  for(int i=1;i<=2;i++){
@@ -196,6 +261,7 @@ static DWORD cap261(DWORD hud,DWORD target){
  return hud;
 }
 #include "classic262.h"
+#include "panel2992.h"
 static void gauge58(DWORD motor,DWORD car,int wasImport){
  DWORD hud=U(0x799a3c);
  int scale=motorDial26(motor);
@@ -280,9 +346,17 @@ static int align60(DWORD cp,const Hub60 *old,const Hub60 *fresh,DWORD traction){
  }
  return 1;
 }
+static void sync985(int j,int change);
 static void swap57(BYTE *props,BYTE *w,Relay91 *r){
  int bot=slot97(r),leg=reserve22(r->completed);
- if(leg<1||leg>2||r->applied==leg||!r->models[leg])return;
+ if(rotation296.last){
+  if(r->active)sync985(bot,r->lap-1);
+  if(leg&&r->appliedChange985!=r->completed)sync985(bot,r->completed);
+ }
+ if(leg<1||leg>2||r->appliedChange985==r->completed||!r->models[leg])return;
+ // Never bind physics to the previous occupant of a reused reserve.
+ if(rotation296.last&&r->completed<=rotation296.last&&
+    legs97(bot)[leg]!=rotation296.deck[bot][r->completed])return;
  DWORD car=legs97(bot)[leg];
  if(!car)return;
  DWORD gear=U(car+0x17c),motor=U(car+0x188),drive=U(car+0x18c);
@@ -311,16 +385,26 @@ static void swap57(BYTE *props,BYTE *w,Relay91 *r){
  if((signed char)w[0x11]>maxGear)w[0x11]=maxGear;
  U(w+0x98)=U(drive+0x14);
  if(!bot){
-  gauge58(motor,car,motorDial26(oldMotor)!=0);
-  if(roundMotor262(motor)||roundMotor262(oldMotor))relayPanel262(U(car+0x190));
+  DWORD target=U(car+0x190);
+  if(!panel2992(target)){
+   DWORD hud=U(0x799a3c);
+   int flatPair=hud&&target&&((U(hud+0x14)==1&&U(target+0x14)==3)||
+                               (U(hud+0x14)==3&&U(target+0x14)==1));
+   gauge58(motor,car,flatPair||motorDial26(oldMotor)!=0);
+   if(flatPair||roundMotor262(motor)||roundMotor262(oldMotor))relayPanel262(target);
+  }
  }
- r->brakeParts=0;r->applied=leg;r->soundPending=!bot;
+ r->brakeParts=0;r->applied=leg;r->appliedChange985=r->completed;r->soundPending=!bot;
  r->lead.valid=r->active;
  char msg[120];snprintf(msg,sizeof msg,"Relay %s applied leg %d %.19s motor %.12s gears %d",bot?"CPU":"player",r->completed+1,(char*)U(car+0x174)+0x58,(char*)motor,maxGear);report(msg);
 }
 
 // Camera groups used by the native view selector (4a5bdf).
 enum {CHASE65=30003,BONNET65=30014};
+static int watch986(unsigned slot,int network,int local){
+ // LAN reports two humans even though this PC has only one viewport.
+ return slot==0&&(network||local==1);
+}
 static DWORD request65(DWORD group,int key,DWORD now){
  int edge=key&&!relay.held65&&relay.ready65;
  relay.held65=key;
@@ -330,21 +414,41 @@ static DWORD request65(DWORD group,int key,DWORD now){
  if(group!=relay.camera65){
   relay.changed65=now;relay.camera65=group;relay.pending65=0;
  }
- if(edge&&now-relay.changed65>150){
+ if(edge&&relay.applied&&now-relay.changed65>150){
   relay.pending65=group;relay.deadline65=now+150;
  }
  relay.ready65=1;
  if(!relay.pending65||(LONG)(now-relay.deadline65)<0)return 0;
+ if(now-relay.deadline65>200||!relay.applied){relay.pending65=0;return 0;}
  relay.pending65=0;
  return group==CHASE65?BONNET65:CHASE65;
 }
+#include "mustang988.h"
 #ifndef LABX
 // Race director, active camera and loaded group list (4a2e90, 4a5660, 4a5670).
-// Only inspect the live single-player director. Never retain nodes between frames.
-__attribute__((naked,noinline)) static DWORD director65(DWORD scene,DWORD target){
+// Resolve the current local viewport on every request. Never retain scene pointers.
+__attribute__((naked,noinline)) static DWORD director65(DWORD scene,DWORD target,DWORD subject,DWORD preferred){
  __asm__("pushal\n\tmovl 36(%esp),%eax\n\timull $92,(%eax),%ebx\n\tmovl $4,%edx\n\t"
  "call *0x781560(%ebx)\n\ttestl %eax,%eax\n\tjz 2f\n\tmovl %eax,%esi\n\t"
- "cmpl $0,40(%esp)\n\tje 1f\n\t"
+ // For a model-specific camera, match the race subject, then
+ // fall back to the local player viewport if the subject is detached.
+ "cmpl $0,44(%esp)\n\tje 8f\n\tmovl $8,%edi\n\t"
+ "6: movl %eax,%ebp\n\tmovl 4(%eax),%ecx\n\ttestl %ecx,%ecx\n\tjz 7f\n\t"
+ "cmpl $0,0x4c(%ecx)\n\tjne 7f\n\tmovl %eax,%esi\n\t"
+ "movl $0x4a5710,%ecx\n\tcall *%ecx\n\tcmpl 44(%esp),%eax\n\tje 8f\n\t"
+ "7: movl %ebp,%eax\n\timull $92,(%eax),%ecx\n\tmovl $4,%edx\n\tcall *0x782250(%ecx)\n\t"
+ "testl %eax,%eax\n\tjz 8f\n\tdecl %edi\n\tjnz 6b\n\t"
+ "8: movl %esi,%eax\n\tcmpl $0,40(%esp)\n\tje 1f\n\t"
+ // Resolve the specific pair before the generic group fallback. A node
+ // can be absent on a particular course, so never call a cut on NULL.
+ "cmpl $0,48(%esp)\n\tje 9f\n\tmovl 40(%esp),%edx\n\tmovl 48(%esp),%ebx\n\t"
+ "xorl %ecx,%ecx\n\tmovl $0x4a56a0,%edi\n\tcall *%edi\n\ttestl %eax,%eax\n\tjz 0f\n\t"
+ "movl 4(%eax),%edx\n\tcmpl $1,0xb4(%edx)\n\tje 5f\n\t"
+ "0: movl %esi,%eax\n\t9: "
+ // First use FR2's own group/subject check, just as 4a3007 does.
+ // Keep the existing manual search for a detached Relay subject.
+ "movl 40(%esp),%ebx\n\txorl %edx,%edx\n\tmovl $0x4a2900,%ecx\n\tcall *%ecx\n\ttestl %eax,%eax\n\tjnz 5f\n\t"
+ "movl %esi,%eax\n\t"
  "imull $92,(%eax),%ecx\n\tmovl $7,%edx\n\tcall *0x78156c(%ecx)\n\t"
  "movl $128,%edi\n\t"
  "3: testl %eax,%eax\n\tjz 2f\n\tmovl 4(%eax),%ecx\n\ttestl %ecx,%ecx\n\tjz 4f\n\t"
@@ -357,31 +461,40 @@ __attribute__((naked,noinline)) static DWORD director65(DWORD scene,DWORD target
  "1: movl %esi,%eax\n\tmovl $0x4a5690,%ecx\n\tcall *%ecx\n\t"
  "2: movl %eax,28(%esp)\n\tpopal\n\tret");
 }
-static DWORD group65(DWORD scene,DWORD target){
- DWORD node=director65(scene,target);
+static DWORD group65(DWORD scene,DWORD target,const ViewPair996 *view){
+ DWORD node=director65(scene,target,view?relay.owner:0,pair996(view,target));
  return node&&U(node+4)?U(U(node+4)+0xa8):0;
 }
 static void camera65(BYTE *props){
  DWORD scene=U(0x52cf9c),pid=0;
- if(!scene||!U(scene+4)||finished||!started||U(props+0x114)!=4||
-    (U(U(scene+4)+0x54)&1)){request65(0,0,0);return;}
+ if(!scene||!U(scene+4)||finished||!started||!relay.owner||U(relay.owner+4)!=(DWORD)props||
+    (!net&&U(props+0x114)!=4)||
+    (U(U(scene+4)+0x54)&1)){camera988=(Camera988){0};request65(0,0,0);return;}
  GetWindowThreadProcessId(GetForegroundWindow(),&pid);
  DWORD now=GetTickCount();
  int key=(GetAsyncKeyState(VK_RETURN)&0x8000)!=0;
- if(pid!=GetCurrentProcessId()||(relay.last65&&now-relay.last65>350))request65(0,0,0);
+ if(pid!=GetCurrentProcessId()||(relay.last65&&now-relay.last65>350)){camera988=(Camera988){0};request65(0,0,0);}
  relay.last65=now;
  if(pid!=GetCurrentProcessId())return;
- DWORD group=group65(scene,0),prev=relay.camera65;
+ const ViewPair996 *special=view996();
+ if(!special||camera988.change!=relay.appliedChange985)
+  camera988=(Camera988){.change=relay.appliedChange985};
+ DWORD group=group65(scene,0,special),prev=relay.camera65;
  int edge=key&&!relay.held65;
+ int fresh=edge&&relay.ready65;
  DWORD target=request65(group,key,now);
+ if(special){
+  relay.pending65=0;
+  target=request988(&camera988,group,fresh,now);
+ }
  if(!relay.applied)relay.pending65=target=0;
  if(target){
-   group=group65(scene,target);
+   group=group65(scene,target,special);
    if(!group)report("Relay camera: requested group unavailable");
-   else if(group==target)relay.changed65=now;
+   else if(group==target){relay.camera65=group;relay.changed65=now;}
  }
  if(edge||(prev!=group&&relay.camera65)||target){
-  char msg[100];snprintf(msg,sizeof msg,"Relay leg=%lu Enter=%d camera=%lu request=%lu result=%lu",relay.applied+1,edge,relay.camera65,target,group);report(msg);
+  char msg[144];snprintf(msg,sizeof msg,"Relay leg=%d Enter=%d camera=%lu request=%lu result=%lu observed=%lu retry=%d",relay.completed+1,edge,prev,target,group,special?camera988.shown:0,special?camera988.retried:0);report(msg);
  }
 }
 #endif

@@ -15,7 +15,7 @@ static uintptr_t address91(uintptr_t a){
 #include <assert.h>
 static int __cdecl empty91(int a,void *b){assert(0);return 0;}
 static BYTE world[0xa000],body[6][0x100],model[6][0x200],component[6][0x100];
-static BYTE actor[6][0x100],props91[2][0x300],drive91[2][0x200],ghost91[4][0x300];
+static BYTE actor[6][0x100],props91[2][0x300],drive91[2][0x200],ghost91[4][0x15500];
 static DWORD node[6][2];
 static void submit91(int k){
  Relay91 *r=k?&cpu91:&relay;

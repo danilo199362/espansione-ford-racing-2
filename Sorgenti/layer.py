@@ -51,7 +51,7 @@ def patches():
     external=[m.end() for m in re.finditer(rb'[\xe8\xe9]|\x0f[\x80-\x8f]',extra)
               if 0x401000<=0x7b0004+m.end()+struct.unpack_from('<i',extra,m.end())[0]<0x4f1000]
     ids=list(text_operands(extra))
-    assert len(absolute)==1156 and len(external)==492 and len(ids)==9
+    assert len(absolute)==1158 and len(external)==496 and len(ids)==9
     # Compare fully relocated operands, so even unchanged high bytes of a
     # relative address are correct for every load address.
     baseFix={**dict.fromkeys(abs0,1),**dict.fromkeys(ext0,2)}
@@ -86,6 +86,8 @@ def patches():
         relocate(merged,relocs)
         expected=extra.copy();relocate(expected,fix.items())
         assert merged[:0x4c00]==expected[:0x4c00] and merged[0x4da0:]==expected[0x4da0:]
+        from checkRelay290 import check_start
+        check_start(merged, addr, dict(refs))
         def targets(refs,ptr):
             return flatten([(i,struct.pack('<I',(addr+t-i-0x400004)&0xffffffff)) for i,t in refs]+[(i,struct.pack('<I',addr+t)) for i,t in ptr])
         assert baseGame|targets(ref0,[])|flatten(segments)|targets(hooks,pointers)==game|targets(refs,pointers)

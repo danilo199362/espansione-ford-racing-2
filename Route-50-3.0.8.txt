@@ -1,0 +1,19 @@
+Espansione 3.0.8    /    Controllo della griglia di Route 50 (BAYA)
+
+Il CSV riporta gli scarti assoluti simulati fra battistrada e superficie
+stradale, in millimetri. Il riferimento è il contatto a zero millimetri.
+Per ciascun modello sono indicati il massimo per ogni ruota e la media
+su tutte e quattro le ruote, calcolati prima degli arrotondamenti.
+
+Le 324 configurazioni per auto coprono 54 posizioni iniziali ricavate
+da nove gare, i due livelli grafici usati in corsa e tre inclinazioni.
+La simulazione usa i triangoli della pista e la geometria dei pneumatici
+da fermi. La telemetria di partenza registra la posizione della vettura
+e non la corsa dei singoli mozzi. La simulazione ipotizza quindi tre
+assetti per provare il riallineamento dei due assi. Non misura pixel
+del gioco e non garantisce lo stesso scarto durante la guida.
+
+La correzione in gioco legge l'altezza dei mozzi animati quando disponibili.
+Modifica esclusivamente la matrice di visualizzazione dell'auto importata.
+I controlli su mozzi, cambio vettura e profili da fermo e in movimento
+si trovano in Sorgenti/test308.c e Verifica-altezza-305.py.

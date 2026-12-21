@@ -60,9 +60,9 @@ def paint98(e,base):
   for reg in [DX,DI]:e.reg_write(reg,entry)
   e.reg_write(SP,sp)
   run(0x49bc56,0x49bfd0)
-  assert get(props+0x134)==(clone if (role or split) and result else car)
+  assert get(props+0x134)==(clone if result else car)
   assert e.reg_read(AX)==obj and e.reg_read(DX)==entry
-  assert get(cb+64)==(200 if role or split else 0) and get(cb+68)==entry
+  assert get(cb+64)==200 and get(cb+68)==entry
   top=e.reg_read(SP)
   e.reg_write(SP,top+4)
   if get(top)!=0x49bc5b:run(get(top),0x49bc5b)

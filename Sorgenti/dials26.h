@@ -42,8 +42,11 @@ static void attachDial26(int i,BYTE *car,int category){
 // imported car is redirected, and attachDial26 makes its own private copy.
 static int round262(int i){return i==9||i==11||i==12;}
 static void instruments262(int i,BYTE *car,const DWORD *orig){
- if(round262(i)&&specs[i].category==1){
-  DWORD node=orig[i==9?0:7];
+ // X15 ('48 F1) takes its Old panel from F100_56. Share the source,
+ // never the adjusted RPM scale or the car/engine record.
+ int offroad=(i==13||i==14)&&specs[i].category==3;
+ if((round262(i)&&specs[i].category==1)||offroad){
+  DWORD node=orig[offroad?specs[15].donor:(i==9?0:7)];
   if(node){
    DWORD ref=U(((node+31)&~15u)+0x190);
    if(ref&&!_strnicmp((char*)ref+0x48,"_old160",8)&&
@@ -51,6 +54,18 @@ static void instruments262(int i,BYTE *car,const DWORD *orig){
       !_strnicmp((char*)ref+0x18,"_oldbzl",8))
     U(car+0x190)=ref;
   }
+ }
+ // X16 borrows its chassis from the 1965 F100. Take only the complete
+ // MODERN_STYLE_240_10 from the Ford GT (slot 26). attachDial26
+ // then fits the two 8k readouts to the FR100 7k engine.
+ if(i==16&&specs[i].category==4&&orig[26]){
+  DWORD ref=U(((orig[26]+31)&~15u)+0x190);
+  if(ref&&!_strnicmp((char*)ref+0x18,"_bezel",7)&&
+     !_strnicmp((char*)ref+0x48,"_spd240",8)&&
+     !_strnicmp((char*)ref+0x58,"_spd400",8)&&
+     !_strnicmp((char*)ref+0x68,"_rvin",5)&&
+     !_strnicmp((char*)ref+0x78,"_rvout",6))
+   U(car+0x190)=ref;
  }
  attachDial26(i,car,specs[i].category);
 }

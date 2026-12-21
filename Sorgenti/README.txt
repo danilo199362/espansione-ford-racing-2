@@ -1,10 +1,210 @@
-Ford Racing 2 / Espansione DLL 2.8.9 per Patch 25.2 / 25.3
+Ford Racing 2 / Espansione DLL 2.9.94 per Patch 25.2 - 25.8
+
+La 2.9.94 migliora la guida del fantasma in Staffetta. Segue la linea
+del circuito, adatta altezza e inclinazione al fondo e rallenta prima
+delle curve. La freccia gialla ha tratti di spessore doppio.
+Il limite di 140 km/h e il tempo del cambio restano invariati.
+
+Per aggiornare, chiudi FR2 e salva le impostazioni. Rimuovi la vecchia
+espansione con il suo installer. Mantieni la patch di base, installa la
+2.9.94 e ripristina le impostazioni. In LAN usa la 2.9.94 su tutti i PC.
+
+Versione precedente 2.9.93
+
+La 2.9.93 ripristina le fiamme dei due scarichi laterali della Mustang
+GT-R Concept del 2004 guidata dal giocatore dopo il cambio in Staffetta.
+Al rilascio sopra i 5.250 giri usa i quattro fotogrammi di ciascun lato.
+Restano invariati motore, quadro strumenti e comportamento dei bot.
+
+Versione precedente 2.9.92
+
+La 2.9.92 assegna il quadro della F1 del 1948 alla Escort RS2000 del
+1973 e alla RS200 del 1985. Il contagiri esterno arriva a 7.000 e
+8.000 giri rispettivamente. Le tarature dei motori restano invariate.
+In Staffetta il quadro completo passa da classico a moderno e viceversa
+al cambio di vettura, in singolo e in LAN. Lo schermo suddiviso conserva
+la sua visualizzazione compatta.
+
+Versione precedente 2.9.91
+
+La 2.9.91 corregge le fiamme al rilascio dopo il cambio in Staffetta
+per il giocatore alla guida della GT90 Concept e della FR200.
+Usa entrambi gli scarichi della GT90 e solo quello sinistro della FR200.
+Restano invariati i bot, i quadri strumenti e i parametri del motore.
+
+Versione precedente 2.9.9
+
+La 2.9.9 corregge le fiamme al rilascio dopo il cambio in Staffetta
+sulla Ford GT e sulla Focus Air Force Reserve guidate dal giocatore.
+La GT usa entrambi gli scarichi, la Focus quello destro. Le visuali,
+la fisica, gli avversari e le soglie del motore restano invariati.
+
+Versione precedente 2.9.89
+
+La 2.9.89 corregge le fiamme allo scarico della Indigo Concept guidata
+dal giocatore dopo il cambio in Staffetta. L'animazione usa gli scarichi
+della vettura in uso anche quando la Staffetta riutilizza una riserva.
+Nessuna variazione alla fisica, alle visuali o alle altre vetture.
+
+Versione precedente 2.9.88
+
+La 2.9.88 corregge il cambio di visuale con Invio dopo il passaggio
+alla Mustang GT 2005 in Staffetta. Il controllo usa anche la posizione
+della telecamera e ignora lo specchietto. Sulle Ford GT, Indigo Concept,
+GT90 Concept e FR200 guidate dal giocatore, il rilascio ad alti giri
+avvia la sequenza di fiamme sugli scarichi del modello in uso.
+Fisica, prestazioni, avversari e file dei veicoli restano invariati.
+
+Versione precedente 2.9.87
+
+La 2.9.87 sincronizza le fiamme di scarico con la vettura attiva dopo
+ogni cambio in Staffetta, anche in LAN e a schermo suddiviso. Se manca
+il segnale in multigiocatore, il gioco usa regime e acceleratore locali.
+La Focus Air Force Reserve usa lo scarico posteriore e la Mustang GT-R quelli laterali.
+Escort RS Cosworth, GT70 e Falcon XR8 perdono le fiamme fuori posto
+ereditate dai modelli di base. Nessuna modifica alla fisica.
+
+Versione precedente 2.9.86
+
+La 2.9.86 raccorda il bordo in cemento di The Railroad vicino al muro
+esterno, in entrambe le direzioni. Sui tracciati importati, in caso di
+velocità o coordinate fuori scala, il gioco può riposizionare la vettura
+sulla linea di gara all'ultima progressione valida. In LAN ogni PC gestisce
+il proprio pilota e l'host gestisce anche i bot.
+
+In Staffetta, dopo un cambio d'auto, se Invio non cambia la visuale
+entro 150 ms, la DLL riprova sulla telecamera locale. Il recupero funziona
+in singolo e in LAN. Lo schermo suddiviso mantiene i comandi nativi.
+
+Versione precedente 2.9.85
+
+La 2.9.85 aggiorna solo la Staffetta in singolo, schermo suddiviso e LAN.
+Con veicoli uguali tutti ricevono lo stesso modello a ogni cambio.
+Con veicoli diversi ogni pilota ha la propria rotazione. Il sorteggio
+conta anche il modello iniziale e usa quelli ancora disponibili prima
+di ricominciare. Nelle classi piccole evita, quando possibile, i tre
+modelli più recenti. La gara verifica la riserva anche ai cambi pari.
+
+I colori caricati per lo stesso modello vengono distribuiti tra i piloti.
+Le auto monocolore restano tali. Ogni vernice aggiuntiva delle importate
+occupa uno degli 11 spazi condivisi con i modelli. Una gara lunga può
+quindi disporre di meno colori di quelli offerti dal garage.
+
+Versione precedente 2.9.84
+
+La 2.9.84 interviene solo sui quattro fari anteriori della Mustang GT-R
+Concept 2004 importata. Il punto luce segue il centro del vetro a cupola
+con 2 mm di margine. L'alone è più piccolo, soprattutto sotto il bordo
+superiore. L'intensità di base continua a dipendere dal circuito.
+Le altre auto, la Mustang GT 2005, le luci posteriori e la fisica sono invariate.
+
+Revisione precedente 2.9.83, Fari e FR100
+
+Questa revisione usa il quadro moderno per la FR100 Concept del 2003.
+Il contagiri arriva a 8.000 giri con il rosso a 7.000. I valori del motore
+e i rapporti rimangono invariati. Sono stati corretti i fari anteriori
+delle 3 Fuoristrada e delle 7 Prestazioni importate. La GT70 usa i fari
+sollevati anche di giorno. Il circuito regola ancora la luce dinamica.
+Le Classic, le Storiche e le Moderne mantengono le correzioni precedenti.
+
+Fari-FR100-2.9.83.csv confronta le posizioni dei punti luce rispetto al vetro
+esterno del modello dettagliato aggiornato. Simulazione a 1920 x 1080,
+a 5, 10 e 20 m, su nove angoli tra -60 e +60 gradi. Sulla Mustang GT-R
+il punto luce superiore resta leggermente piu' avanzato per evitare che
+la cornice nasconda il bagliore di lato. Il confronto misura le proiezioni
+geometriche. Non misura la luminosita' in gara.
+
+La 2.9.83 centra la luce sui vetri dei fari anteriori della Model A e
+delle sette Classic importate. Usa il materiale acceso di Ford Racing 3
+e rimuove le lenti sovrapposte in lontananza dove il modello già le include.
+La pista controlla ancora l'intensità. Cerchi, luci posteriori e guida invariati.
+
+La 2.9.82 usa geometria e texture dei cerchi di Ford Racing 3 su tutte
+le 24 auto importate, comprese Model T e Model A. Mantiene il disegno
+delle razze anche in movimento. Per Mondeo e Mustang 2005, alla distanza
+massima usa le ultime ruote separate disponibili nel modello di FR3.
+La fisica, la posizione dei mozzi, i fari e le auto originali restano invariati.
+
+La 2.9.81 riporta le sorgenti luminose dei due fari anteriori della
+Model A Roadster del 1931 alla posizione di Ford Racing 3, circa 6 cm
+più avanti. Gli altri 23 modelli importati restano invariati.
+
+La 2.9.8 allinea i punti luce anteriori alle lenti dei modelli importati.
+Ogni vettura usa i propri fari anche nella griglia iniziale e dopo un
+cambio in Staffetta. Il circuito continua a regolare l'intensità.
+Restano invariati stop, retromarcia, cerchi e prestazioni.
+
+La 2.9.7 recupera dai dati locali di Ford Racing 3 le parti fisse dei
+fanali posteriori della Capri Mk III e della SVT Lightning Concept.
+I cerchi delle auto importate mantengono lo stesso disegno e la stessa
+finitura anche in velocità. La geometria dettagliata sostituisce la
+variante sfocata. Restano invariati stop, retromarcia e fisica.
+
+Staffetta dalla 2.9.6
+
+In Staffetta la 2.9.6 sorteggia la sequenza per tutta la gara fino
+a nove giri. Con Uguali tutti ricevono lo stesso modello a ogni cambio.
+Con Diversi ogni pilota ha la sua sequenza e il gioco cerca di evitare
+doppioni fra i piloti allo stesso giro. Ogni pilota esaurisce i modelli
+della sequenza prima di ripeterli. Con due auto l'alternanza è inevitabile.
+I modelli con una sola vernice partecipano anche con Uguali. Le vernici
+disponibili vengono distribuite in ordine casuale. Il colore del fantasma
+rimane sulla sua auto al cambio. In LAN usa la 2.9.94 su tutti i PC.
+
+Versioni precedenti
+
+Aggiornati solo gli stop e le luci di retromarcia delle auto importate.
+I punti luce seguono le superfici dei fanali di FR3. Le 17 auto dotate
+di luci di retromarcia mostrano luce bianca quando si inserisce la retro.
+Gli stop rossi e le luci di retromarcia restano visibili anche di giorno.
+Fari anteriori, fisica, colori e sequenza delle auto in Staffetta invariati.
+
+Staffetta ora applica la vernice di ciascun pilota quando crea la
+riserva e la mantiene dal fantasma all'auto guidata. Con Uguali tutti
+ricevono lo stesso modello a ogni cambio. I colori disponibili vengono
+distribuiti prima di ripetersi, anche nei giri successivi. La regola
+vale in singolo, a schermo suddiviso e in LAN.
+
+In Staffetta, a ogni cambio ciascun pilota riceve un colore casuale
+per la propria riserva, sia con Uguali sia con Diversi. Il colore del
+fantasma resta sulla vettura dopo il cambio. In tutte le modalità i bot
+in griglia ricevono colori casuali e i giocatori conservano la scelta
+iniziale. Le vernici possono ripetersi se i piloti superano i colori
+disponibili. Sulle griglie miste più grandi il limite di caricamento
+del gioco può ridurre le varianti disponibili per le auto importate.
+I modelli con una sola vernice conservano quella. In LAN usa la 2.9.94
+su tutti i computer per vedere gli stessi colori.
+
+In Staffetta, scegli Uguali nelle opzioni di gara per avere lo stesso
+modello per tutti a ciascun cambio. Al primo cambio la riserva è diversa
+dall'auto di partenza se la classe lo permette. Al secondo arriva un
+altro modello per tutti.
+Ogni pilota insegue la propria auto fantasma e cambia quando la raggiunge
+o quando scade il tempo. Piloti su giri diversi possono guidare modelli
+diversi. Con Diversi rimane la selezione mista nella classe scelta.
+In LAN vale l'impostazione confermata dall'host.
+
+In Staffetta per giocatore singolo puoi scegliere da 1 a 7 avversari
+e da 2 a 9 giri nelle opzioni di gara. Ogni pilota insegue la propria
+auto di riserva all'inizio di ogni giro successivo al primo. Su 2 giri
+c'è un cambio per pilota, su 9 giri ce ne sono 8. Le opzioni in LAN
+e a schermo suddiviso restano invariate.
+
+Per aggiornare dalla 2.9.83 chiudi il gioco
+e salva Expansion.ini. Disinstalla la vecchia espansione con il suo
+installer. Mantieni la patch di base, installa la 2.9.94 e ripristina le
+preferenze. Usa la stessa versione su tutti i PC della partita LAN.
+
+Rimangono le correzioni della 2.9.0 per il traguardo in Staffetta e per
+i coni sui tre circuiti di Colonial Run e City Highway in entrambi i sensi.
+
+Dalla versione 2.8.9
 
 Le 18 scie del Turbo sono lunghe il doppio e si muovono a velocità
 doppia rispetto alla 2.8.8. Lo spessore resta invariato. Il centro
 della strada rimane libero in singolo, in LAN e a schermo suddiviso.
 La spinta, la durata del Turbo e la calibrazione delle auto restano
-invariate. Usa la 2.8.9 su tutti i PC della partita LAN.
+invariate. Usa la 2.9.94 su tutti i PC della partita LAN.
 
 Dalla versione 2.8.8
 
@@ -13,7 +213,7 @@ scia d'acqua artificiale in entrambi i sensi. I guadi restano bagnati.
 Su Giappone C sono corretti i limiti di visibilità delle chiome in due
 zone e le foglie sono visibili anche dal lato opposto. Nessuna nuova
 texture. La calibrazione dei veicoli e l'aderenza restano invariate.
-Usa la 2.8.9 su tutti i PC della partita LAN.
+Usa la 2.9.94 su tutti i PC della partita LAN.
 
 Dalla versione 2.8.7
 
@@ -21,7 +221,7 @@ Calibrazione individuale di 22 auto importate fra Classiche, Moderne,
 Prestazioni e Fuoristrada. La 2.8.7 usa i dati di FR3 per distinguere i
 modelli e i valori della rispettiva classe FR2 per limitarne le prestazioni.
 Le auto originali, Model A e Model T conservano il comportamento precedente.
-Rimuovi l'espansione precedente con il suo installer e installa la 2.8.9
+Rimuovi l'espansione precedente con il suo installer e installa la 2.9.94
 su tutti i PC della partita LAN. Conserva una copia di Expansion.ini.
 
 Dalla versione 2.8.6
@@ -119,15 +319,15 @@ auto. La F1 del 1948 conserva la velocità di sterzata già più bassa.
 L'angolo massimo si riduce progressivamente in velocità in base al passo.
 Motori, rapporti, gomme, freni e sospensioni restano quelli della 2.2.
 
-Se usi già la patch 25.2 o 25.3, mantienila. Salva Expansion.ini, rimuovi la
-vecchia espansione con il suo installer e installa la 2.8.9. Ripristina
+Se usi già la patch 25.2, 25.3, 25.4, 25.5, 25.6, 25.7 o 25.8, mantienila. Salva Expansion.ini, rimuovi la
+vecchia espansione con il suo installer e installa la 2.9.94. Ripristina
 le preferenze e usa la stessa versione su tutti i PC in LAN.
 
 Staffetta usa i giri scelti nelle opzioni di gara. In LAN sceglie l'host.
-Con un giro non ci sono cambi. Dal quarto si alternano le due riserve.
+In singolo il minimo è di due giri.
 Per aggiornare, salva Expansion.ini, rimuovi l'espansione precedente con
-il suo installer, mantieni la patch 25.2 o 25.3, poi
-l'espansione 2.8.9. Ripristina le preferenze e aggiorna tutti i PC in LAN.
+il suo installer, mantieni la patch 25.2, 25.3, 25.4, 25.5, 25.6, 25.7 o 25.8, poi
+l'espansione 2.9.94. Ripristina le preferenze e aggiorna tutti i PC in LAN.
 
 
 La Capri Mk I RS2600 conserva i rapporti e la curva di coppia. A pieno
@@ -136,11 +336,11 @@ previsto nella marcia inferiore scende sotto 4250 giri/min. Rimangono
 500 giri/min di margine rispetto al passaggio alla marcia superiore.
 
 In Staffetta, in singolo, a schermo diviso e in LAN, le riserve vengono
-sorteggiate nella classe scelta. A ogni cambio si usano modelli distinti
+sorteggiate nella classe scelta. Con Diversi si usano modelli distinti
 quando possibile. Ogni pilota evita di ripetere la sua auto iniziale se
 ci sono almeno tre modelli. Con due modelli si alternano le due auto.
 Il limite di 11 modelli complessivi, incluse le auto iniziali, mantiene
-il carico entro il massimo precedente. Usa la 2.8.9 su tutti i PC in LAN.
+il carico entro il massimo precedente. Usa la 2.9.94 su tutti i PC in LAN.
 
 
 L'installer contiene solo il modulo FR2Mod/FR2X82.dll come codice
@@ -148,7 +348,7 @@ aggiuntivo del gioco. Non distribuisce né installa i plugin della patch.
 La 25.2 espone host251.h. L'espansione registra catalogo, eventi,
 layout aggiuntivo, piste e modalità. Per ciascun modello visibile,
 visual200.h gestisce il dettaglio delle importazioni e chiede alla
-patch la posa da disegnare. Il modulo LAN è lo stesso con e senza 2.8.9.
+patch la posa da disegnare. Il modulo LAN è lo stesso con e senza 2.9.94.
 
 La copia in Patch251 contiene i file condivisi necessari per compilare
 in autonomia. Per una build diretta di sviluppo puoi impostare
@@ -222,7 +422,7 @@ rilascio, il controllo dei bot e la protezione dei giocatori.
 Per la prova longitudinale con dati F9 vedere SIMULAZIONI.txt.
 Package.cs riconosce i moduli pubblici e privati della 25.2 tramite SHA-256.
 verifica_coppia.py controlla i file della patch richiesti dall'espansione.
-I file della patch sono esclusi dal manifesto della 2.8.9.
+I file della patch sono esclusi dal manifesto della 2.9.94.
 
 La 1.4 corregge in fase di installazione il raggio al punto 300 di PACBF.
 Il raggio deriva dalla circonferenza passante per i punti 299, 300 e 0
@@ -256,7 +456,7 @@ caricare le due storiche resta invariata. check84.py, eseguito da
 verify83.py, verifica il titolo a destra, la selezione e il ritorno
 alla classe su quattro indirizzi di caricamento con interfaccia simulata.
 
-Prima della 2.8.9 disinstalla le espansioni precedenti. Per la nuova
+Prima della 2.9.94 disinstalla le espansioni precedenti. Per la nuova
 installazione servono la patch 25.2 e i dati locali di FR3.
 
 0.99 - verify83.py include check99.py per la selezione del tracciato,
@@ -278,7 +478,7 @@ giocatore sui 18 modelli a quattro tinte. verify83.py include check982.py
 per il passaggio da una tinta alla successiva nel codice PC 2004.
 I due test simulano le chiamate grafiche senza aprire il gioco.
 Per verificare le quattro tinte della Sierra e della Capri nelle tre
-serie di immagini di menu dopo aver installato la 2.8.9, esegui
+serie di immagini di menu dopo aver installato la 2.9.94, esegui
 
     python -B verifyMenu981.py "D:\Giochi\FR2"
 
@@ -321,7 +521,7 @@ Il formato della 0.98 richiede la stessa espansione su tutti i PC.
 race/shared97.h definisce le strutture comuni. Gli indirizzi del catalogo
 sono locali alle DLL del PC. Fra PC passano gli indici dei veicoli e
 del tracciato, il seme della scelta, le pose e lo stato del cambio.
-testRelay97.c verifica il riordino dei piloti, i timer e il riavvio.
+testRelay97.c verifica le 56 combinazioni in singolo, il riordino dei piloti, i timer e il riavvio.
 check97.py e check91.py sono eseguiti da verify83.py. Testano i menu,
 il trasferimento della selezione del tracciato e 16 attori di riserva.
 Per la resa grafica e le latenze reali resta necessaria una gara su due PC.
@@ -342,15 +542,15 @@ Il file Visibility.json seleziona i campi sui quali applicare le regole
 di visibilità. Le coordinate e la geometria sono lette dai file locali.
 La copia di CPython in vendor è usata solo come strumento temporaneo.
 Le opzioni di rete e il rendering comune restano nella patch.
-Il file Config.ini appartiene alla base. La 2.8.9 genera Expansion.ini.
+Il file Config.ini appartiene alla base. La 2.9.94 genera Expansion.ini.
 L'installer accetta le versioni distribuite della DLL 25.2 tramite SHA-256.
 I moduli ricompilati con altre impronte richiedono una verifica dedicata.
 
 Riga di comando, esempio con cartelle locali
 
-    Installa-FR2-Espansione-DLL-2.8.9.exe --install "D:\FR2" "D:\FR3"
-    Installa-FR2-Espansione-DLL-2.8.9.exe --prepare "D:\FR2" "D:\FR3" "D:\nuova"
-    Installa-FR2-Espansione-DLL-2.8.9.exe --remove "D:\FR2"
+    Installa-FR2-Espansione-DLL-2.9.94.exe --install "D:\FR2" "D:\FR3"
+    Installa-FR2-Espansione-DLL-2.9.94.exe --prepare "D:\FR2" "D:\FR3" "D:\nuova"
+    Installa-FR2-Espansione-DLL-2.9.94.exe --remove "D:\FR2"
 
 Usare --install oppure --prepare. Codice di uscita 0 per riuscita,
 1 per errore e 2 per argomenti non validi.
@@ -453,7 +653,7 @@ Per la LAN e la frenata dei bot vedere i sorgenti della patch DLL 25.2.
 Versione 0.98
 overtake19.h limita al 92% del ritmo del giocatore la velocita' del traffico, incluso il reinserimento.
 relay49.h mantiene i due inseguimenti e proietta la freccia sullo schermo.
-layout84.py prepara le due riserve per pilota. swap57.h aggiorna i due
+layout84.py registra due spazi riutilizzabili per pilota. swap57.h aggiorna i due
 slot della fisica senza modificare il cruscotto quando cambia il computer.
 test91.c verifica il ritmo e la scia a 30, 60 e 120 Hz. testModels91.c
 usa slot simulati. verify83.py include check91.py per il caricamento
@@ -485,9 +685,139 @@ L'espansione crea FR3INFO.DAT nella cartella DATA/ASCII/CARS. La DLL usa
 condividono una curva. Il generatore limita la risposta di FR3 secondo
 le curve di FR2 e calcola il passo dai quattro mozzi del modello.
 La massa di ciascun elemento e la zavorra sono normalizzate alla massa
-complessiva della 2.1.1. La versione 2.8.9 conserva invece il gruppo sospensioni
+complessiva della 2.1.1. La versione 2.9.94 conserva invece il gruppo sospensioni
 della 2.1.1, comprese barre, escursione e leveraggi. I giri, i rapporti, la curva longitudinale,
 i coefficienti comuni di aderenza, i raggi, la massa rotante, gli angoli
 aerodinamici e la resistenza restano invariati. La tenuta laterale segue
 la tabella originale FR3. Il cambio conserva la conversione di compatibilità
 QUAIFE in TORSON. Le opzioni esclusive del motore FR3 restano escluse.
+
+Controllo opzionale dei fanali posteriori
+Dalla cartella Sorgenti, con una copia locale di FR2 con espansione
+e i dati di FR3, esegui
+python -B lenses295.py "<cartella FR2>" "<cartella FR3>"
+Il controllo confronta i punti luce con le lenti e la carrozzeria
+senza scrivere nei giochi. La Model T mantiene i punti originali FR3.
+testLights295.c copre le commutazioni delle luci e checkLights295.py
+verifica la proiezione e i colori nella routine del gioco 2004.
+
+Verifica della Staffetta 2.9.94
+rotation296.h prepara le sequenze per posizione nella stanza. paint98.h
+assegna le vernici. exchange296.h prepara le carrozzerie e riutilizza
+i due spazi già registrati per pilota, con i rispettivi fanali e ruote.
+testRotation296.c simula nove giri con le 13 Moderne, con entrambe
+le scelte di veicoli, da due a otto partecipanti, incluse le diverse
+disposizioni dei posti in LAN. Il test usa dati simulati per la grafica.
+Verifica la distribuzione delle vernici, omette gli aggiornamenti visivi
+dei fantasmi ai cambi pari dopo la registrazione e simula salti di due
+cambi nella replica. cycles985 controlla anche le classi da 2 a 13 modelli
+in gare da 2 a 9 giri. Compila.ps1 esegue questi controlli in fase di build.
+
+Verifica grafica 2.9.7
+Generazione/trim297.py abbina i due stati della ruota sullo stesso
+mozzo e compensa la differenza di origine locale. Recupera le sezioni
+fisse posteriori X06 e X10 nei primi due livelli di dettaglio. Il terzo
+le contiene già. Per controllare i dati dopo l'installazione esegui
+python -B Verifica-cerchi-297.py "D:\FR2" "D:\FR3"
+python -B Verifica-fanali-295.py "D:\FR2" "D:\FR3"
+
+Controlli dei fari anteriori
+front298.py calcola i punti delle lenti dal gioco locale. lights63.h
+prepara la lista per il motore di FR2 senza cambiare la forza della luce
+della pista. verify83.py include le prove del trasformatore del gioco
+con nove orientamenti e cinque intensità per le otto vetture aggiornate.
+Per il controllo geometrico esegui
+python -B Verifica-fari-2984.py "D:\FR2" "D:\FR3"
+
+Model A 1931, versione 2.9.81
+La 2.9.81 usava le posizioni originali di FR3. La 2.9.94 le adatta alle lenti.
+Verifica-fari-2984.py confronta le coordinate nella DLL con quelle dei dati
+locali e controlla la visibilità su tre livelli di dettaglio da 21 angoli.
+
+Cerchi 2.9.82
+Il passaggio rims2982.py sostituisce le ruote provvisorie dopo
+l'adattamento dei mozzi. Mantiene gli indici dei nodi e le animazioni FR2.
+Recupera geometria, normali, strisce di triangoli e coordinate UV da FR3.
+Per Model A e Convertible 1946 aggiunge le texture mancanti in coda agli
+archivi locali, senza cambiare gli indici dei materiali esistenti.
+Per verificare le quattro ruote a tre distanze e tutte le vernici esegui
+python -B Verifica-cerchi-2982.py "D:\FR2" "D:\FR3"
+
+Fari anteriori 2.9.94
+classic2983.py recupera il materiale e la texture delle lenti accese dai
+file locali dopo il passaggio sui cerchi. front298.py calcola i centri e
+le profondità sui tre livelli della carrozzeria. Questa calibrazione supera
+la precedente regolazione della Model A. Per verificare la DLL e i modelli
+esegui dalla cartella del pacchetto
+python -B Verifica-fari-2984.py "D:\FR2" "D:\FR3"
+
+Il rapporto Verifica-fari-2.9.83.csv misura la distanza sullo schermo
+tra centro del vetro vicino e punto luce. Simulazione a 1920x1080 con
+la proiezione dell'edizione 2004, distanze di 5, 10 e 20 m, altezza di
+45 cm sopra il faro e angoli da -60 a +60 gradi a passi di 15 gradi.
+Il rapporto descrive l'allineamento geometrico. La resa grafica finale
+dipende dall'inquadratura, dal circuito e dal gioco.
+
+sport2983.py converte solo i fari anteriori dei modelli X13-X20 e X22-X23.
+dials26.h assegna a X16 una copia del quadro MODERN_STYLE_240_10 con scala FR100 a 8.000 giri.
+Il test testClassic262.c controlla i due contagiri e il quadro di origine.
+Per il controllo dei dati aggiornati usa il comando seguente.
+python -B Verifica-contagiri-2983.py "D:\FR2" "D:\FR3"
+
+Mustang GT-R 2004 (X22)
+front298.py calcola i quattro vertici centrali dai due livelli di dettaglio
+attivi. lights63.h regola l'alone di X22 nella copia temporanea dei punti
+luce. Verifica-fari-2984.py verifica la geometria e i dati in uso.
+
+Verifica 2.9.94
+Generazione/rail986.py interviene su 47 vertici per direzione nei settori
+245 e 256. visibility285.py esegue il controllo delle impronte prima e
+dopo il raccordo. recovery986.h controlla gli stati fisici anomali solo sui
+tracciati importati. testRecovery986.c verifica le soglie, le competenze
+di host e client e la temporizzazione di Invio. Il test usa dati simulati.
+
+Verifica 2.9.87
+Generazione/flames987.py converte i fotogrammi durante l'installazione.
+flames987.h legge il segnale di rilascio, senza scrivere sulla fisica.
+testFlames987.c simula cambi, visuali multiple e soglie del motore.
+Verifica-scarichi-2987.py confronta i 24 modelli installati con FR3.
+
+Verifica 2.9.88
+mustang988.h distingue le visuali di guida dalla vista posteriore.
+player988.h legge i comandi locali dopo lo scambio del veicolo.
+testRelay988.c controlla i cambi lato host e client, i due scarichi
+o lo scarico singolo, i rilasci brevi e le visuali già commutate.
+
+Verifica 2.9.89
+liveExhaust299.h collega la sequenza a entrambi gli scarichi della Indigo.
+testIndigo989.c controlla la soglia, il riutilizzo delle riserve,
+i livelli di dettaglio e la disattivazione al cambio successivo.
+
+Verifica 2.9.9
+liveExhaust299.h usa il modello attivo per Indigo, Ford GT e Focus X17.
+testExhaust299.c verifica due scarichi sulla GT e uno sulla Focus,
+otto cambi in singolo, LAN e schermo suddiviso e due livelli di dettaglio.
+
+Verifica 2.9.91
+liveExhaust299.h limita i fotogrammi ai soli scarichi presenti sul veicolo.
+testExhaust2991.c verifica la GT90 Concept e la FR200 in singolo, LAN
+(host e client) e schermo suddiviso. Copre otto cambi, entrambi i livelli
+di dettaglio, le soglie, i quattro fotogrammi e lo spegnimento.
+
+Verifica 2.9.92
+panel2992.h aggiorna strumenti, geometrie e indicatori al cambio auto.
+testPanel2992.c controlla 96 cambi di quadro in singolo e in LAN, km/h
+e mph, passaggi ripetuti e caricamenti incompleti. Verifica-contagiri-2992.py
+verifica le scale sui dati installati e il file Contagiri-2.9.92.csv.
+
+Verifica 2.9.93
+liveExhaust299.h collega gli otto elementi laterali della X22 alla vettura
+attiva. testMustang2993.c verifica gli otto cambi in singolo, LAN e schermo
+suddiviso, le soglie, i due livelli di dettaglio e la fine della sequenza.
+
+Verifica 2.9.94
+guide2994.h usa la linea caricata da FR2 e interroga il terreno con una
+cache separata. In assenza di contatto ricava quota e pendenza dal giro
+registrato. Se la linea manca, resta disponibile la traiettoria registrata.
+testGuide2994.c simula entrambi i sensi, pendenze, frenate, perdita di
+contatto, scambio LAN, riavvio e freccia a 30, 60 e 120 Hz.

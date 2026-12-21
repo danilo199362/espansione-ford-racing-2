@@ -32,7 +32,12 @@ def convert(b,layout):
   i+=100+sz
  assert i==len(cams)
  return raw[:start]+tail[:j]+struct.pack('<III',n,0,k)+cams[8:]
-def info(d):
+# Only these eight layouts use their first scene link solely for cones.
+# Other tracks use RUBBER for unrelated props, including Pacific wheels.
+CONE_LINKS = {tag: b'RUBBER' for tag in ('ENGAF','ENGAR','ENGBF','ENGBR','ENGCF','ENGCR')}
+CONE_LINKS.update(JAPAF=b'PLASTIC', JAPAR=b'PLASTIC')
+
+def info(d,tag=None):
  i=4;off=struct.unpack_from('<I',d,8)[0];groups=[]
  while i<off:
   n=struct.unpack_from('<I',d,i)[0]
@@ -45,7 +50,16 @@ def info(d):
   for pos in row:
    assert off<=pos<len(d)
    t+=struct.pack('<I',pos-4)
- return t+d[off:]
+ t.extend(d[off:])
+ if tag in CONE_LINKS:
+  # Rewrite only the group 5 link. Keep mesh names, indices and offsets.
+  pos=groups[5][0]-4
+  label=CONE_LINKS[tag]+bytes(1)
+  if (pos<off-4 or t[pos:pos+len(label)]!=label or
+      sum(row.count(pos+4) for row in groups)!=1):
+   raise ValueError(tag+' unexpected cone link')
+  t[pos:pos+len(label)]=b'CONE'.ljust(len(label),bytes(1))
+ return t
 def prepare(source,mesh,out):
  routes=[]
  for folder in sorted(mesh.iterdir()):
@@ -55,7 +69,7 @@ def prepare(source,mesh,out):
   layout=json.loads(P(__file__).with_name('Visibility.json').read_text())[t]
   b=distances(convert((orig/'3dobjdb.bin').read_bytes(),layout),layout)
   b=city_lamps(t,b)
-  idx=info((orig/'bininfo.bin').read_bytes())
+  idx=info((orig/'bininfo.bin').read_bytes(),t)
   assert all((t+z).encode()+b'\0' in idx for z in ['_CUT_UP','_OBJECTS'])
   surface={'TARMAC':0,'KERB':1,'GRASS':2,'GRAVEL':3,'CONCRETE':4,'DIRT':5,'SNOW':5}
   names=re.findall('"([^"]+)"',(orig/'3dmodels.txt').read_text('latin1').split('Valid texture names:')[-1])

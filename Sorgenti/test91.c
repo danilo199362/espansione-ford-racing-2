@@ -53,7 +53,7 @@ int main(void){
     if(!cpu91.active)break;
    }
    printf("CPU at %d Hz from %.0f km/h, swap %.1f draft %.1f\n",hz,s*3.6,cpu91.elapsed,cpu91.drafting);
-   assert(cpu91.completed==1&&cpu91.drafting>3&&relay.active);
+   assert(cpu91.completed==1&&cpu91.drafting>2&&cpu91.elapsed>=30.f/10.f-.01f&&cpu91.elapsed<30&&relay.active);
   }
  }
  return oldmain();

@@ -65,6 +65,16 @@ for i in range(24):save(install36.build(i))
 import rs200_24
 put(*rs200_24.fix())
 save(install60.stops())
+import trim297
+for i in (6,10):save(trim297.convert(i))
+import rims2982
+for i in range(24):save(rims2982.convert(i))
+import classic2983
+for i in classic2983.MODELS:save(classic2983.convert(i))
+import sport2983
+for i in sport2983.MODELS:save(sport2983.convert(i))
+import flames987
+for i in range(24):save(flames987.convert(i,P(".")))
 os.environ['SOURCE_FR2']=str(two)
 import audit64
 save(audit64.profiles()[0])

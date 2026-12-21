@@ -22,8 +22,8 @@ static void testLanguages77(void){
    assert(!wcscmp(p->notice,expected)&&!wcscmp(p->total,L"5/20")&&!wcscmp(p->count,L"5"));
   }
   finished=1;assert(panel43()->loss&&results46()[2]);
-  init(3,240);relay.active=1;relay.left=50;
-  swprintf(expected,40,L"%ls 00:50.00",timers[k]);
+  init(3,240);relay.active=1;relay.left=relaySeconds54;
+  swprintf(expected,40,L"%ls 00:30.00",timers[k]);
   assert(!wcscmp(display49()[0].text,expected));
  }
  testLocale77=3;init(0,240);

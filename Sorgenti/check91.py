@@ -3,7 +3,7 @@ import struct
 from unicorn.x86_const import (UC_X86_REG_EAX as AX, UC_X86_REG_EDX as DX,
  UC_X86_REG_EBP as BP,UC_X86_REG_ESP as SP,UC_X86_REG_ESI as SI,UC_X86_REG_EIP as IP)
 from unicorn import UC_HOOK_CODE
-def pair91(emu,base):
+def pair91(emu,base,solo_grid=False):
  def put(addr,value):emu.mem_write(addr,struct.pack('<I',value))
  def get(addr):return struct.unpack('<I',emu.mem_read(addr,4))[0]
  def enter(addr):emu.reg_write(IP,addr)
@@ -35,15 +35,19 @@ def pair91(emu,base):
   if addr==0x8d0200:
    assert get(top+8)==roster+0x100
    events.append(get(top+4))
-   uc.reg_write(AX,0x8d7000)
+   uc.reg_write(AX,0x8d7000 if events[-1] in (187,193) else 1+len(made)%12)
    pop()
   if addr==base+0x72342:
    assert uc.reg_read(DX)==0x8d7000
-   enter(0x49e283) # exclude texture/mesh loading, keep constructor epilogue
- hooks=[emu.hook_add(UC_HOOK_CODE,fake,begin=x,end=x) for x in (0x49e1e0,0x4ab4b0,0x8d0200,base+0x72342)]
+   enter(base+0x72361) # skip mesh allocation
+  if addr==0x49e232:
+   assert uc.reg_read(AX)==1+len(made)%12
+   enter(0x49e283)
+ hooks=[emu.hook_add(UC_HOOK_CODE,fake,begin=x,end=x) for x in (0x49e1e0,0x4ab4b0,0x8d0200,base+0x72342,0x49e232)]
  for k in range(8):
   role=4 if k==0 else (2 if k<=4 else 1)
-  put(base+0x1030,1 if k<5 else 2)
+  if solo_grid:role=4 if k==0 else 1
+  put(base+0x1030,0 if solo_grid else (1 if k<5 else 2))
   put(roster+0x1c8,0x8d1000)
   put(0x8d1000,0x8d1100)
   put(0x8d1100,k)
@@ -55,7 +59,8 @@ def pair91(emu,base):
   assert emu.reg_read(AX)==roster+0x100
  for h in hooks:emu.hook_del(h)
  put(base+0x1030,0)
- assert events==[187,193]*8,events
+ assert len(made)==16
+ assert events==[187,217,193,218]*8,events
  for k,e in enumerate(made):
   assert get(e+0x160)==0x524c5900+k
   emu.reg_write(AX,e)

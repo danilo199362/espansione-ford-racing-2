@@ -14,6 +14,7 @@ typedef struct {
  DWORD camera65,pending65,last65,changed65,deadline65;
  int held65,ready65;
  DWORD logged,models[3],applied,soundPending,owner;
+ int appliedChange985;
  float markerX,markerY;
  int marker;
 } Relay91;
@@ -22,7 +23,9 @@ static Relay91 *runner97(int k){return k==0?&relay:k==1?&cpu91:&more97[k-2];}
 static int slot97(Relay91 *r){return r==&relay?0:r==&cpu91?1:2+(int)(r-more97);}
 static int counts97[8];
 static float clocks97[8];
+static void resetGuide994(void);
 static void reset49(void){
+ resetGuide994();
  memset(&relay,0,sizeof relay);
  memset(&cpu91,0,sizeof cpu91);
  count91=0;clock91=0;line91=lineStorage97[0];
@@ -39,7 +42,7 @@ static int valid51(int lap,float dt,const float *m){
  for(int k=0;k<16;k++)if(!isfinite(m[k]))return 0;
  return 1;
 }
-static const float relaySeconds54=50.f, maxDraft59=11.f;
+static const float relaySeconds54=30.f, maxDraft59=10.f, ghostLimit306=120.f/3.6f;
 static float clamp511(float x){return fmaxf(0,fminf(1,x));}
 static void complete91(Relay91 *r){
  r->completed=r->lap-1;
@@ -64,14 +67,20 @@ static float pace91(int i){
     if(s<100&&s>fastest)fastest=s;
    }
   }
-  return fminf(140.f/3.6f,fmaxf(7.f,fastest*.82f));
+  return fminf(ghostLimit306,fmaxf(7.f,fastest*.82f));
  }
  float dt=line91[b].time-line91[a].time;
- if(dt<.01f)return 140.f/3.6f;
+ if(dt<.01f)return ghostLimit306;
  float speed=hypotf(line91[b].m[12]-line91[a].m[12],line91[b].m[14]-line91[a].m[14])/dt;
- return fminf(140.f/3.6f,fmaxf(7.f,speed*.82f));
+ return fminf(ghostLimit306,fmaxf(7.f,speed*.82f));
+}
+#include "guide2994.h"
+static void resetGuide994(void){
+ size994=0;memset(guides994,0,sizeof guides994);
 }
 static void advance91(Relay91 *r,float dt){
+ Guide994 *guide=guides994+slot97(r);
+ if(guide->on){advance994(r,guide,dt);return;}
  float *g=r->lead.m;
  float desired=pace91(r->index<count91?r->index:0);
  r->speed+=fmaxf(-10.f*dt,fminf(6.f*dt,desired-r->speed));
@@ -83,10 +92,8 @@ static void advance91(Relay91 *r,float dt){
   if(len>.0001f&&len<18.f){
    if(r->segmentDistance<len){
     blend49(g,a->m,b->m,r->segmentDistance/len);
-    // Keep the CPU on the recorded lane. Offset the player's target slightly.
-    if(!net&&humans==1&&r==&relay){
-     g[12]+=1.15f*dz/len;g[14]-=1.15f*dx/len;
-    }
+    // Fallback recordings already include the road bank. Never move a
+    // target sideways at a fixed world height on a sloped surface.
     r->lead.valid=1;return;
    }
    r->segmentDistance-=len;
@@ -100,6 +107,7 @@ static void start91(Relay91 *r,int lap,int index,float lead){
  r->lap=lap;r->left=relaySeconds54;r->bar=1;r->active=1;
  r->quality=r->phase=r->elapsed=r->drafting=r->bonus=0;
  r->marker=0;r->index=index;r->segmentDistance=lead;r->speed=pace91(index);
+ start994(r,lead);
  advance91(r,0);
 }
 static void crossing91(Relay91 *r,int lap,float pos,const float *m,float speed){
@@ -136,6 +144,10 @@ static void chase91(Relay91 *r,float dt,const float *m,float *v){
  if(r->lead.valid&&speed>3&&r->index+1<count91){
   float *g=r->lead.m,*a=line91[r->index].m,*b=line91[r->index+1].m;
   float dx=b[12]-a[12],dz=b[14]-a[14],norm=hypotf(dx,dz);
+  Guide994 *guide=guides994+slot97(r);
+  if(guide->on){
+   dx=g[8]*guide->sign;dz=g[10]*guide->sign;norm=hypotf(dx,dz);
+  }
   float x=g[12]-m[12],z=g[14]-m[14],height=fabsf(g[13]-m[13]);
   float gap=(x*v[0]+z*v[2])/speed,side=fabsf(x*v[2]-z*v[0])/speed;
   float cosine=norm>.001f?(dx*v[0]+dz*v[2])/(speed*norm):0;
@@ -246,15 +258,62 @@ static int project91(const float *view,const float *m,float sx,float sy,float *x
  *x=.5f+.5f*p[0]*sx/p[2];*y=.5f-.5f*p[1]*sy/p[2]-.018f;
  return *x>.02f&&*x<.98f&&*y>.032f&&*y<.94f;
 }
-static void arrow91(DWORD tex,Ray52 draw){
- if(!tex||!draw||!relay.marker||!relay.active)return;
- float x=relay.markerX,y=relay.markerY;
- relay.marker=0;
+static void chevron994(Relay91 *r,DWORD tex,Ray52 draw,float left,float top,float width,float height){
+ if(!tex||!draw||!r->marker||!r->active)return;
+ float x=clip994(left+r->markerX*width,left+.023f,left+width-.023f);
+ float y=clip994(top+r->markerY*height,top+.018f,top+height-.018f);
+ r->marker=0;
  // Yellow chevron with a contrasting outer stroke, pointing at the roof.
  for(int pass=0;pass<2;pass++)for(int s=-1;s<=1;s+=2){
-  float cx=x+s*.0065f,w=pass?.0105f:.0124f,h=pass?.0035f:.0055f;
+  float cx=x+s*.0065f,w=pass?.0105f:.0124f,h=pass?.007f:.009f;
   draw(cx-w,y-h,cx+w,y+h,cx,y,-s*.78f,tex,pass?0xffffd347:0xed281b0c);
  }
+}
+// The forward camera can hide the player's actor and adds a rear pass.
+// Sample the active world view independently of actor visibility. Only
+// a forward-facing camera at the driver's car can replace this sample.
+static int bonnet300(const float *view,const float *car,float *distance){
+ float along=0,d2=0,align=0;
+ for(unsigned k=0;k<3;k++){
+  float d=view[12+k]-car[12+k];
+  align+=view[8+k]*car[8+k];along+=d*car[8+k];d2+=d*d;
+ }
+ *distance=d2;
+ return align>.45f&&along>-1.5f&&along<4.f&&d2<36.f;
+}
+static void sample300(const float *view,float sx,float sy,int split){
+ if(!view||!(sx>.1f&&sx<5&&sy>.1f&&sy<5))return;
+ Relay91 *r=NULL;
+ float best=36;
+ for(int k=0;k<=(split!=0);k++){
+  Relay91 *q=runner97(k);float distance;
+  if(q->player.valid&&bonnet300(view,q->player.m,&distance)&&distance<best){
+   best=distance;r=q;
+  }
+ }
+ if(!r||!r->active||!r->lead.valid)return;
+ float x,y;
+ r->marker=0;
+ if(!project91(view,r->lead.m,sx,sy,&x,&y)){
+  // Near the target the roof can leave the frame before the body.
+  float lower[16];memcpy(lower,r->lead.m,sizeof lower);lower[13]-=1.35f;
+  if(!project91(view,lower,sx,sy,&x,&y))return;
+  y-=.06f;
+ }
+ // Keep both strokes below the mirror when approaching a crest.
+ r->markerX=x;r->markerY=fmaxf(y,!split&&x>.28f&&x<.72f?.246f:.045f);
+ r->marker=2;
+}
+static void forwardHUD300(Relay91 *r,const float *box,DWORD sprite,Ray52 draw){
+ if(r->marker!=2||!box)return;
+ float l=box[0],t=box[1],w=box[2]-l,h=box[3]-t;
+ if(!(l>=0&&t>=0&&box[2]<=1&&box[3]<=1&&w>.25f&&h>.25f))return;
+ chevron994(r,sprite,draw,l,t,w,h);
+}
+
+
+static void arrow91(DWORD tex,Ray52 draw){
+ chevron994(&relay,tex,draw,0,0,1,1);
 }
 // Send one live car per native driver, plus its own target while chasing.
 static DWORD render51(DWORD actor){
@@ -281,6 +340,7 @@ static DWORD render51(DWORD actor){
   if(U(slot)==draw){
    U(slot+0x15c)=U(slot+0x160)=driver?0x3f800000:0x3ee66666;
    lamps59(r,U(slot+12),draw,driver&&r->braking,driver&&r->reverse);
+   reserveFire987(slot97(r),U(slot+12),draw,driver);
    found=1;
   }
  }
@@ -294,11 +354,14 @@ static DWORD render51(DWORD actor){
  *flags=(*flags&0xc02e)|(driver?(view&0x3fd1):0x1651);
 #if !defined(LAB) && !defined(LABX)
  if(!driver&&(r==&relay||(!net&&humans==2&&r==&cpu91))){
+  if(r->marker==2)return draw;
+  const float *view=(const float*)U(0x6649a4);
+  if(!view||(view[8]*r->player.m[8]+view[9]*r->player.m[9]+view[10]*r->player.m[10])<-.45f)return draw;
   r->marker=0;
   if(!(fabsf(*(float*)0x676cf8)>.0001f&&fabsf(*(float*)0x676d18)>.0001f))return draw;
   float sx=fabsf(*(float*)0x676cf0 / *(float*)0x676cf8);
   float sy=fabsf(*(float*)0x676d14 / *(float*)0x676d18);
-  r->marker=project91((float*)U(0x6649a4),r->lead.m,sx,sy,&r->markerX,&r->markerY);
+  r->marker=project91(view,r->lead.m,sx,sy,&r->markerX,&r->markerY);
  }
 #endif
  return draw;

@@ -4,7 +4,7 @@ import argparse, os, subprocess, tempfile
 root=Path(__file__).resolve().parent
 src=root/'Sorgenti'
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('FR2',type=Path,help='Ford Racing 2 PC 2004 con patch DLL 25.2 o 25.3')
+parser.add_argument('FR2',type=Path,help='Ford Racing 2 PC 2004 senza espansione con patch DLL 25.86 o successiva compatibile')
 parser.add_argument('FR3',type=Path,help='Dati locali di Ford Racing 3')
 parser.add_argument('destinazione',type=Path,help='Una nuova cartella esterna a entrambi i giochi')
 args=parser.parse_args()

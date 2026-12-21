@@ -164,3 +164,14 @@ if __name__ == '__main__':
             raise ValueError('Unexpected tree geometry '+tag)
         (folder/'3dobjs.xbx').write_bytes(mesh)
 
+
+    # Keep the original scenery checks. The bevel is applied only once,
+    # after verification of the full incoming vertex stream in each direction.
+    import rail986
+    checks = {'ENGBF':'36fe86dfee190222845e438a934c898b09363dad69646eaa0ab3aab95469e7b9',
+              'ENGBR':'cc527451cff874aa9bd25308c280bae92e750e2cc823bab1c5d67e0a85eff49b'}
+    for tag,digest in checks.items():
+        data,n = rail986.build(root/tag)
+        if n!=47 or hashlib.sha256(data).hexdigest()!=digest:
+            raise ValueError('Invalid Railroad verge '+tag)
+        (root/tag/'3dobjsp.xbx').write_bytes(data)
