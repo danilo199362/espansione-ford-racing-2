@@ -1,4 +1,4 @@
-/* Expansion 3.0.8. The installed base patch owns the room, transport and driver seats. */
+/* Expansion 3.1. The installed base patch owns the room, transport and driver seats. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
@@ -8,7 +8,7 @@
 #ifndef U
 #define U(a) (*(DWORD*)(uintptr_t)(a))
 #endif
-typedef struct {int init,lap,armed,boosts;float pos,prev,progress,charge,elapsed;float xyz[3];} Car;
+typedef struct {int init,lap,armed,boosting;double turboLeft;float pos,prev,progress,elapsed;float xyz[3];} Car;
 static DWORD raceBase;
 static DWORD retiredActors100[8];
 static int diagnostics82;
@@ -30,14 +30,14 @@ static int laps22(unsigned laps){return laps>=1&&laps<=99?(int)laps:3;}
 // Two reserve actors per seat. Keep absolute change counters on the wire
 // and rotate the visual and driving components on the inactive slot.
 static int reserve22(int changes){return changes>0?1+((changes-1)&1):0;}
-static int behind[8],humans=1,net,pressed[8];
+static int behind[8],humans=1,net;
 static int (__cdecl *baseEvent)(int,void*);
 static void report(const char *msg){
 #ifndef LAB
  if(!diagnostics82)return;
  FILE *f=fopen("FR2Mod\\Expansion-score.txt","a");
- if(f){fprintf(f,"%.1fs  %s  |  Turbo %d  |  Sorpassi %d  |  Staffetta %.2f / %d  |  Testimone auto %d\n",
- elapsed,msg,cars[0].boosts,mode==2?score:0,baton,relayLaps22,holder+1);fclose(f);}
+ if(f){fprintf(f,"%.1fs  %s  |  Turbo %.2fs  |  Sorpassi %d  |  Staffetta %.2f / %d  |  Testimone auto %d\n",
+ elapsed,msg,cars[0].turboLeft,mode==2?score:0,baton,relayLaps22,holder+1);fclose(f);}
 #endif
 }
 #include "race/shared97.h"
@@ -64,13 +64,13 @@ static float dist(Car*,Car*);
 static int drawTurbo283(unsigned view,const float *box,DWORD sprite,Ray52 draw){
  if(!enabled||mode!=1||!box||!sprite||!draw)return 0;
  unsigned j=humans==2&&!net?view:0;
- if(j>1||!(cars[j].charge>0&&cars[j].charge<=10))return 0;
+ if(j>1||!cars[j].boosting)return 0;
  float l=box[0],t=box[1],w=box[2]-l,h=box[3]-t;
  if(!(l>=0&&t>=0&&box[2]<=1&&box[3]<=1&&w>.25f&&h>.25f))return 0;
  float scale=fminf(w,h);
  int drawn=0;
  for(int k=0;k<RAYS283;k++){
-  Trail283 p=trail283(k,10-cars[j].charge);
+  Trail283 p=trail283(k,TURBO_SECONDS-cars[j].turboLeft);
   if((p.tint>>24)<2)continue;
   float x=l+w*p.x,y=t+h*p.y;
   float a=atan2f(.75f*h*(p.y-.44f),w*(p.x-.5f));
@@ -94,11 +94,11 @@ static void init(int id,int n){
  ended42=mask45=check42=0;
  memset(drive38,0,sizeof drive38);
  memset(pace46,0,sizeof pace46);reset19();
- memset(pressed,0,sizeof pressed);memset(cars,0,sizeof cars);memset(behind,0,sizeof behind);
+ memset(cars,0,sizeof cars);memset(behind,0,sizeof behind);
  memset(fire987,0,sizeof fire987);memset(playerFire988,0,sizeof playerFire988);
  reset49();relayLaps22=3;mode=id;segments=n;enabled=id>=1&&id<=3&&n>8&&n<1024;
  elapsed=baton=lockout=0;score=down=started=holder=finished=0;
- for(int i=0;i<8;i++)cars[i].boosts=2;
+ if(mode==1)for(int i=0;i<8;i++)cars[i].turboLeft=TURBO_SECONDS;
 }
 static float dist(Car *a,Car *b){
  float d=0;for(int i=0;i<3;i++){float x=a->xyz[i]-b->xyz[i];d+=x*x;}return sqrtf(d);
@@ -112,20 +112,33 @@ static void tick(int i,float pos,float dt,float *p,float *vel,int key){
  memcpy(c->xyz,p,12);
  if(!started&&(i==0||mode==2||(mode==1&&!net&&i<humans))&&speed>2){started=1;report("Partenza");}
  if(!started||!c->init){
-  c->pos=pos;c->progress=pos>.75f?pos-1:pos;c->init=1;return;
+  c->pos=pos;c->progress=pos>.75f?pos-1:pos;c->init=1;
+  if(mode==1)drive38[i].circuit=pos>.75f?-1:0;
+  return;
  }
  if(i==0){elapsed+=dt;lockout=fmaxf(0,lockout-dt);}
  float delta=pos-c->pos;c->pos=pos;
- if(delta<-.5f)delta+=1;else if(delta>.5f)delta-=1;
- if(fabsf(delta)>.045f){if(i)memset(encounter+i,0,sizeof(Encounter));else memset(encounter,0,sizeof encounter);return;}
+ int crossing=delta<-.5f?1:delta>.5f?-1:0;
+ delta+=crossing;
+ if(fabsf(delta)>.045f){if(i)memset(encounter+i,0,sizeof(Encounter));else memset(encounter,0,sizeof encounter);
+  if(mode==1)turbo38(i,speed,dt,vel,key);
+  return;}
  c->progress+=delta;
- if(c->progress>=c->lap+1){c->lap++;if(mode==1&&c->charge>0)drive38[i].refill=1;else c->boosts=2;if(!i)report("Giro");}
- int press=key==1&&!pressed[i];pressed[i]=key==1;
  if(mode==1){
-  turbo38(i,speed,dt,vel,key,press);
- }else if(mode==2){
-  if(i)traffic47(i,speed,dt,vel);
-  else judge19(c,speed,dt,delta,vel);
+  // Count actual crossings. A reversing car must regain its previous lap
+  // before it can earn a refill, and the starting grid can straddle the line.
+  drive38[i].circuit+=crossing;
+  if(drive38[i].circuit>c->lap){
+   c->lap=drive38[i].circuit;c->turboLeft=TURBO_SECONDS;
+   if(!i)report("Giro");
+  }
+  turbo38(i,speed,dt,vel,key);
+ }else{
+  if(c->progress>=c->lap+1){c->lap++;if(!i)report("Giro");}
+  if(mode==2){
+   if(i)traffic47(i,speed,dt,vel);
+   else judge19(c,speed,dt,delta,vel);
+  }
  }
 }
 #ifndef LAB
@@ -568,7 +581,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    const char *course=(const char*)U(raceBase+0x900c);
    if(!r||GetPrivateProfileIntA("Patch","ReverseAIBraking",1,".\\FR2Mod\\Config.ini"))
     prepare141(course,segments,r!=0,(const Point141*)U(entity));
-   if(pac141.route)report(r?"Track AI 3.0.8 reverse":"Track AI 3.0.8 forward");
+   if(pac141.route)report(r?"Track AI 3.1 reverse":"Track AI 3.1 forward");
   }
   memset(anchor986,0,sizeof anchor986);
   edgeLogged998=0;
@@ -758,38 +771,37 @@ int main(void){
  puts("OK Turbo remap, cancellation, mode and persistence");
  float p[3]={0},v[3]={12,0,0};
  init(1,240);tick(0,.1,.02,p,v,0);tick(0,.11,.02,p,v,1);
- assert(v[0]>12&&cars[0].boosts==1);
- assert(bars38(0,0)==10&&bars38(0,1)==10&&meter38(0)[TOTAL38].text==NULL);
+ assert(v[0]>12&&cars[0].boosting&&bars38(0)==16);
+ assert(meter38(0)[TOTAL38].text==NULL);
  for(int i=0;i<249;i++)tick(0,.11,.02,p,v,1);
- assert(fabsf(cars[0].charge-5)<.001f&&v[0]>69&&v[0]<92);
- for(int i=0;i<250;i++)tick(0,.11,.02,p,v,1);
- assert(!cars[0].charge&&!bars38(0,0)&&bars38(0,1)==10&&meter38(0)[21].text==NULL);
- assert(cars[0].boosts==1);tick(0,.11,.02,p,v,0);tick(0,.11,.02,p,v,1);
- assert(!cars[0].boosts);
- cars[0].progress=.999f;tick(0,.12,.02,p,v,0);
- assert(drive38[0].refill&&cars[0].boosts==0&&bars38(0,1)==10);
- for(int i=0;i<501;i++)tick(0,.12,.02,p,v,0);
- assert(!drive38[0].refill&&cars[0].boosts==2);
- tick(0,.12,.02,p,v,1);
- for(int i=0;i<501;i++)tick(0,.12,.02,p,v,0);
- tick(0,.12,.02,p,v,1);
- for(int i=0;i<501;i++)tick(0,.12,.02,p,v,0);
- assert(bars38(0,1)==0);
- for(int i=12;i<=114;i++)tick(0,(i%100)*.01f,.02,p,v,0);
- assert(cars[0].boosts==2);
+ assert(fabs(cars[0].turboLeft-15)<.00001&&v[0]>69&&v[0]<92);
+ float coast=v[0];double saved=cars[0].turboLeft;
+ for(int i=0;i<500;i++)tick(0,.11,.02,p,v,0);
+ assert(v[0]==coast&&!cars[0].boosting&&cars[0].turboLeft==saved&&!meter38(0)[METER38].text);
+ for(int i=0;i<750;i++)tick(0,.11,.02,p,v,1);
+ assert(!cars[0].boosting&&cars[0].turboLeft==0&&!bars38(0));
+ tick(0,.11,.02,p,v,1);assert(!cars[0].boosting);
+ for(int i=12;i<=100;i++)tick(0,(i%100)*.01f,.02,p,v,1);
+ assert(cars[0].lap==1&&cars[0].boosting&&fabs(cars[0].turboLeft-19.98)<.00001);
+ tick(0,.99,.02,p,v,0);tick(0,.01,.02,p,v,0);
+ assert(cars[0].lap==1&&fabs(cars[0].turboLeft-19.98)<.00001);
+ for(int i=2;i<=101;i++)tick(0,(i%100)*.01f,.02,p,v,0);
+ assert(cars[0].lap==2&&cars[0].turboLeft==20&&!cars[0].boosting);
  for(int j=1;j<8;j++){
   float bot[3]={25,0,0};
   tick(j,.32,.02,p,bot,0);
   for(int n=0;n<100;n++){bot[0]=25*cosf(n*.03f);bot[2]=25*sinf(n*.03f);tick(j,.32,.02,p,bot,0);}
-  assert(cars[j].boosts==2);
+  assert(cars[j].turboLeft==20);
   for(int n=0;n<50;n++)tick(j,.32,.02,p,bot,0);
-  assert(cars[j].boosts==1&&cars[j].charge>0);
+  assert(cars[j].boosting&&cars[j].turboLeft<20);
+  bot[0]=0;bot[2]=24;tick(j,.32,.02,p,bot,0);assert(!cars[j].boosting);
  }
- puts("OK seven AI, bends, acceleration, HUD, 10s charges");
+ puts("OK seven AI, bends, pause, depletion, held at lap refill, no reverse refill");
  humans=2;init(1,240);tick(0,.1,.02,p,v,0);tick(1,.1,.02,p,v,0);
- tick(1,.11,.02,p,v,1);assert(cars[1].boosts==1&&cars[0].boosts==2);
+ tick(1,.11,.02,p,v,1);assert(cars[1].boosting&&cars[0].turboLeft==20);
  net=2;init(1,240);tick(0,.1,.02,p,v,0);tick(3,.1,.02,p,v,0);
- tick(3,.11,.02,p,v,1);assert(cars[3].boosts==1&&cars[0].boosts==2);net=0;humans=1;
+ tick(3,.11,.02,p,v,1);assert(cars[3].boosting&&cars[0].turboLeft==20);
+ tick(3,.11,.02,p,v,0);assert(!cars[3].boosting);net=0;humans=1;
  init(2,240);tick(0,.1,.02,p,v,0);float other[3]={0,0,6};tick(1,.13,.02,other,v,0);
  tick(0,.11,.02,p,v,0);tick(0,.14,.02,p,v,0);assert(score==1);
  elapsed=90;tick(0,.15,.02,p,v,0);assert(finished);

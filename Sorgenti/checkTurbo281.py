@@ -11,7 +11,7 @@ def verify_turbo(e,base):
  try:
   e.mem_write(draw,bytes.fromhex('d9eec20c00'))
   e.ctl_flush_tb()
-  for n in (0,21,22,29,39,40,45,46):
+  for n in (0,17,21,22,29,35,39,40,45,46):
    seen.clear()
    e.mem_write(table,b''.join(struct.pack('<IffI',i+1,0.2,0.3,0xffeeeeff) for i in range(n))+bytes(16))
    e.mem_write(color,b'RGBA')
@@ -26,4 +26,4 @@ def verify_turbo(e,base):
   for a,b in save:e.mem_write(a,b)
   e.ctl_flush_tb()
   e.context_restore(ctx)
- print('OK Turbo HUD, 21 meter items + 18 fallback streaks, stop at terminator or 39')
+ print('OK Turbo HUD, 17 meter items + 18 fallback streaks, stop at terminator or 39')

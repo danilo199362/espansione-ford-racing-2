@@ -1,7 +1,13 @@
-FORD RACING 2    /    ESPANSIONE DLL 3.0.8
+FORD RACING 2    /    ESPANSIONE DLL 3.1
 
 Per Ford Racing 2 PC 2004 serve la patch DLL 25.86, pubblica o privata,
 oppure una versione successiva che dichiari la compatibilità.
+
+In modalità Turbo ogni pilota ha una barra da 16 tacche per giro.
+Ogni tacca vale 1,25 secondi, per un totale di 20 secondi. Tieni
+premuto il tasto Turbo per usare la spinta. Quando lo rilasci, la spinta
+si interrompe e conservi i secondi rimasti. Al giro successivo la barra
+torna piena. Ogni pilota ha la propria riserva in singolo, LAN e schermo diviso.
 
 La 3.0.8 usa la posizione dei mozzi animati e il profilo delle gomme
 da ferme per allineare le 24 auto importate all'asfalto alla partenza.
@@ -26,18 +32,18 @@ per la riproduzione. La funzione non invia dati in LAN.
 
 La 3.0.4 mostra una fiammata in salita di marcia ad alti giri e fino
 a tre al rilascio durante la decelerazione. In LAN il PC di chi guida
-trasmette la fase della fiammata agli altri giocatori. Usa la 3.0.8
-su tutti i PC. Il comportamento dei bot resta invariato. La 3.0.8
-mantiene le due barre del Turbo in alto a sinistra anche nella visuale
+trasmette la fase della fiammata agli altri giocatori. Usa la 3.1
+su tutti i PC. Il comportamento dei bot resta invariato. La 3.1
+mostra la barra del Turbo in alto a sinistra anche nella visuale
 interna, con la stessa indicazione della carica della visuale esterna.
-La 3.0.8 mostra la freccia di Staffetta anche nella visuale interna. In LAN
+La 3.1 mostra la freccia di Staffetta anche nella visuale interna. In LAN
 l'host sceglie la classe Stock Car e ogni pilota può scegliere il colore.
 La stessa classe resta valida per tutti i cambi, inclusi quelli dei bot.
-Per questa candidatura in LAN usa la patch 25.94 e la 3.0.8 su tutti i PC.
+Per le prove in LAN usa la stessa patch e la 3.1 su tutti i PC.
 
 1. Chiudi il gioco. Se necessario aggiorna prima la patch della stessa edizione.
-2. Avvia Installa-FR2-Espansione-DLL-3.0.8.exe e scegli la cartella con fr2.exe.
-3. Dalla 2.9.94 alla 3.0.7 puoi lasciare vuota la casella di Ford Racing 3. Alla prima
+2. Avvia Installa-FR2-Espansione-DLL-3.1.exe e scegli la cartella con fr2.exe.
+3. Dalla 2.9.94 alla 3.0.9 puoi lasciare vuota la casella di Ford Racing 3. Alla prima
    installazione o quando cambiano i dati, per esempio dalla 2.8.9, scegli
    anche la cartella locale di Ford Racing 3 con DATA e SND.
 4. Premi "Install / Update". L'aggiornamento diretto conserva Expansion.ini,
@@ -194,7 +200,7 @@ doppioni fra i piloti allo stesso giro. Ogni pilota esaurisce i modelli
 della sequenza prima di ripeterli. Con due auto l'alternanza è inevitabile.
 I modelli con una sola vernice partecipano anche con Uguali. Le vernici
 disponibili vengono distribuite in ordine casuale. Il colore del fantasma
-rimane sulla sua auto al cambio. In LAN usa la 3.0.8 su tutti i PC.
+rimane sulla sua auto al cambio. In LAN usa la 3.1 su tutti i PC.
 
 Versioni precedenti
 
@@ -217,7 +223,7 @@ in griglia ricevono colori casuali e i giocatori conservano la scelta
 iniziale. Le vernici possono ripetersi se i piloti superano i colori
 disponibili. Sulle griglie miste più grandi il limite di caricamento
 del gioco può ridurre le varianti disponibili per le auto importate.
-I modelli con una sola vernice conservano quella. In LAN usa la 3.0.8
+I modelli con una sola vernice conservano quella. In LAN usa la 3.1
 su tutti i computer per vedere gli stessi colori.
 
 In Staffetta, scegli Uguali nelle opzioni di gara per avere lo stesso
@@ -244,7 +250,7 @@ Le 18 scie del Turbo sono lunghe il doppio e si muovono a velocità
 doppia rispetto alla 2.8.8. Lo spessore resta invariato. Il centro
 della strada rimane libero in singolo, in LAN e a schermo suddiviso.
 La spinta, la durata del Turbo e la calibrazione delle auto restano
-invariate. Usa la 3.0.8 su tutti i PC della partita LAN.
+invariate. Usa la 3.1 su tutti i PC della partita LAN.
 
 Dalla versione 2.8.8
 
@@ -253,7 +259,7 @@ scia d'acqua artificiale in entrambi i sensi. I guadi restano bagnati.
 Su Giappone C sono corretti i limiti di visibilità delle chiome in due
 zone e le foglie sono visibili anche dal lato opposto. Nessuna nuova
 texture. La calibrazione dei veicoli e l'aderenza restano invariate.
-Usa la 3.0.8 su tutti i PC della partita LAN.
+Usa la 3.1 su tutti i PC della partita LAN.
 
 Dalla versione 2.8.7
 
@@ -370,7 +376,7 @@ sorteggiate nella classe scelta. Con Diversi si usano modelli distinti
 quando possibile. Ogni pilota evita di ripetere la sua auto iniziale se
 ci sono almeno tre modelli. Con due modelli si alternano le due auto.
 Il limite di 11 modelli complessivi, incluse le auto iniziali, mantiene
-il carico entro il massimo precedente. Usa la 3.0.8 su tutti i PC in LAN.
+il carico entro il massimo precedente. Usa la 3.1 su tutti i PC in LAN.
 
 Le 24 auto importate tornano alle sospensioni della 2.1.1. Restano
 distribuzione dei pesi, carreggiata e frenata della 2.1.3.
@@ -378,7 +384,7 @@ distribuzione dei pesi, carreggiata e frenata della 2.1.3.
 FUNZIONI DELLA 2.1 CONSERVATE
 
 Il modulo della patch di base attenua gli scatti degli altri piloti umani
-in LAN su tutte le auto e le piste. La 3.0.8 gli passa il modello visibile,
+in LAN su tutte le auto e le piste. La 3.1 gli passa il modello visibile,
 anche dopo un cambio in Staffetta. Il filtro agisce sull'immagine e lascia
 invariati bot, guida locale, collisioni e dati inviati in rete.
 
@@ -392,7 +398,7 @@ A gioco chiuso puoi impostare LanSmoothing=0 nella sezione [Patch]
 di FR2Mod/Config.ini. Per riattivare il filtro imposta LanSmoothing=1.
 Se la voce manca, il filtro è attivo. Con Telemetry=1, il registro locale
 FR2Mod/Expansion-score.txt riporta LAN Patch 25.2 ON oppure OFF all'avvio
-e Visual 3.0.8 per le proiezioni filtrate e i modelli corretti a fine gara.
+e Visual 3.1 per le proiezioni filtrate e i modelli corretti a fine gara.
 
 NOVITÀ DELLA 1.50
 
@@ -451,7 +457,7 @@ Il cursore seleziona la voce e il pannello a destra mostra le due auto
 storiche. Se l'host sceglie Classica, sul client compare solo Classica.
 L'host mantiene la scelta completa.
 
-MULTIPLAYER 3.0.8
+MULTIPLAYER 3.1
 
 L'host sceglie la modalita' e il tracciato. Sul client la schermata di
 attesa nasconde le icone e la descrizione delle modalita' e impedisce

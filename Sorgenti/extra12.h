@@ -31,7 +31,7 @@ static DWORD hud12(DWORD player){
  static wchar_t line[32];
  if(!enabled)return 0;
  int j=player<2&&player<humans?player:0;
- if(mode==1)swprintf(line,32,L"TURBO %d/2%ls",cars[j].boosts,cars[j].charge>0?L" >>>":L"");
+ if(mode==1)swprintf(line,32,L"TURBO %d S%ls",(int)ceil(cars[j].turboLeft-.000002),cars[j].boosting?L" >>>":L"");
  else if(mode==2&&finished)swprintf(line,32,L"%ls %d",hud77()->finish,score);
  else if(mode==2){
   int sec=(int)ceilf(fmaxf(0,end19-elapsed));

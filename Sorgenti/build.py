@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as t:
   dest=root.parent/'DLL'/rel
   dest.parent.mkdir(parents=True,exist_ok=True)
   dest.write_bytes((d/(key+'.dll')).read_bytes())
- out=root.parent/'Installa-FR2-Espansione-DLL-3.0.8.exe'
+ out=root.parent/'Installa-FR2-Espansione-DLL-3.1.exe'
  subprocess.run([P(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe','/nologo','/target:winexe','/optimize+','/platform:x64','/define:EXPANSION','/main:Package',*resources,'/out:'+str(out),*sorted(root.glob('*.cs'),key=lambda f:f.name.lower())],check=True)
  from release_meta import finalize
  finalize(out)

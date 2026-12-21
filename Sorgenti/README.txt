@@ -1,3 +1,16 @@
+Ford Racing 2 / Espansione DLL 3.1
+
+In Turbo ogni vettura dispone di una riserva di 20 secondi per giro.
+Il quadro visualizza 16 tacche da 1,25 secondi ciascuna.
+turbo38.h gestisce il consumo, la spinta e la barra. events.c conta i
+passaggi sul traguardo e legge il tasto locale, registrato nel replay
+oppure trasmesso dalla patch in LAN. test77.c simula nove giri con otto
+piloti e controlla i consumi a 30, 60 e 120 aggiornamenti al secondo.
+test301.c verifica la barra nelle visuali di gara e nello schermo diviso.
+
+Per installare o aggiornare questa versione consulta LEGGIMI.txt oppure
+INSTALL_EN.txt nella cartella principale. Seguono le note storiche.
+
 Ford Racing 2 / Espansione DLL 2.9.94 per Patch 25.2 - 25.8
 
 La 2.9.94 migliora la guida del fantasma in Staffetta. Segue la linea

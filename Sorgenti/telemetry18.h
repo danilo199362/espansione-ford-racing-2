@@ -23,7 +23,7 @@ static void open18(void){
  if(!trace18){stop18=1;report("Telemetry open failed");return;}
  setvbuf(trace18,traceBuf18,_IOFBF,sizeof traceBuf18);
  bytes18=0;
- fputs("tick_ms,race,track,mode,player_model,event,marker,slot,dt_ms,max_callback_gap_ms,physics_s,segment,progress,x,y,z,vx,vy,vz,kmh,delta_v_mps,step_m,boost_command,charges,boost_s,static_uv_draws,flags,passes,clean_run,bonus_s,penalty_s,time_left,gear,rpm,clutch_rpm,ratio,shift_timer,accelerator,grid_hold,import_id,peak_up_dv,trim_mps,wheels_down,surface_mask,air_s,wet_s,extra_down_mps,side_trim_total_mps\n",trace18);
+ fputs("tick_ms,race,track,mode,player_model,event,marker,slot,dt_ms,max_callback_gap_ms,physics_s,segment,progress,x,y,z,vx,vy,vz,kmh,delta_v_mps,step_m,boost_command,turbo_active,turbo_remaining_s,static_uv_draws,flags,passes,clean_run,bonus_s,penalty_s,time_left,gear,rpm,clutch_rpm,ratio,shift_timer,accelerator,grid_hold,import_id,peak_up_dv,trim_mps,wheels_down,surface_mask,air_s,wet_s,extra_down_mps,side_trim_total_mps\n",trace18);
 }
 static void flushTrace18(void){
  if(!trace18)return;
@@ -68,7 +68,7 @@ static void sample18(unsigned j,BYTE *props,BYTE *body,int cmd){
  s->prev=now;if(gap>s->maxgap)s->maxgap=gap;
  int first=!s->last;
  double dt=first?0:now-s->last;
- int boost=enabled&&mode==1?cars[j].boosts:-1;
+ int boost=enabled&&mode==1?cars[j].boosting:-1;
  int pressed=0;
  if(!j){
   int k=(GetAsyncKeyState(VK_F9)&0x8000)!=0;
@@ -113,7 +113,7 @@ static void sample18(unsigned j,BYTE *props,BYTE *body,int cmd){
  }
  int n=fprintf(trace18,"%lu,%u,%s,%d,%d,sample,%u,%u,%.2f,%.2f,%.5f,%lu,%.6f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%d,%d,%.3f,%lu,%u,%d,%d,%d,%d,%.2f,%d,%.1f,%.1f,%.4f,%.3f,%.3f,%d,%d,%.4f,%.4f,%d,%u,%.4f,%.4f,%.4f,%.4f\n",
  GetTickCount(),race18,track18,mode,vehicle18,mark18,j,dt,s->maxgap,*(float*)0x52e810,q>>16,segments>0?q/(65536.0*segments):0,
- x,y,z,vx,vy,vz,speed*3.6,dv,step,cmd,boost,mode==1?cars[j].charge:0,U((raceBase+0x903c)),flags,score,clean19,bonus19,penalty19,mode==2?fmaxf(0,end19-elapsed):0,
+ x,y,z,vx,vy,vz,speed*3.6,dv,step,cmd,boost,mode==1?cars[j].turboLeft:0,U((raceBase+0x903c)),flags,score,clean19,bonus19,penalty19,mode==2?fmaxf(0,end19-elapsed):0,
  (int)(signed char)drive[0x11],*(float*)(drive+0x70),*(float*)(drive+0x84),*(float*)(drive+0x94),*(float*)(drive+0x98),*(float*)(drive+0x30),grid29[j].state==1,bumps30[j].id,bumps30[j].peak,bumps30[j].removed,road32[j].ground,road32[j].surfaces,road32[j].air,road32[j].wet,road32[j].extra,slip35[j].total);
  road32[j].extra=0;
  bumps30[j].peak=bumps30[j].removed=0;

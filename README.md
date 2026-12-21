@@ -1,4 +1,4 @@
-# FR2 - Espansione DLL 3.0.8
+# FR2 - Espansione DLL 3.1
 
 **[Download the latest release](https://github.com/danilo199362/espansione-ford-racing-2/releases/latest)** · [All releases](https://github.com/danilo199362/espansione-ford-racing-2/releases)
 
@@ -10,6 +10,12 @@ Choose the installer under **Assets** to play. To rebuild this version, extract 
 
 Per Ford Racing 2 PC 2004 serve la patch DLL 25.86, pubblica o privata,
 oppure una versione successiva che dichiari la compatibilità.
+
+In modalità Turbo ogni pilota ha una barra da 16 tacche per giro.
+Ogni tacca vale 1,25 secondi, per un totale di 20 secondi. Tieni
+premuto il tasto Turbo per usare la spinta. Quando lo rilasci, la spinta
+si interrompe e conservi i secondi rimasti. Al giro successivo la barra
+torna piena. Ogni pilota ha la propria riserva in singolo, LAN e schermo diviso.
 
 La 3.0.8 usa la posizione dei mozzi animati e il profilo delle gomme
 da ferme per allineare le 24 auto importate all'asfalto alla partenza.
@@ -34,18 +40,18 @@ per la riproduzione. La funzione non invia dati in LAN.
 
 La 3.0.4 mostra una fiammata in salita di marcia ad alti giri e fino
 a tre al rilascio durante la decelerazione. In LAN il PC di chi guida
-trasmette la fase della fiammata agli altri giocatori. Usa la 3.0.8
-su tutti i PC. Il comportamento dei bot resta invariato. La 3.0.8
-mantiene le due barre del Turbo in alto a sinistra anche nella visuale
+trasmette la fase della fiammata agli altri giocatori. Usa la 3.1
+su tutti i PC. Il comportamento dei bot resta invariato. La 3.1
+mostra la barra del Turbo in alto a sinistra anche nella visuale
 interna, con la stessa indicazione della carica della visuale esterna.
-La 3.0.8 mostra la freccia di Staffetta anche nella visuale interna. In LAN
+La 3.1 mostra la freccia di Staffetta anche nella visuale interna. In LAN
 l'host sceglie la classe Stock Car e ogni pilota può scegliere il colore.
 La stessa classe resta valida per tutti i cambi, inclusi quelli dei bot.
-Per questa candidatura in LAN usa la patch 25.94 e la 3.0.8 su tutti i PC.
+Per le prove in LAN usa la stessa patch e la 3.1 su tutti i PC.
 
 1. Chiudi il gioco. Se necessario aggiorna prima la patch della stessa edizione.
-2. Avvia Installa-FR2-Espansione-DLL-3.0.8.exe e scegli la cartella con fr2.exe.
-3. Dalla 2.9.94 alla 3.0.7 puoi lasciare vuota la casella di Ford Racing 3. Alla prima
+2. Avvia Installa-FR2-Espansione-DLL-3.1.exe e scegli la cartella con fr2.exe.
+3. Dalla 2.9.94 alla 3.0.9 puoi lasciare vuota la casella di Ford Racing 3. Alla prima
    installazione o quando cambiano i dati, per esempio dalla 2.8.9, scegli
    anche la cartella locale di Ford Racing 3 con DATA e SND.
 4. Premi "Install / Update". L'aggiornamento diretto conserva Expansion.ini,
@@ -209,7 +215,7 @@ doppioni fra i piloti allo stesso giro. Ogni pilota esaurisce i modelli
 della sequenza prima di ripeterli. Con due auto l'alternanza è inevitabile.
 I modelli con una sola vernice partecipano anche con Uguali. Le vernici
 disponibili vengono distribuite in ordine casuale. Il colore del fantasma
-rimane sulla sua auto al cambio. In LAN usa la 3.0.8 su tutti i PC.
+rimane sulla sua auto al cambio. In LAN usa la 3.1 su tutti i PC.
 
 Versioni precedenti
 
@@ -232,7 +238,7 @@ in griglia ricevono colori casuali e i giocatori conservano la scelta
 iniziale. Le vernici possono ripetersi se i piloti superano i colori
 disponibili. Sulle griglie miste più grandi il limite di caricamento
 del gioco può ridurre le varianti disponibili per le auto importate.
-I modelli con una sola vernice conservano quella. In LAN usa la 3.0.8
+I modelli con una sola vernice conservano quella. In LAN usa la 3.1
 su tutti i computer per vedere gli stessi colori.
 
 In Staffetta, scegli Uguali nelle opzioni di gara per avere lo stesso
@@ -259,7 +265,7 @@ Le 18 scie del Turbo sono lunghe il doppio e si muovono a velocità
 doppia rispetto alla 2.8.8. Lo spessore resta invariato. Il centro
 della strada rimane libero in singolo, in LAN e a schermo suddiviso.
 La spinta, la durata del Turbo e la calibrazione delle auto restano
-invariate. Usa la 3.0.8 su tutti i PC della partita LAN.
+invariate. Usa la 3.1 su tutti i PC della partita LAN.
 
 ## Novità della 2.8.8
 
@@ -277,7 +283,7 @@ scia d'acqua artificiale in entrambi i sensi. I guadi restano bagnati.
 Su Giappone C sono corretti i limiti di visibilità delle chiome in due
 zone e le foglie sono visibili anche dal lato opposto. Nessuna nuova
 texture. La calibrazione dei veicoli e l'aderenza restano invariate.
-Usa la 3.0.8 su tutti i PC della partita LAN.
+Usa la 3.1 su tutti i PC della partita LAN.
 
 Dalla versione 2.8.7
 
@@ -396,7 +402,7 @@ sorteggiate nella classe scelta. Con Diversi si usano modelli distinti
 quando possibile. Ogni pilota evita di ripetere la sua auto iniziale se
 ci sono almeno tre modelli. Con due modelli si alternano le due auto.
 Il limite di 11 modelli complessivi, incluse le auto iniziali, mantiene
-il carico entro il massimo precedente. Usa la 3.0.8 su tutti i PC in LAN.
+il carico entro il massimo precedente. Usa la 3.1 su tutti i PC in LAN.
 
 Come la 2.1.2, questa versione usa la distribuzione dei pesi, la frenata e le curve di tenuta laterale di FR3 per le 24 auto importate. Conserva motori, rapporti, masse totali, resistenza aerodinamica e trazione longitudinale della 2.1.1. La ripartizione dei carichi e le sospensioni possono comunque influenzare la partenza e l’uscita dalle curve.
 
@@ -443,7 +449,7 @@ python -B .\Verifica-RS200.py "D:\FR2-2.3" "D:\FR2-2.4"
 
 ## Verifica dello sterzo
 
-Con due copie separate del gioco puoi confrontare le curve della 2.2 e della 3.0.8. Il controllo legge i file installati senza avviare il gioco. Verifica gli angoli, la risposta ai comandi e il ritorno al centro. Confronta anche i file della fisica e dei motori.
+Con due copie separate del gioco puoi confrontare le curve della 2.2 e della 3.1. Il controllo legge i file installati senza avviare il gioco. Verifica gli angoli, la risposta ai comandi e il ritorno al centro. Confronta anche i file della fisica e dei motori.
 
 ```powershell
 python -B .\Verifica-sterzo.py "D:\FR2-2.2" "D:\FR2-2.8.6"
@@ -461,7 +467,7 @@ La velocità a pari giri e la forza motrice per chilo sono confronti teorici. Il
 
 ## Verifica delle dimensioni
 
-[Misure per le 24 auto](Misure-2.1.1.csv) confronta la 2.1, FR3 e la 2.1.1. Passo, carreggiate e dimensioni delle carrozzerie nella 3.0.8 sono quelli della 2.1.1. Le misure in metri sono ricavate dalla carrozzeria al dettaglio massimo, inclusi i gruppi ottici spenti. Passo e carreggiate sono misurati tra i centri dei mozzi. L’altezza indica l’ingombro verticale della scocca, esclusa la distanza da terra. Sono misure dei modelli di gioco.
+[Misure per le 24 auto](Misure-2.1.1.csv) confronta la 2.1, FR3 e la 2.1.1. Passo, carreggiate e dimensioni delle carrozzerie nella 3.1 sono quelli della 2.1.1. Le misure in metri sono ricavate dalla carrozzeria al dettaglio massimo, inclusi i gruppi ottici spenti. Passo e carreggiate sono misurati tra i centri dei mozzi. L’altezza indica l’ingombro verticale della scocca, esclusa la distanza da terra. Sono misure dei modelli di gioco.
 
 ## Ricompilare e confrontare
 
@@ -482,7 +488,7 @@ La procedura compila in una cartella temporanea usando `Sorgenti` e `Prepara-man
 Per confrontare gli installer anche manualmente
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Installa-FR2-Espansione-DLL-3.0.8.exe', '.\dist\Installa-FR2-Espansione-DLL-3.0.8.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Installa-FR2-Espansione-DLL-3.1.exe', '.\dist\Installa-FR2-Espansione-DLL-3.1.exe'
 ```
 
 SHA-256 dell'installer di riferimento
@@ -501,7 +507,7 @@ Il compilatore genera ogni volta una data e un identificativo del modulo. Lo scr
 
 - `Sorgenti/Package.cs` e gli altri file C# generano il convertitore e l'installer. `events.c` e le intestazioni contengono la logica dell'espansione.
 - `Sorgenti/Patch251` contiene una copia dei soli sorgenti e dati di base necessari alla compilazione e ai test. L'installer non distribuisce i plugin della patch.
-- LocalAssets.cs verifica gli input e i risultati delle 789 trasformazioni mediante le impronte di manifest.txt. Generazione contiene le regole per i modelli, gli effetti e i percorsi. I file sono prodotti in una cartella temporanea dai dati locali di FR2 e FR3. Alla fine vengono applicate le correzioni della 3.0.8. Conserva FR2-Backup-Expansion per la disinstallazione.
+- LocalAssets.cs verifica gli input e i risultati delle 789 trasformazioni mediante le impronte di manifest.txt. Generazione contiene le regole per i modelli, gli effetti e i percorsi. I file sono prodotti in una cartella temporanea dai dati locali di FR2 e FR3. Alla fine vengono applicate le correzioni della 3.1. Conserva FR2-Backup-Expansion per la disinstallazione.
 - L'installer include un interprete Python temporaneo per eseguire le regole senza installare Python sul PC. archive.py estrae i componenti necessari dalla [distribuzione ufficiale CPython 3.12.8 x64](https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip) verificata tramite SHA-256. [Licenza Python](Sorgenti/vendor/PYTHON-LICENSE.txt). Per ricompilare servono i prerequisiti sopra indicati.
 
 [Note tecniche e test](Sorgenti/README.txt) · [Impronte del pacchetto](SHA256.txt)

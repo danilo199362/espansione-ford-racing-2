@@ -20,7 +20,7 @@ static int seen39[8];
 static int clean19,cleanTotal95,bonus19,penalty19,notice19;
 enum { PASS_POINTS95=100, CLEAN_EXTRA95=50, PENALTY_SECONDS95=5 };
 static int points95(void){return PASS_POINTS95*score+CLEAN_EXTRA95*cleanTotal95;}
-static float end19,until19,request19[8];
+static float end19,until19;
 // elapsed is the running time. Contact and clean streaks change the deadline only.
 static float adjusted96(void){
  if(mode!=2||!finished||score!=goal39||!isfinite(elapsed))return 0.f;
@@ -47,7 +47,7 @@ static float ceiling91(void){
 }
 static void reset19(void){
  playerPace91=0;
- logged48=0;placed41=0;hits40=0;memset(encounter,0,sizeof encounter);memset(request19,0,sizeof request19);
+ logged48=0;placed41=0;hits40=0;memset(encounter,0,sizeof encounter);
  memset(passed39,0,sizeof passed39);memset(seen39,0,sizeof seen39);goal39=difficulty39==3?25:20;remaining39=goal39-7;
  clean19=cleanTotal95=bonus19=penalty19=notice19=0;until19=0;end19=90;
 }

@@ -16,6 +16,24 @@ TEXT_REFS = (
     (0x75634, 0x9534),
 )
 
+def turbo_descriptions(block):
+    descriptions = (
+        "HOLD TURBO TO BOOST. RELEASE TO SAVE THE REST. EACH LAP STARTS WITH 20 SECONDS.",
+        "TURBO GEDRÜCKT HALTEN. LOSLASSEN SPART DEN REST. JEDE RUNDE BEGINNT MIT 20 SEKUNDEN.",
+        "MAINTENEZ LE TURBO POUR ACCÉLÉRER. RELÂCHEZ POUR GARDER LA RÉSERVE. 20 SECONDES PAR TOUR.",
+        "TIENI PREMUTO IL TURBO PER ACCELERARE. RILASCIA PER CONSERVARE LA RISERVA. HAI 20 SECONDI PER GIRO.",
+        "MANTÉN PULSADO EL TURBO. SUÉLTALO PARA GUARDAR LA RESERVA. TIENES 20 SEGUNDOS POR VUELTA.",
+        "MANTÉM O TURBO PREMIDO. LARGA PARA POUPAR A RESERVA. TENS 20 SEGUNDOS POR VOLTA.",
+    )
+    for language, text in enumerate(descriptions):
+        start = struct.unpack_from('<I', block, 0x6e00 + 12 * language)[0] - OLD_BASE
+        end = start
+        while block[end:end+2] != bytes(2):
+            end += 2
+        encoded = text.encode('utf-16le')
+        assert len(encoded) <= end-start
+        block[start:end] = encoded.ljust(end-start, bytes(1))
+
 def text_operands(block):
     for operand, slot in TEXT_REFS:
         index, = struct.unpack_from('<I', block, operand)

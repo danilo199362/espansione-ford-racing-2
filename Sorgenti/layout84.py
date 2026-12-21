@@ -17,6 +17,8 @@ HOOKS12={0xdc27c:(0x77220,"e81ff6ffff"),
          0x4c3d8:(0x77fc0,"b900040000"),
          0xa18ad:(0x77f00,"837e0c007466"),0xa1b40:(0x77f40,"8b72508b4604")}
 def layout(extra,parts):
+    from menu83 import turbo_descriptions
+    turbo_descriptions(extra)
     ks=Ks(KS_ARCH_X86,KS_MODE_32)
     def data(rva,b):
         parts.append((rva,b))

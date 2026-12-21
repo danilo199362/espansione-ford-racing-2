@@ -126,7 +126,7 @@ static void __stdcall sample283(float l,float t,float r,float b,float x,float y,
  count283++;
 }
 static void testStreaks283(void){
- _Static_assert(TOTAL38==39,"match the HUD draw limit");
+ _Static_assert(TOTAL38<=39,"must fit the native HUD draw limit");
  float boxes[][4]={{0,0,1,1},{0,0,1,.5},{0,.5,1,1},{0,0,.5,1},{.5,0,1,1},{0,0,1,1}};
  for(int v=0;v<6;v++){
   net=v==5?2:0;humans=v>0&&v<5?2:1;init(1,240);
@@ -147,29 +147,65 @@ static void testStreaks283(void){
    }
   }
   for(int n=0;n<1200;n++){
-   cars[j].charge=10.f-n/120.f;
-   cars[1-j].charge=0;
-   count283=edges283=ray289=0;clock289=10.f-cars[j].charge;
+   cars[j].boosting=1;cars[j].turboLeft=TURBO_SECONDS-n/120.;
+   cars[1-j].boosting=0;
+   count283=edges283=ray289=0;clock289=TURBO_SECONDS-cars[j].turboLeft;
    if(humans==2)assert(!drawTurbo283(1-j,box283,88,sample283));
    int rays=drawTurbo283(j,box283,88,sample283);
    assert(rays==count283&&rays>=16&&rays<=18&&edges283==15);
    Glyph38 *g=meter38(j);
-   assert(g&&g[20].text&&!g[21].text);
+   assert(g&&g[METER38-1].text&&!g[METER38].text);
    assert(!drawTurbo283(j,box283,0,sample283));
    g=meter38(j);
-   assert(g[38].text&&!g[39].text);
-   for(int i=21;i<39;i++){
+   assert(g[TOTAL38-1].text&&!g[TOTAL38].text);
+   for(int i=METER38;i<TOTAL38;i++){
     assert(g[i].x>0&&g[i].x<.93f&&g[i].y>0&&g[i].y<.94f);
-    assert(!wcscmp(g[i].text,trail283(i-21,clock289).phase>.58f?L"----":L"--"));
+    assert(!wcscmp(g[i].text,trail283(i-METER38,clock289).phase>.58f?L"----":L"--"));
    }
   }
-  cars[j].charge=0;assert(!drawTurbo283(j,box283,88,sample283)&&!meter38(j)[21].text);
+  cars[j].boosting=0;assert(!drawTurbo283(j,box283,88,sample283)&&!meter38(j)[METER38].text);
  }
  net=0;humans=1;init(0,240);
  assert(!drawTurbo283(0,box283,88,sample283));
  puts("OK Turbo: 7200 views, 18 radial paths at 2x length and speed (30/60/120 Hz), road clearance, bounds, solo, LAN, split, fallback and expiry");
 }
+static void testReserve309(void){
+ float p[3]={0};
+ for(int hz=30;hz<=120;hz*=2){
+  float dt=1.f/hz;
+  net=2;humans=1;init(1,240);
+  for(int j=0;j<8;j++){
+   float v[3]={30,0,0};
+   tick(j,.99f,dt,p,v,0);
+   tick(j,0,dt,p,v,1);
+   assert(cars[j].lap==0&&cars[j].boosting);
+  }
+  for(int lap=0;lap<9;lap++){
+   for(int frame=1;frame<=hz*25;frame++)for(int j=0;j<8;j++){
+    float v[3]={30,0,0};
+    int line=frame==hz*25;
+    float pos=line?0:frame/(float)(hz*25);
+    int held=j==0||((frame/hz+j)%(j+2)==0);
+    double previous=line?20:cars[j].turboLeft;
+    double expected=fmax(0,previous-(held?dt:0));
+    tick(j,pos,dt,p,v,held);
+    assert(cars[j].lap==lap+line);
+    assert(fabs(cars[j].turboLeft-expected)<.000003);
+    assert(cars[j].boosting==(held&&expected>.000002));
+    if(!held||previous<=0)assert(v[0]==30);
+   }
+  }
+  assert(cars[0].boosting);
+  float v[3]={30,0,0};
+  double rem=cars[0].turboLeft;
+  tick(0,.41f,dt,p,v,0);
+  assert(!cars[0].boosting&&cars[0].turboLeft==rem);
+ }
+ net=0;humans=1;
+ puts("OK Turbo hold/release, 8 independent LAN seat inputs, 9 laps at 30/60/120 Hz");
+}
 int main(void){
+ testReserve309();
  testStreaks283();
  if(scoring95())return 1;
  testTraffic85();
@@ -192,9 +228,9 @@ int main(void){
  float p[3]={0},v[3]={20,0,0};
  for(int j=0;j<2;j++)tick(j,.1,.02,p,v,0);
  for(int i=0;i<180;i++)for(int j=0;j<2;j++)tick(j,.1,.02,p,v,j==1);
- assert(cars[1].boosts==1&&bars38(1,0)==7&&cars[0].boosts==2);
+ assert(cars[1].boosting&&bars38(1)==14&&cars[0].turboLeft==20);
  tick(0,.1,.02,p,v,1);
- assert(cars[0].boosts==1&&bars38(0,0)==10);
+ assert(cars[0].boosting&&bars38(0)==16);
  for(int j=0;j<2;j++)for(int vert=0;vert<=1;vert++){
   Glyph38 *g=split76(j,!vert&&j?.5f:.05f,vert&&!j?.49f:.915f);
   assert(g&&g[TOTAL38-1].text&&!g[TOTAL38].text);
@@ -203,7 +239,7 @@ int main(void){
    assert(z>=.5f*j&&z<.5f*(1+j));
   }
  }
- init(race76(ctx,1),240);assert(cars[1].boosts==2&&cars[1].charge==0);
+ init(race76(ctx,1),240);assert(cars[1].turboLeft==20&&!cars[1].boosting);
  init(race76(ctx,0),240);assert(!meter38(0)&&!meter38(1));
  context[0xb80/4]=1;
  for(int k=0;k<4;k++)assert(race76(ctx,k)==k&&humans==1);

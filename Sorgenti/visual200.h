@@ -9,7 +9,7 @@ static unsigned lodDraws151,filteredDraws151;
 static void reset151(void){
  if(diagnostics82&&(lodDraws151||filteredDraws151)){
   char line[120];
-  snprintf(line,sizeof line,"Visual 3.0.8 imported detail draws=%u remote filtered draws=%u",lodDraws151,filteredDraws151);
+  snprintf(line,sizeof line,"Visual 3.1 imported detail draws=%u remote filtered draws=%u",lodDraws151,filteredDraws151);
   report(line);
  }
  lodDraws151=filteredDraws151=0;memset(views151,0,sizeof views151);memset(rides305,0,sizeof rides305);

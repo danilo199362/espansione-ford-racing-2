@@ -182,8 +182,10 @@ def test(stock,base):
    item=3*index+mode
    desc=check_label(ident,0x6e00+4*item)
    title=check_label(ident+18,0x6e48+4*item)
+   if mode==0:
+    assert '20' in desc
    if item==9:
-    assert title=='TURBO' and desc.startswith('DISPONI DI DUE TURBO')
+    assert title=='TURBO' and desc.startswith('TIENI PREMUTO')
    for operand in (0x7131e,0x73101,0x739aa):
     assert lookup(u32(addon,operand)+item+int(operand==0x7131e))==lookup(ident+18)
    assert lookup(u32(addon,0x73a2a)+item)==lookup(ident)
