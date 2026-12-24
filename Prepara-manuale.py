@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory() as work:
     package(Path(work)/'generator.zip')
     inputs={
         'module':'DLL/FR2Mod/FR2X82.dll',
+        'collection':'DLL/plugins/FR2Collection311.asi',
+        'directions':'DLL/plugins/FR2Directions314.asi',
         'generator':Path(work)/'generator.zip','manifest':'Sorgenti/manifest.txt',
         'balance':'Sorgenti/balance84.csv',
         'balance87':'Sorgenti/balance87.csv',

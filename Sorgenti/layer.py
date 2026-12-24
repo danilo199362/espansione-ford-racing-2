@@ -51,7 +51,7 @@ def patches():
     external=[m.end() for m in re.finditer(rb'[\xe8\xe9]|\x0f[\x80-\x8f]',extra)
               if 0x401000<=0x7b0004+m.end()+struct.unpack_from('<i',extra,m.end())[0]<0x4f1000]
     ids=list(text_operands(extra))
-    assert len(absolute)==1158 and len(external)==496 and len(ids)==9
+    assert len(absolute)==1197 and len(external)==509 and len(ids)==9,(len(absolute),len(external),len(ids))
     # Compare fully relocated operands, so even unchanged high bytes of a
     # relative address are correct for every load address.
     baseFix={**dict.fromkeys(abs0,1),**dict.fromkeys(ext0,2)}

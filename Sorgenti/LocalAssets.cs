@@ -6,10 +6,9 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 partial class Mesh {
- static void ConvertLocally(string[] roots,string work,Action<string> log){
-  string tools=Path.Combine(work,"tools"),game=Path.Combine(work,"game");
+ static string ExtractTools(string work){
+  string tools=Path.Combine(work,"tools");
   Directory.CreateDirectory(tools);
-  Directory.CreateDirectory(Path.Combine(game,"UI"));
   using(var zip=new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("generator"))){
    foreach(var entry in zip.Entries){
     if(entry.FullName!=Path.GetFileName(entry.FullName))throw new IOException("Invalid conversion tool name.");
@@ -18,6 +17,15 @@ partial class Mesh {
      input.CopyTo(output);
    }
   }
+  return tools;
+ }
+ // Fast upgrades use the same local FR2 inputs and generator as clean installs.
+ internal static void UpdateDials(string game,string work){
+  RunLocal(new[]{game,"",""},work,ExtractTools(work),"dials26.py");
+ }
+ static void ConvertLocally(string[] roots,string work,Action<string> log){
+  string tools=ExtractTools(work),game=Path.Combine(work,"game");
+  Directory.CreateDirectory(Path.Combine(game,"UI"));
   foreach(var item in new[]{"CMODE.UI","PCCON.UI"})
    File.Copy(Path.Combine(roots[0],"UI",item),Path.Combine(game,"UI",item));
   MenuPatch.Controls(game);

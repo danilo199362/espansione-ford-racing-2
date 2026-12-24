@@ -18,8 +18,15 @@ def check(p):
     start=next(mesh.tree(p))[0]
     counts=[0,0]
     a,o=mesh.load(p,76)
-    def walk(cur):
-        assert u(db,cur)<len(o)
+    # A name may be reused at another depth. Check each occurrence before
+    # reducing the tree to name -> frame (X21 has two right-hand banks).
+    all_fire=[]
+    def walk(cur,key=''):
+        idx=u(db,cur)
+        assert idx<len(o)
+        if '_EXHAUST_' in key:
+            all_fire.append(idx)
+            if p.name.upper()=='X21':assert not any(o[idx]), (key,idx)
         cur+=32
         names=u(db,cur)
         children=u(db,cur+4+8*names)
@@ -28,13 +35,17 @@ def check(p):
         counts[1]+=names
         for j in range(names):
             assert u(db,cur+4+8*j)<len(keys) and u(db,cur+8+8*j)<children
+        order={u(db,cur+8*j+8):keys[u(db,cur+8*j+4)] for j in range(names)}
         cur+=8+8*names
-        for j in range(children):cur=walk(cur)
+        for j in range(children):cur=walk(cur,order.get(j,''))
         return cur
     at=start-32
     for _ in range(5):at=walk(at)
     assert len(db)-at==20 and tuple(counts)==struct.unpack_from('<II',db,36)
     assert struct.pack('<II',*counts) in db[start-112:start-32]
+    if p.name.upper()=='X21':
+        assert sorted(all_fire)==[*range(2,14),*range(32,44)]
+        print('X21 Falcon XR8 verified, all 24 donor frames empty including nested duplicates')
     return o
 
 total=0

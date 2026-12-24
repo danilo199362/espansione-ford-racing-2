@@ -96,7 +96,7 @@ static void init(int id,int n){
  memset(pace46,0,sizeof pace46);reset19();
  memset(cars,0,sizeof cars);memset(behind,0,sizeof behind);
  memset(fire987,0,sizeof fire987);memset(playerFire988,0,sizeof playerFire988);
- reset49();relayLaps22=3;mode=id;segments=n;enabled=id>=1&&id<=3&&n>8&&n<1024;
+ reset49();relayLaps22=3;mode=id;segments=n;enabled=id>=1&&id<=4&&n>8&&n<1024;
  elapsed=baton=lockout=0;score=down=started=holder=finished=0;
  if(mode==1)for(int i=0;i<8;i++)cars[i].turboLeft=TURBO_SECONDS;
 }
@@ -225,6 +225,8 @@ static void pace61(const BYTE *w){
 #include "telemetry18.h"
 #include "visual200.h"
 #include "pass39.h"
+#include "Drift315.h"
+#include "Results384.h"
 #include "snow28.h"
 // Native 471c10 / 4c9524: the scan code is field 0. Field 3 is the axis.
 static int keyboard45(const DWORD *binding,int focused,SHORT state){
@@ -288,11 +290,60 @@ __declspec(dllexport) int __cdecl RegisterExpansion251(const Host251 *api){
   local97.category[k]=specs[k].category?specs[k].category:6;
   local97.colors[k]=count24(k);
  }
+ U(raceBase+0x9e0c)=(DWORD)rules316(1);
+ support316=baseEvent(220,(void*)0x31796)==0x31796;
+ if(support316)board384=bindBoard384();
  return baseEvent(195,&local97);
 }
 #endif
 __declspec(dllexport) int __cdecl Event(int action,void *entity){
  if(!baseEvent)return 0;
+ if(action==321)return (int)open384();
+ if(action==322)return (int)records384();
+ if(action==324)return passSolo388()&&finished?points95():0;
+ if(action==325){
+  if(entity&&passSolo388()){
+   memcpy(&records386.list,entity,sizeof(Cars386));passBook388=1;
+   // A Challenge can go directly to HIGH.UI without Collection RCRES.
+   if(!recordStep384)recordStep384=1;
+  }
+  return 0;
+ }
+ if(action==323){
+  if(entity&&drift315.active&&picked315==1&&!net&&humans==1&&!playing303()){
+   memcpy(&records386.list,entity,sizeof(Cars386));
+   if(!recordStep384)recordStep384=1;
+  }
+  return 0;
+ }
+ if(action==30||action==319){
+  passBook388=0;memset(&records386,0,sizeof records386);records386.list.highlight=-1;
+ }
+ if(action==0||action==30||action==319||action==54)recordStep384=nativeBoard384=0;
+ if(action==317)return (int)brief315();
+ if(action==0||action==31||action==30)U(raceBase+0x9e00)=0;
+ if(action==320)return place316();
+ if(action==318)return layout315();
+ if(action==319){
+  if(picked315){select315(0);selection=0;U(raceBase+0x9034)=0;}
+  drift315.active=0;return layout315();
+ }
+ if(action==315)return drift315.active&&finished?(int)drift315.pts:0;
+ if(action==316){if(entity&&drift315.active)memcpy(drift315.best,entity,sizeof drift315.best);return 0;}
+ if(action==0||action==54||(action==55&&(int)entity!=6)){
+  if(picked315){select315(0);U(raceBase+0x9e0c)=(DWORD)rules316(1);}
+  drift315.active=0;
+ }
+ if(action==55&&(int)entity==6){
+  if(U(raceBase+0x1030)||U(raceBase+0x1fac)){
+   if(!support316||U(raceBase+0x1030)==2)return 0;
+   splitLaps316=0;select315(2);selection=1;U(raceBase+0x9034)=1;
+   baseEvent(56,(void*)4);return (int)L"DRIFT";
+  }
+  select315(1);selection=2;U(raceBase+0x9034)=2;
+  baseEvent(56,0);
+  return (int)L"DRIFT";
+ }
 #ifndef LAB
  if(action==216)return resolve284(surfaces33(),(const char*)entity);
 #endif
@@ -330,7 +381,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   return (int)prepare98((DWORD)entity);
  }
  if(action==200){if(U(raceBase+0x1030))baseEvent(202,entity);return (int)visual98((DWORD)entity);}
- if(action==194)return (int)record96();
+ if(action==194)return (drift315.active||picked315==2)?0:(int)record96();
  if(action==192)return opponents85((BYTE*)entity,U(0x52c5d0),U(raceBase+0x1030));
  if(action==191)return (int)existing84(U(0x5297dc),(const char*)entity);
  if(action==30||action==31||action==60||(action>=72&&action<=78))resources84(action);
@@ -447,12 +498,17 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   return 0;
  }
  if(action==71){
+  if(drift315.active&&finished)return drift315.win;
   if(enabled&&mode==2)return score==goal39;
   return (int)entity;
  }
- if(action==69){if(playing303())return 0;if(U((raceBase+0x9520)))save25();else if(U((raceBase+0x9444)))save20();else save12();return 0;}
+ if(action==69){if(picked315==2||mode==4||drift315.active||playing303())return 0;if(U((raceBase+0x9520)))save25();else if(U((raceBase+0x9444)))save20();else save12();return 0;}
  if(action==180){
   DWORD *table=entity;
+  if(picked315==2&&selection==1&&table&&table[0]==37&&table[1]==4&&table[2]==39&&table[22]==40&&table[62]==26){
+   if(table[41]>6)table[41]=6;
+   splitLaps316=table[21];splitBots316=table[41];splitLevel316=table[81];
+  }
   if((selection==2||selection==3)&&table&&table[0]==37&&table[1]==4&&table[2]==39&&table[22]==40&&table[62]==26){
    if(selection==3){
     same292=sameField292(table);
@@ -466,13 +522,16 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
     return 0;
    }
    difficulty39=table[81]>=1&&table[81]<=3?(int)table[81]:2;
-   table[21]=2;table[41]=7;
+   if(picked315==1){
+    // Standard Overtake backing options. The Drift clock owns race end.
+    table[21]=2;table[41]=0;
+   }else{table[21]=2;table[41]=7;}
   }
   return 0;
  }
  if(action==181)return (int)lanes39;
- if(action==183)return (int)results46();
- if(action==182)return (int)panel43();
+ if(action==183)return drift315.active?(int)results315():(int)results46();
+ if(action==182)return drift315.active?0:(int)panel43();
  if(action==179){
   DWORD player=U(0x7997bc);
   if(mode==3){
@@ -489,6 +548,8 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   return 0;
  }
  if(action==219){
+  if(enabled&&entity&&(mode==4||(mode==2&&drift315.active)))
+   return (int)hud318(net||humans!=2?0:U(0x7997bc),entity);
   if(!enabled||mode!=1||!entity)return 0;
   if(net||humans!=2)return (int)meter38(0);
   // Adjusted L,T,R,B of the active view. Match the lap widget's top inset.
@@ -496,6 +557,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   const float *bounds=(const float*)entity;
   return (int)split76(player,bounds[1]-.01f,bounds[2]);
  }
+ if((action==70||action==79)&&(mode==4||drift315.active))return 0;
  if(action==79){
   if(mode==3){
    if(!enabled||!relay.active||(!net&&humans==2))return 0;
@@ -520,7 +582,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   
   return hud12((DWORD)entity);
  }
- if(action==31){tape303.active=0;localLaps22=0;U((raceBase+0x95f8))=0;U((raceBase+0x95fc))=0;U((raceBase+0x95f4))=0;U((raceBase+0x95e8))=0;open25();U((raceBase+0x9534))=(DWORD)vintageTitle();U((raceBase+0x9524))=U((raceBase+0x9520));U((raceBase+0x9520))=0;event18("unload");open12();open20();U((raceBase+0x944c))=U((raceBase+0x9444));U((raceBase+0x9444))=0;U((raceBase+0x9024))=0;enabled=0;}
+ if(action==31){summary318();tape303.active=0;localLaps22=0;U((raceBase+0x95f8))=0;U((raceBase+0x95fc))=0;U((raceBase+0x95f4))=0;U((raceBase+0x95e8))=0;open25();U((raceBase+0x9534))=(DWORD)vintageTitle();U((raceBase+0x9524))=U((raceBase+0x9520));U((raceBase+0x9520))=0;event18("unload");open12();open20();U((raceBase+0x944c))=U((raceBase+0x9444));U((raceBase+0x9444))=0;U((raceBase+0x9024))=0;enabled=0;}
  if(action==60){
   if(U(raceBase+0x1030)==2){
    int g=baseEvent(198,NULL);
@@ -554,6 +616,8 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   return value;
  }
  int r=action==9&&entity&&net?dispatch304(entity):baseEvent(action,entity);
+ // Event 17 re-enables the old window every frame on the LAN results menu.
+ if(action==17&&nativeBoard384&&board384)board384->show=0;
  // In LAN, action 180 is bypassed. The base patch writes the host's
  // validated options into the client table during step 17. Read it
  // only after the commit, never from the client's local menu.
@@ -567,6 +631,10 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   memset(&room97,0,sizeof room97);
   if(net)baseEvent(196,&room97);
   int id=race76(ctx,selection);
+  drift315=(Drift315){0};
+  if(support316&&(net==5||(!net&&humans==2&&picked315==2))){
+   id=4;select315(2);
+  }else if(id!=2||net||humans!=1)select315(0);
   U((raceBase+0x9500))=0;*(WORD*)0x530058=0;
   init(id,U((BYTE*)entity+0x94));
   if(enabled&&mode==3){
@@ -589,6 +657,14 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   memset(grid29,0,sizeof grid29);
   memset(slip35,0,sizeof slip35);start32();begin18(ctx);U((raceBase+0x95f8))=enabled&&mode==3;U((raceBase+0x95fc))=0;
 
+  if(enabled&&mode==4){
+   DWORD laps=net?baseEvent(214,NULL):splitLaps316?splitLaps316:U(0x77f8f4);
+   DWORD bots=net?0:splitLaps316?splitBots316:U(0x77f8fc);
+   DWORD level=net?baseEvent(224,NULL):U(raceBase+0x1f28)==5?4:splitLevel316;
+   begin316(length39(track18),laps,bots,level);
+   U(raceBase+0x9e00)=laps316!=0;
+   if(!laps316){report("Invalid Drift grid");enabled=mode=id=0;select315(0);}
+  }
   begin303(track18,!!U(raceBase+0x1e00));
   startSnow28(imported33()?track18:NULL);
   if(enabled&&mode==2){
@@ -599,7 +675,8 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
 #include "clock87.inc"
    };
    if(vehicle18>=100&&vehicle18<124&&(ready27&(1u<<(vehicle18-100))))mph=originalClockMph[vehicle18-100];
-   clock39(track18,mph);
+   if(picked315)begin315(length39(track18),U(raceBase+0x1f28)==5?4:difficulty39,mph);
+   else clock39(track18,mph);
   }
   if(vehicle18>=100&&vehicle18<124){
    int i=vehicle18-100;
@@ -613,7 +690,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   U((raceBase+0x9520))=ctx&&U(ctx)==5&&humans==1&&!net&&(vehicle18==100||vehicle18==101);
   if(U((raceBase+0x9520)))open25();
   if(id)open12();
-  U((raceBase+0x9038))=U((raceBase+0x9024))=enabled?id:0;
+  U((raceBase+0x9038))=U((raceBase+0x9024))=enabled?(id==4?1:id):0;
   race20();U((raceBase+0x95f4))=0;U((raceBase+0x902c))=0;U((raceBase+0x9030))=0;
   char log[120];sprintf(log,"Mode %d selected %d net %d scan %d segments %d enabled %d humans %d scan2 %d",id,selection,net,turbo,segments,enabled,humans,turbo2);report(log);
  }
@@ -649,13 +726,17 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
 #endif
   bump30(j,U(0x78e7c0+j*0x14c+0xb4),(float*)(body+0x638),*(float*)0x52e810,imported32);
 
-  if(imported32)terrain32(j,*(BYTE**)(body+0x6d8),(float*)(body+0x638),*(float*)0x52e810);
+  if(imported32||drift315.active||mode==4)terrain32(j,*(BYTE**)(body+0x6d8),(float*)(body+0x638),*(float*)0x52e810);
   if(imported32&&*(BYTE**)(body+0x6d8))stabilize35(j,(float*)(body+0x638),(float*)(body+0x34),*(float*)0x52e810);
   if(imported32&&pac141.route&&*(BYTE**)(body+0x6d8)&&
      bot141(j,U(props+0x114),humans,net,room97.seat,room97.players,room97.total))
    brake141(U(props+0x10)>>16,(float*)(body+0x5e8),(float*)(body+0x638),
             *(float*)0x52e810,road32[j].ground);
   onGrid29(j,body,w,U(0x78e7c0+j*0x14c+0xb4),GetTickCount());
+  if(enabled&&mode==4){
+   track151(j,props);sample18(j,props,body,0);
+   step316(j,props,body,w);return r;
+  }
   if(!enabled){track151(j,props);sample305(j,props,body,*(float*)0x52e810);sample18(j,props,body,0);return r;}
   int key=0;
   if(playing303())key=input?input->turbo:0;
@@ -672,7 +753,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
 #ifndef LABX
    if(!j&&!finished&&!net&&humans==1&&U(props+0x114)==4&&U(0x52cf9c)&&U(0x785290)==(DWORD)entity)drive45(w,ctx,input);
 #endif
-   grid41(j,w,props,body);
+   if(!drift315.active)grid41(j,w,props,body);
 #ifndef LABX
    if(j==1&&started&&elapsed>=5&&!logged48&&U(0x52cf9c)&&U(U(0x52cf9c)+4)){
     DWORD scene=U(U(0x52cf9c)+4);
@@ -683,7 +764,13 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    float path=*(float*)(props+0x68);
    if(path>=0&&path<1)pos41=path;
   }
-  tick(j,pos41,*(float*)0x52e810,(float*)(body+0x5e8),(float*)(body+0x638),key);
+  if(drift315.active){
+   if(!j){
+    step315(*(float*)0x52e810,progress318(props),props[0x12e],(const float*)(body+0x638),nose318(props),
+            *(BYTE**)(body+0x6d8)?road32[j].ground:0,w[0x11]==255,!!hits40);
+    hits40=0;
+   }
+  }else tick(j,pos41,*(float*)0x52e810,(float*)(body+0x5e8),(float*)(body+0x638),key);
   if(mode==3&&(net||humans==2||soloGrid291)){
    // Each solo entrant records a separate line and triggers their own swap.
    Relay91 *runner=runner97(j);
@@ -735,7 +822,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    playerTick988(j,props,w,*(float*)0x52e810);
    tickLiveExhaust299(j,w,*(float*)0x52e810);
   }
-  if(mode==2&&started&&!finished)recycle39(j,w,props,body);
+  if(mode==2&&!drift315.active&&started&&!finished)recycle39(j,w,props,body);
   track151(j,props);
   sample305(j,props,body,*(float*)0x52e810);
   sample18(j,props,body,key);
@@ -743,9 +830,11 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    U((raceBase+0x902c))=1;
 #ifndef LABX
    if(!playing303()&&!j&&finished&&U(0x52cf9c)&&U(0x785288)==1&&U(0x785290)&&U(U(0x785290)+4)==(DWORD)props){
-    ended42=1;U((raceBase+0x95f4))=score==goal39?1:2;
+    ended42=1;
+    U(raceBase+0x95f4)=(drift315.active?drift315.win:score==goal39)?1:2;
     char summary95[144];
-    snprintf(summary95,sizeof summary95,"Finish %s points=%d passes=%d/%d clean=%d bonus=+%ds penalties=%d lost=%ds total=%.2fs",
+    if(drift315.active)snprintf(summary95,sizeof summary95,"Drift %s %d/%d %.2fs",drift315.win?"win":"loss",(int)drift315.pts,drift315.goal,elapsed);
+    else snprintf(summary95,sizeof summary95,"Finish %s points=%d passes=%d/%d clean=%d bonus=+%ds penalties=%d lost=%ds total=%.2fs",
      score==goal39?"win":"loss",points95(),score,goal39,cleanTotal95,bonus19,penalty19/PENALTY_SECONDS95,penalty19,adjusted96());
     report(summary95);
     ((void (__cdecl *)(void))(raceBase+0x71ed0))();

@@ -133,6 +133,25 @@ partial class Mesh {
   var verify=new Mesh(dest,76,track);
   Check(verify.objects.Select(Key).SequenceEqual(objects.Select(Key)));
  }
+ // The GT90 donor has duplicate RIGHT_EXHAUST names at two depths.
+ // The conversion clears the inner bank. The outer bank remains drawable.
+ // Remove only those eight batches in X21, preserving all node indices.
+ public static void Falcon389(string input,string dest){
+  var car=new Mesh(input,76);
+  Check(car.objects.Count==73);
+  foreach(int lod in new[]{0,30}){
+   for(int i=2;i<=13;i++){
+    var part=car.objects[lod+i];
+    Check(part.pass[0].Count==0);
+    if(i>=6&&i<=9){
+     Check(part.pass[1].Count==1&&R(part.pass[1][0].hdr,0)==0x40005);
+     part.pass[1].Clear();
+    }else Check(part.pass[1].Count==0);
+   }
+  }
+  Directory.CreateDirectory(dest);
+  car.Export(dest,false);
+ }
  public static void Cars(string output,string three){
   string[] slots="49COUPE 49MOVIE G_TORINO MACH1A MUST68 TBIRD COBRA CROWNV FOCUSSVT FORTYNIN LIGHTNIN POWERST TBIRD2 EX EXPLORER F100_56 F100_65 FOCUSWRC FR200 FR500 FORDGT GT90 MACH3 MUSTCON".Split(' ');
   string[] models="MODELT MODELA 64GALAX XB CAPRS26 66TBIRD 78CAP MONDEO PUMA_AL 46CONV 04LIGHT 72RANCH 66FAIR RS200 73ESCRS 1948_F1 FR100 FOCUSAIR 92ESCRS RS500 GT70 FALCON MUSTGTR 05MUST".Split(' ');

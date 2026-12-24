@@ -39,15 +39,18 @@ static int configure(int action,int val){
 #endif
   return bind77(player,action,val);
  }
- static const wchar_t *names[6][5]={
+ static const wchar_t *names[9][5]={
  {L"MODE",L"STANDARD",L"TURBO",L"OVERTAKE",L"RELAY"},
  {L"MODUS",L"STANDARD",L"TURBO",L"UEBERHOLEN",L"STAFFEL"},
  {L"MODE",L"STANDARD",L"TURBO",L"DEPASSEMENT",L"RELAIS"},
  {L"MODALITA",L"STANDARD",L"TURBO",L"SORPASSO",L"STAFFETTA"},
  {L"MODO",L"ESTANDAR",L"TURBO",L"ADELANTAR",L"RELEVOS"},
- {L"MODO",L"NORMAL",L"TURBO",L"ULTRAPASSAR",L"REVEZAMENTO"}};
+ {L"MODO",L"NORMAL",L"TURBO",L"ULTRAPASSAR",L"REVEZAMENTO"},
+ {L"REŽIM",L"STANDARD",L"TURBO",L"PŘEDJÍŽDĚNÍ",L"ŠTAFETA"},
+ {L"TRYB",L"STANDARD",L"TURBO",L"WYPRZEDZANIE",L"SZTAFETA"},
+ {L"РЕЖИМ",L"ОБЫЧНАЯ",L"ТУРБО",L"ОБГОН",L"ЭСТАФЕТА"}};
 #ifndef LAB
- if(action==55&&val==4&&U((raceBase+0x1030)))return (int)names[0][selection+1];
+ if(action==55&&val==4&&U((raceBase+0x1030)))return (int)names[locale77()][selection+1];
 #endif
  if(action==55&&val>=2&&val<=5){selection=val-2;save("Mode",selection);}
  if(action==54){

@@ -1,4 +1,108 @@
-Ford Racing 2 / Espansione DLL 3.1
+3.1.94
+Package.RearGrip aggiorna nel file temporaneo TYREDATA.DAT solo i
+coefficienti posteriori Y17 e Y20 dopo la conversione o in fase di
+aggiornamento. Il manifest di conversione resta quello di partenza.
+Il manifest di installazione registra i dati corretti. Verifica-aderenza-3194.py
+controlla i valori, il file completo e la copia originale.
+
+3.1.93
+Generazione/dials26.py include il bordo destro e inferiore delle ombre
+e ricostruisce il fondo sotto il vecchio 10. LocalAssets.cs usa lo stesso
+generatore anche negli aggiornamenti rapidi. Package.cs verifica i dati
+prima di sostituire i quadranti e aggiorna per ultimo il manifest.
+Verifica-contagiri-3193.py controlla le due viste e le scale delle 24 auto.
+
+3.1.92
+Directions314.c conserva la tabella di Turbo e Staffetta quando HIGH.UI
+inizializza la pagina dei record. Solo per i giri qualificati di una
+scheda Ford Challenge usa l’inserimento originale nella tabella dedicata.
+layout84.py limita la copia della classe a cinque righe da 12 byte.
+Check314.c verifica i due menu, le 30 piste e i due sensi. test392.c
+verifica la persistenza su disco in una cartella temporanea. check96.py
+verifica ordinamento e lettura con il motore x86. I test su Sorpasso
+restano in Check314.c e test315.c.
+
+3.1.91
+Drift315.h aumenta del 20% il limite della 3.1.90 espresso in centesimi.
+Il calcolo avviene una sola volta sul limite della prova in singolo
+e sul limite del giro in multiplayer. test315.c confronta 57 lunghezze
+a quattro difficoltà e verifica Ovale 1, Lost Village e Bay Bridge.
+
+3.1.90
+Collection311.c ammette le schede di Drift della carriera e salva la
+classifica senza modificare i bit di vittoria della Collezione. Per
+Sorpasso lo stesso criterio è in Directions314.c, che richiede anche
+la frase originale del gioco quando la nuova riga entra in classifica.
+events.c prepara i dati per HIGH.UI anche senza passare da RCRES.
+Check314.c simula le 12 sfide su tre livelli e rilegge i file temporanei.
+test315.c controlla la richiesta diretta della tabella dei punti.
+
+3.1.89
+Drift315.h calcola il tempo Drift in centesimi. Drift316.h usa la stessa
+funzione per ogni giro multiplayer. test315.c verifica anche FC07.
+Package.cs applica Mesh.Falcon389 dopo la conversione o in aggiornamento.
+Il modello X21 della Falcon usa due gruppi RIGHT_EXHAUST per livello.
+Il convertitore precedente svuotava solo quello interno. Il passaggio
+finale rimuove i quattro fotogrammi residui in ciascuno dei due livelli.
+Verifica-scarichi-2987.py controlla anche i nomi ripetuti nella gerarchia.
+
+Ford Racing 2 / Espansione DLL 3.1.4
+
+Novità della 3.1.4
+
+Per ogni coppa della Collezione Ford vinci su tutti i 30 circuiti
+in entrambi i sensi. La regola vale per tutte le 11 modalità in singolo,
+a qualsiasi difficoltà. Due vittorie nello stesso verso contano una volta.
+L’emblema richiede entrambe le vittorie sulla stessa pista e nella stessa
+modalità. Servono tutte le 11 coppe per il trofeo della Collezione.
+Turbo, Sorpasso e Staffetta mostrano a fine gara la coppa appena vinta.
+
+Le coppe già ottenute restano valide. Turbo, Sorpasso e Staffetta mantengono
+le vittorie registrate per verso. Per le otto modalità originali il vecchio
+salvataggio non distingue i versi. Per le coppe ancora da ottenere in queste
+modalità occorre vincere in entrambi i sensi a partire dalla 3.1.4.
+
+A gioco chiuso puoi aggiornare direttamente dalla 3.1.3 con l’installer.
+Mantieni entrambi i moduli FR2Collection311.asi e FR2Directions314.asi.
+La Ford Challenge 0.8.15 resta compatibile. Per trasferire i progressi
+copia anche SAVEDATA\FR2Collection311, che contiene i file Pilot1.dat,
+Pilot2.dat, Pilot3.dat e i nuovi Directions1.dat, Directions2.dat,
+Directions3.dat in base ai piloti utilizzati. In Program Files la cartella
+si trova nel VirtualStore personale di Windows.
+
+Novità della 3.1.2
+
+La riga sopra il distacco in Duello e Inseguimento segue il modello
+dell'avversario attuale. Per la Air Force Reserve Ford Focus il nome
+in questa riga è senza anno per rispettare il limite del gioco.
+Sulle 24 auto importate la vista a distanza usa la carrozzeria convertita
+anche quando il gioco non associa il modello a uno slot del pilota.
+Restano invariati la soglia di scomparsa, la fisica e i salvataggi.
+
+Novità della 3.1.1
+
+In Collezione Ford, giocando da soli con veicoli diversi, i bot di
+Eliminazione, Duello e Inseguimento possono usare anche le auto importate
+della classe scelta. La presenza di un modello specifico dipende dal sorteggio.
+I messaggi in gara identificano il modello effettivo anche con colori diversi.
+
+Le vittorie in Turbo, Sorpasso e Staffetta sono distinte da Gara standard.
+Vinci sullo stesso circuito in entrambi i sensi, a qualsiasi difficoltà,
+per ottenere il suo emblema. Completa i 30 circuiti della modalità per
+ottenere la coppa nella seconda pagina delle Coppe Collezione Ford.
+La prima vittoria in un verso conta una sola volta. Le sconfitte non contano.
+
+Senza Ford Challenge i nuovi progressi iniziano da zero, separati per pilota
+in SAVEDATA\FR2Collection311. Le vecchie vittorie di Gara standard non
+identificano la modalità o il verso. Con Ford Challenge 0.8.10 installata
+rimangono attivi la sua pagina delle coppe e il suo salvataggio separato.
+Non serve disinstallare Ford Challenge per aggiornare l'espansione.
+
+L'installer aggiunge plugins\FR2Collection311.asi e genera le tre coppe
+localmente. Conserva il modulo FR2X82.dll della 3.1 per la compatibilità
+con l'installer della Ford Challenge. Per ricompilare servono anche i
+Build Tools di Visual Studio con C++ per x86.
+
 
 In Turbo ogni vettura dispone di una riserva di 20 secondi per giro.
 Il quadro visualizza 16 tacche da 1,25 secondi ciascuna.
@@ -834,3 +938,8 @@ cache separata. In assenza di contatto ricava quota e pendenza dal giro
 registrato. Se la linea manca, resta disponibile la traiettoria registrata.
 testGuide2994.c simula entrambi i sensi, pendenze, frenate, perdita di
 contatto, scambio LAN, riavvio e freccia a 30, 60 e 120 Hz.
+
+Test facoltativo su installazione italiana aggiornata, senza avviare il gioco
+python -B check312.py "C:\Percorso\Ford Racing 2"
+Lo script usa i moduli in requirements.txt ed esegue in emulazione le
+routine dei nomi e della scelta del dettaglio sui dati installati.

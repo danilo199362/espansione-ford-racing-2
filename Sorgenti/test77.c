@@ -8,10 +8,10 @@
 #undef main
 #include "pass39.h"
 static void testLanguages77(void){
- const wchar_t *timers[]={L"SWAP IN",L"WECHSEL IN",L"RELAIS DANS",L"CAMBIO IN",L"CAMBIO EN",L"TROCA EM"};
- const wchar_t *units[]={L"SECONDS",L"SEKUNDEN",L"SECONDES",L"SECONDI",L"SEGUNDOS",L"SEGUNDOS"};
- for(testLocale77=0;testLocale77<=6;testLocale77++){
-  unsigned k=testLocale77%6;
+ const wchar_t *timers[]={L"SWAP IN",L"WECHSEL IN",L"RELAIS DANS",L"CAMBIO IN",L"CAMBIO EN",L"TROCA EM",L"ZMĚNA ZA",L"ZMIANA ZA",L"СМЕНА ЧЕРЕЗ"};
+ const wchar_t *units[]={L"SECONDS",L"SEKUNDEN",L"SECONDES",L"SECONDI",L"SEGUNDOS",L"SEGUNDOS",L"SEKUND",L"SEKUND",L"СЕКУНД"};
+ for(testLocale77=0;testLocale77<=9;testLocale77++){
+  unsigned k=testLocale77%9;
   assert(locale77()==k);
   init(2,240);enabled=1;goal39=20;score=5;clean19=5;elapsed=1;until19=2;finished=0;
   wchar_t expected[40];
@@ -27,7 +27,7 @@ static void testLanguages77(void){
   assert(!wcscmp(display49()[0].text,expected));
  }
  testLocale77=3;init(0,240);
- puts("OK HUD EN GR FR IT SP PG and fallback");
+ puts("OK HUD EN GR FR IT SP PG CZ PO RU and fallback");
 }
 static void testTraffic85(void){
  for(int level=1;level<=3;level++){
@@ -59,7 +59,7 @@ static void testTraffic85(void){
 }
 static int scoring95(void){
 #define CHECK95(x) do { if(!(x)){fprintf(stderr,"scoring95 line %d failed: %s\\n",__LINE__,#x);return 1;} } while(0)
- for(testLocale77=0;testLocale77<=6;testLocale77++){
+ for(testLocale77=0;testLocale77<=9;testLocale77++){
   difficulty39=3;init(2,240);
   CHECK95(points95()==0&&goal39==25&&cleanTotal95==0);
   for(int n=0;n<5;n++)pass19(0);
@@ -98,7 +98,7 @@ static int scoring95(void){
   init(3,240);CHECK95(!record96()&&!results46()&&!panel43());
  }
  testLocale77=3;difficulty39=2;
- puts("OK points, clean totals, held contact, both goals, timeout, restart, six languages");
+ puts("OK points, clean totals, held contact, both goals, timeout, restart, nine languages");
  return 0;
 #undef CHECK95
 }

@@ -36,7 +36,7 @@ static const char *paint24(const char *folder){
 }
 static DWORD gallery[15],countGallery,groupGallery,pageGallery,vintageGallery;
 static const wchar_t *vintageTitle(void){
- static const wchar_t *n[]={L"VINTAGE",L"HISTORISCH",L"HISTORIQUES",L"STORICHE",L"HISTORICOS",L"HISTORICOS"};
+ static const wchar_t *n[]={L"VINTAGE",L"HISTORISCH",L"HISTORIQUES",L"STORICHE",L"HISTORICOS",L"HISTORICOS",L"HISTORICKÉ",L"ZABYTKOWE",L"РЕТРО"};
  return n[locale77()];
 }
 static int variantId(void *p){

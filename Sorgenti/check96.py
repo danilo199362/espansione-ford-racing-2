@@ -92,3 +92,42 @@ def records96(emu,base):
    assert get(row+360+4)==bits(20)
    assert get(row+1440+60)==0x41424344
  print('OK corrected time, first lap, timeout, translated header, fastest five, normal/reverse, imported and historic')
+ # 3.1.92. Both time modes use the native sorter. The prior 61-byte copy
+ # on stock tracks damaged the initials of the next car class.
+ emu.mem_write(0x46cdd0,b'\xb8\x05\0\0\0\xc3')
+ emu.ctl_flush_tb()
+ for m in (1,3):
+  for imported,historic,reverse in [(0,0,0),(0,0,1),(15,0,0),(16,0,0),(28,0,1),(0,1,1),(28,1,1)]:
+   emu.mem_write(table,bytes(0x30000))
+   idx=(imported or track)+(32 if historic and imported else 0)
+   row=table+2160*idx+4*60+360
+   put(row+60,0x41424344)
+   for offset,value in [(0x1e00,reverse),(0x9444,imported),(0x9448,m),(0x9440,imported),
+                        (0x9520,historic),(0x9528,historic),(0x900c,base+0x8900 if imported else 0),
+                        (0x9020,m),(0x9024,m),(0x9028,0)]:
+    put(base+offset,value)
+   slot=0x9600+24*m if historic else 0x9400+12*m if imported else 0x9100+24*(m-1)
+   put(base+slot+(0 if imported else 12*reverse)+8,table)
+   put(0x530058,0)
+   for t in (90.25,80,0,70,100,60,120,75):
+    put(props+0x124,bits(t))
+    put(props+0x12e,3)
+    put(cb+32,0)
+    emu.reg_write(AX,props);emu.reg_write(DX,props);emu.reg_write(SI,track)
+    run(0x4b0d3a,0x4b0d67)
+    accept=t not in (0,120)
+    assert emu.mem_read(0x530058,1)[0]==int(accept)
+    if accept:
+     assert get(0x79ba38)==1 and get(0x79ba44)==0x4ae1c0 and get(0x79ba3c)==4
+     assert get(0x79ba40)==bits(t)
+    run(0x4e1220)
+    assert get(cb+32)==(0 if not accept else 32 if reverse else 69)
+    assert get(row+60)==0x41424344
+   # View after the race has been unloaded.
+   put(base+0x9028,1);put(base+0x9024,0);put(base+0x9444,0);put(base+0x9520,0)
+   for n,t in enumerate((60,70,75,80,90.25)):
+    emu.reg_write(AX,track);emu.reg_write(DX,1);emu.reg_write(BX,4);emu.reg_write(CX,n)
+    put(sp+4,out)
+    run(0x4e0ee0)
+    assert get(out+40)==bits(t) and get(row+12*n+4)==bits(t)
+ print('OK 392: Turbo and Relay native best five, original/imported/reverse/historic, neighbouring classes intact')

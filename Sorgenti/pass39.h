@@ -118,7 +118,10 @@ static const Labels95 *labels95(void){
   {L"POINTS",L"DEPASSEMENTS",L"SANS CONTACT",L"TEMPS BONUS",L"PENALITES"},
   {L"PUNTI",L"SORPASSI",L"SORPASSI PULITI",L"TEMPO BONUS",L"PENALITA'"},
   {L"PUNTOS",L"ADELANTAMIENTOS",L"SIN CONTACTO",L"TIEMPO EXTRA",L"PENALIZACIONES"},
-  {L"PONTOS",L"ULTRAPASSAGENS",L"SEM CONTATO",L"TEMPO EXTRA",L"PENALIDADES"}
+  {L"PONTOS",L"ULTRAPASSAGENS",L"SEM CONTATO",L"TEMPO EXTRA",L"PENALIDADES"},
+  {L"BODY",L"PŘEDJETÍ",L"BEZ KONTAKTU",L"ČAS NAVÍC",L"PENALIZACE"},
+  {L"PUNKTY",L"WYPRZEDZENIA",L"BEZ KONTAKTU",L"BONUS CZASOWY",L"KARY"},
+  {L"ОЧКИ",L"ОБГОНЫ",L"БЕЗ КОНТАКТА",L"БОНУС ВРЕМЕНИ",L"ШТРАФЫ"}
  };
  return &labels[locale77()];
 }
@@ -127,7 +130,7 @@ static const wchar_t **results46(void){
  // The result adapter emits six pairs into FR2's label and value columns.
  static wchar_t points[12],passes[16],clean[24],bonus[16],penalties[24],total[16];
  static const wchar_t *rows[12];
- static const wchar_t *titles[]={L"TOTAL TIME",L"GESAMTZEIT",L"TEMPS TOTAL",L"TEMPO TOTALE",L"TIEMPO TOTAL",L"TEMPO TOTAL"};
+ static const wchar_t *titles[]={L"TOTAL TIME",L"GESAMTZEIT",L"TEMPS TOTAL",L"TEMPO TOTALE",L"TIEMPO TOTAL",L"TEMPO TOTAL",L"CELKOVÝ ČAS",L"ŁĄCZNY CZAS",L"ОБЩЕЕ ВРЕМЯ"};
  if(mode!=2)return NULL;
  const Labels95 *t=labels95();
  swprintf(points,12,L"%d",points95());

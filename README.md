@@ -1,10 +1,260 @@
-# FR2 - Espansione DLL 3.1
+# FR2 - Espansione DLL 3.1.95
 
-**[Download the latest release](https://github.com/danilo199362/espansione-ford-racing-2/releases/latest)** · [All releases](https://github.com/danilo199362/espansione-ford-racing-2/releases)
+**[Download v3.1.95](https://github.com/danilo199362/espansione-ford-racing-2/releases/tag/v3.1.95)** · [Release notes](RELEASE_NOTES.md) · [Source code](Sorgenti) · [Guida italiana](LEGGIMI.txt) · [English guide](INSTALL_EN.txt) · [License](LICENSE.txt)
 
-Choose the installer under **Assets** to play. To rebuild this version, extract **Source code (zip)** and run `.\Compila.ps1 -Verifica` in PowerShell.
+Install the packages in this order, with Ford Racing 2 (PC 2004) closed.
 
-[Release notes and upgrade instructions](RELEASE_NOTES.md)
+[Public Patch 25.97](https://github.com/danilo199362/mod-ford-racing-2/releases/tag/v25.97) → [Expansion 3.1.95](https://github.com/danilo199362/espansione-ford-racing-2/releases/tag/v3.1.95) → [Ford Challenge 0.8.32](https://github.com/danilo199362/ford-challenge-ford-racing-2/releases/tag/v0.8.32)
+
+The public patch works on its own. Ford Challenge requires both the patch and the expansion. Choose the installer under **Assets** to play. The full ZIP includes the sources. Run `.\Compila.ps1 -Verifica` from the extracted folder in PowerShell. See the included build instructions for the required tools.
+
+## Lingue dei testi in gioco
+
+Il gioco usa la lingua già selezionata in Ford Racing 2. Sono disponibili
+inglese (britannico e americano), tedesco, francese, italiano, spagnolo,
+portoghese, ceco, polacco e russo. Le due varianti inglesi condividono
+i testi aggiunti. I nomi propri dei modelli e dei circuiti importati restano
+quelli del catalogo. Non cambiano voci, regole di gara e salvataggi.
+
+Per il supporto completo installa, a gioco chiuso, la patch 25.97 della tua
+edizione e l'espansione 3.1.95. Se usi Ford Challenge aggiorna poi alla
+0.8.32. La patch base funziona anche da sola. Per ceco, polacco e russo
+servono i file originali del gioco in LANGUAGE e la coppia fontdata e
+fontbase in FONTS con estensione cz, po o ru. Se manca un file di questi
+tre pacchetti viene usato l'inglese. Nessuna modifica al registro.
+
+Aderenza della Focus Air Force Reserve e della GT70 Concept
+
+La 3.1.94 ripristina il rapporto tra aderenza posteriore e anteriore
+del Ford Racing 3 originale sulla scala di Ford Racing 2.
+Su asfalto il valore posteriore passa da 37,50 a 42,12 per la GT70
+e da 32 a 36,39 per la Focus. Fuori strada la Focus passa da 30 a
+33,5 al posteriore, come all'anteriore. Sterzo, sospensioni, motori,
+rapporti e pneumatici anteriori rimangono invariati.
+La modifica si applica ai due modelli anche fuori da Ford Challenge.
+
+Chiudi il gioco, apri Installa-FR2-Espansione-DLL-3.1.95.exe e scegli
+la cartella con fr2.exe. Dalla 3.1.93 puoi aggiornare direttamente.
+Conserva FR2-Backup-Expansion. Ford Challenge 0.8.30 può restare
+installata. Per giocare in LAN aggiorna l'espansione su tutti i PC.
+Per verificare le gomme esegui Verifica-aderenza-3194.py con Python
+3.12 indicando la cartella di Ford Racing 2 come argomento.
+
+Contagiri delle storiche nella 3.1.93
+
+Sulla Model T Sedan del 1923 e sulla Model A Roadster del 1931 sono
+sparite le ombre delle vecchie cifre tra le tacche del contagiri.
+Il quadrante resta da 5.000 giri. La zona rossa comincia a 4.000.
+Lancetta, motori e rapporti del cambio restano invariati.
+
+Record di Turbo e Staffetta nella 3.1.92
+
+Dopo la gara in singolo premi Invio e conferma le iniziali se richiesto.
+In Ford Challenge e Collezione Ford vedrai i cinque giri più veloci
+per modalità, pista, verso e classe del veicolo. I tempi di Turbo
+e Staffetta restano separati da quelli di Sfida a tempo.
+
+La 3.1.95 conserva i tempi già salvati e protegge le iniziali della
+classe successiva durante la scrittura. Se il vecchio gioco non aveva
+registrato un tempo, occorre ripetere la gara per inserirlo.
+
+Sorpasso e Drift continuano a classificare i punti. Se hai già Ford
+Challenge 0.8.25, basta aggiornare l’espansione.
+
+Tempo Drift nella 3.1.91
+
+Hai il 20% di tempo in più rispetto alla 3.1.90 a ogni difficoltà.
+In Collezione Ford e Ford Challenge il limite vale per tutta la prova.
+In LAN e a schermo suddiviso hai il 20% in più per ogni giro.
+In LAN installa la 3.1.95 su tutti i PC.
+
+A parità di auto e difficoltà, le piste più lunghe danno più tempo.
+Con la Falcon XR8 del 2003 a Difficile hai 48,05 secondi sull’Ovale 1
+di Ford Racing 3, 120,49 a Lost Village e 150,06 a Bay Bridge.
+A Lost Village il limite precedente era di 100,41 secondi. Devi ancora
+fare 22.700 punti e tagliare il traguardo entro il tempo disponibile.
+Obiettivi, moltiplicatori e record salvati restano invariati.
+
+Record di Ford Challenge in Drift e Sorpasso nella 3.1.90
+
+Dopo una sfida in singolo premi Invio per vedere pilota, veicolo e punti.
+Ford Challenge e Collezione Ford condividono i cinque migliori risultati
+per profilo, modalità, circuito e verso. Se il punteggio entra nei primi
+cinque, la riga appare in giallo e il gioco annuncia il nuovo record
+quando le voci sono attive. Il ritiro lascia invariati i punteggi.
+
+La carriera non assegna emblemi o coppe della Collezione. Il tempo sul
+giro resta separato. Per registrare un risultato che mancava prima
+della 3.1.90 occorre ripetere la gara.
+
+Se hai la 3.1.91 e Ford Challenge 0.8.25, aggiorna solo l’espansione.
+
+Falcon XR8 e tempo Drift nella 3.1.89
+
+Sulla Falcon XR8 del 2003 è stata rimossa la fiammata della GT90 usata
+come base per la conversione. La correzione vale per entrambi i livelli
+di dettaglio interessati e si applica anche aggiornando dalla 3.1.88.
+
+La 3.1.89 aveva aumentato del 10% i limiti della 3.1.88.
+
+Record in singolo per Drift e Sorpasso
+
+Dopo la gara in Collezione Ford, premi Invio per aprire RECORD DELLA PISTA.
+Come in Inseguimento, accanto alla posizione trovi PILOTA, VEICOLO e PUNTI.
+Il giallo evidenzia il risultato appena entrato tra i primi cinque.
+Una riga libera mostra F.R, VUOTO e 0. Un vecchio risultato senza il nome
+dell'auto mantiene il punteggio e mostra tre trattini al posto del veicolo.
+
+I record sono separati per modalità, profilo, circuito e verso. Conta il totale
+della prova, anche a tempo scaduto. Ritirandoti puoi consultare i record
+senza salvare i punti parziali. Premi di nuovo Invio per continuare.
+
+Sorpasso usa gli stessi punti del risultato di gara, inclusi i bonus per i
+sorpassi puliti. I tempi registrati fino alla 3.1.87 restano nei vecchi
+archivi e non permettono di ricostruire i punti. I nuovi punteggi partono
+dalla prima prova completata con la 3.1.88 o successiva.
+
+Per trasferire i record del profilo N, conserva DriftN.dat, DriftCarsN.dat
+e OvertakeN.dat nella cartella SAVEDATA\FR2Collection311 della tua copia.
+I punteggi Drift precedenti restano validi.
+
+Su una copia nuova installa prima la patch 25.97, poi l'espansione 3.1.95
+e infine Ford Challenge 0.8.27 se vuoi la carriera aggiuntiva.
+
+Drift multigiocatore
+
+In LAN e a schermo suddiviso la schermata CLASSIFICA usa le due colonne
+del riepilogo di Ford Racing 2. Mostra posizione, nome e punti di ogni
+pilota. DNF indica un ritiro. Ogni giocatore deve completare tutti i giri
+anche se supera il tempo limite di uno di essi.
+
+Con la patch 25.97 già installata basta aggiornare l'espansione.
+In LAN usa la 3.1.95 su tutti i PC. Il rilevamento confronta il moto
+con l'orientamento della vettura. Una derapata inizia da 6,5 gradi
+per almeno 0,10 secondi, a partire da circa 33 km/h e con almeno
+1,4 m/s di velocità laterale. La soglia di mantenimento è 4,5 gradi.
+Gli avvisi di derapata compaiono per un secondo al centro della
+visuale del pilota. Ogni derapata vale gli stessi punti di prima.
+Il tempo viene arrotondato al centesimo di secondo.
+Il limite vale per tutta la prova in singolo e per ciascun giro in
+LAN e a schermo suddiviso. Gli obiettivi di punti restano invariati.
+In Collezione Ford, selezionando Drift trovi nome, descrizione e aiuto
+della modalità. Vincendo sui 30 circuiti in entrambi i sensi ricevi
+la coppa Drift con il messaggio originale di vincita del trofeo.
+Con Telemetry=1, all'uscita dalla gara Expansion-score.txt registra
+anche il riepilogo Drift locale per facilitare la verifica dei punti.
+
+Correzione dell'avvio con Drift
+
+Lo stato della gara e le posizioni del menu ora usano la memoria
+riservata ai dati. Corretto il crash all'avvio della 3.1.6 e lo stesso
+problema nella selezione LAN. Aggiorna entrambi i pacchetti prima di giocare.
+
+Drift in LAN e a schermo suddiviso
+
+A gioco chiuso installa prima la patch 25.97 della tua edizione e poi
+l'espansione 3.1.95 nella stessa cartella. In LAN aggiorna tutti i PC.
+L'host sceglie Drift dopo Staffetta, imposta giri e difficoltà. I bot
+partecipano al punteggio. Il cronometro riparte a ogni giro. Se sfori,
+perdi i punti del giro in corso e puoi proseguire. Vince chi totalizza
+più punti. A parità prevale il tempo totale più basso, poi il numero
+di giocatore più basso. I bot ancora in gara 30 secondi dopo l'ultimo
+giocatore umano vengono classificati come ritirati.
+
+In alto a sinistra trovi la posizione, con punti e moltiplicatore
+subito sotto. In alto a destra trovi il giro, con il tempo residuo
+subito sotto. Dopo l'ultimo giro compare FINISH e il computer prende
+la guida della tua auto. Tempo e punteggio si fermano mentre gli altri
+completano la gara.
+
+Drift in Collezione Ford
+
+Giocatore singolo > Collezione Ford > Drift, subito dopo Staffetta.
+Scegli auto, pista, verso e difficoltà. Alla voce Giri compare un
+trattino. Puoi fare quanti giri vuoi entro un unico limite di tempo.
+Raggiungi il punteggio e taglia il traguardo prima dello zero per
+vincere, anche al primo giro. Se mancano punti al passaggio, continua.
+A tempo scaduto la prova termina con una sconfitta. I record esistenti
+restano validi. Il timer in alto a destra continua tra i giri.
+Il cronometro parte quando l'auto inizia a muoversi.
+
+La derapata vale punti in base a velocità, angolo e durata. Entra in
+curva sopra i 33 km/h e mantieni la sbandata. Il moltiplicatore sale
+fino a x5. Raddrizzando l'auto hai 0,85 secondi per collegare le curve.
+Un urto rilevato, un testacoda, un salto o la retromarcia interrompono
+la serie. I punti già guadagnati restano validi.
+
+Su 3,5 km gli obiettivi iniziali sono 6.000, 12.000, 18.000 e 24.000
+punti da Facile a Super difficile. La lunghezza della pista modifica
+gli obiettivi. Il tempo tiene conto anche della velocità dell'auto.
+Questi valori sono da provare in pista.
+
+Per ogni pilota i cinque punteggi migliori per circuito e verso sono
+in SAVEDATA\FR2Collection311\Drift1.dat, Drift2.dat o Drift3.dat.
+Vinci in entrambi i sensi per l'emblema. Ottieni tutti i 30 emblemi
+per la coppa Drift. Il trofeo generale continua a richiedere le 11
+coppe precedenti. Drift resta separato dalla carriera.
+Con Ford Challenge 0.8.25, Drift si sblocca vincendo una prova Drift
+nella carriera. La tabella dei punti è condivisa con la Collezione Ford.
+
+Per aggiornare dalle versioni da 3.1.87 a 3.1.93 chiudi il gioco e seleziona la cartella
+con fr2.exe nell'installer della 3.1.95. Conserva la cartella di backup.
+
+Novità della 3.1.4
+
+Per ogni coppa della Collezione Ford vinci su tutti i 30 circuiti
+in entrambi i sensi. La regola vale per tutte le 11 modalità in singolo,
+a qualsiasi difficoltà. Due vittorie nello stesso verso contano una volta.
+L’emblema richiede entrambe le vittorie sulla stessa pista e nella stessa
+modalità. Servono tutte le 11 coppe per il trofeo della Collezione.
+Turbo, Sorpasso e Staffetta mostrano a fine gara la coppa appena vinta.
+
+Le coppe già ottenute restano valide. Turbo, Sorpasso e Staffetta mantengono
+le vittorie registrate per verso. Per le otto modalità originali il vecchio
+salvataggio non distingue i versi. Per le coppe ancora da ottenere in queste
+modalità occorre vincere in entrambi i sensi a partire dalla 3.1.4.
+
+A gioco chiuso puoi aggiornare direttamente dalla 3.1.3 con l’installer.
+Mantieni entrambi i moduli FR2Collection311.asi e FR2Directions314.asi.
+La Ford Challenge 0.8.15 resta compatibile. Per trasferire i progressi
+copia anche SAVEDATA\FR2Collection311, che contiene i file Pilot1.dat,
+Pilot2.dat, Pilot3.dat e i nuovi Directions1.dat, Directions2.dat,
+Directions3.dat in base ai piloti utilizzati. In Program Files la cartella
+si trova nel VirtualStore personale di Windows.
+
+Novità della 3.1.2
+
+La riga sopra il distacco in Duello e Inseguimento segue il modello
+dell'avversario attuale. Per la Air Force Reserve Ford Focus il nome
+in questa riga è senza anno per rispettare il limite del gioco.
+Sulle 24 auto importate la vista a distanza usa la carrozzeria convertita
+anche quando il gioco non associa il modello a uno slot del pilota.
+Restano invariati la soglia di scomparsa, la fisica e i salvataggi.
+
+Novità della 3.1.1
+
+In Collezione Ford, giocando da soli con veicoli diversi, i bot di
+Eliminazione, Duello e Inseguimento possono usare anche le auto importate
+della classe scelta. La presenza di un modello specifico dipende dal sorteggio.
+I messaggi in gara identificano il modello effettivo anche con colori diversi.
+
+Le vittorie in Turbo, Sorpasso e Staffetta sono distinte da Gara standard.
+Vinci sullo stesso circuito in entrambi i sensi, a qualsiasi difficoltà,
+per ottenere il suo emblema. Completa i 30 circuiti della modalità per
+ottenere la coppa nella seconda pagina delle Coppe Collezione Ford.
+La prima vittoria in un verso conta una sola volta. Le sconfitte non contano.
+
+Senza Ford Challenge i nuovi progressi iniziano da zero, separati per pilota
+in SAVEDATA\FR2Collection311. Le vecchie vittorie di Gara standard non
+identificano la modalità o il verso. Con Ford Challenge 0.8.10 installata
+rimangono attivi la sua pagina delle coppe e il suo salvataggio separato.
+Non serve disinstallare Ford Challenge per aggiornare l'espansione.
+
+L'installer aggiunge plugins\FR2Collection311.asi e genera le tre coppe
+localmente. Conserva il modulo FR2X82.dll della 3.1 per la compatibilità
+con l'installer della Ford Challenge. Per ricompilare servono anche i
+Build Tools di Visual Studio con C++ per x86.
+
 
 [English instructions](INSTALL_EN.txt) · [Guida italiana](LEGGIMI.txt) · [License](LICENSE.txt)
 
@@ -40,18 +290,18 @@ per la riproduzione. La funzione non invia dati in LAN.
 
 La 3.0.4 mostra una fiammata in salita di marcia ad alti giri e fino
 a tre al rilascio durante la decelerazione. In LAN il PC di chi guida
-trasmette la fase della fiammata agli altri giocatori. Usa la 3.1
-su tutti i PC. Il comportamento dei bot resta invariato. La 3.1
+trasmette la fase della fiammata agli altri giocatori. Usa la 3.1.95
+su tutti i PC. Il comportamento dei bot resta invariato. La 3.1.95
 mostra la barra del Turbo in alto a sinistra anche nella visuale
 interna, con la stessa indicazione della carica della visuale esterna.
-La 3.1 mostra la freccia di Staffetta anche nella visuale interna. In LAN
+La 3.1.95 mostra la freccia di Staffetta anche nella visuale interna. In LAN
 l'host sceglie la classe Stock Car e ogni pilota può scegliere il colore.
 La stessa classe resta valida per tutti i cambi, inclusi quelli dei bot.
-Per le prove in LAN usa la stessa patch e la 3.1 su tutti i PC.
+Per le prove in LAN usa la stessa patch e la 3.1.95 su tutti i PC.
 
 1. Chiudi il gioco. Se necessario aggiorna prima la patch della stessa edizione.
-2. Avvia Installa-FR2-Espansione-DLL-3.1.exe e scegli la cartella con fr2.exe.
-3. Dalla 2.9.94 alla 3.0.9 puoi lasciare vuota la casella di Ford Racing 3. Alla prima
+2. Avvia Installa-FR2-Espansione-DLL-3.1.95.exe e scegli la cartella con fr2.exe.
+3. Dalle versioni 3.1.88–3.1.91 e 2.9.94–3.0.9 puoi lasciare vuota la casella di Ford Racing 3. Alla prima
    installazione o quando cambiano i dati, per esempio dalla 2.8.9, scegli
    anche la cartella locale di Ford Racing 3 con DATA e SND.
 4. Premi "Install / Update". L'aggiornamento diretto conserva Expansion.ini,
@@ -215,7 +465,7 @@ doppioni fra i piloti allo stesso giro. Ogni pilota esaurisce i modelli
 della sequenza prima di ripeterli. Con due auto l'alternanza è inevitabile.
 I modelli con una sola vernice partecipano anche con Uguali. Le vernici
 disponibili vengono distribuite in ordine casuale. Il colore del fantasma
-rimane sulla sua auto al cambio. In LAN usa la 3.1 su tutti i PC.
+rimane sulla sua auto al cambio. In LAN usa la 3.1.95 su tutti i PC.
 
 Versioni precedenti
 
@@ -238,7 +488,7 @@ in griglia ricevono colori casuali e i giocatori conservano la scelta
 iniziale. Le vernici possono ripetersi se i piloti superano i colori
 disponibili. Sulle griglie miste più grandi il limite di caricamento
 del gioco può ridurre le varianti disponibili per le auto importate.
-I modelli con una sola vernice conservano quella. In LAN usa la 3.1
+I modelli con una sola vernice conservano quella. In LAN usa la 3.1.95
 su tutti i computer per vedere gli stessi colori.
 
 In Staffetta, scegli Uguali nelle opzioni di gara per avere lo stesso
@@ -265,7 +515,7 @@ Le 18 scie del Turbo sono lunghe il doppio e si muovono a velocità
 doppia rispetto alla 2.8.8. Lo spessore resta invariato. Il centro
 della strada rimane libero in singolo, in LAN e a schermo suddiviso.
 La spinta, la durata del Turbo e la calibrazione delle auto restano
-invariate. Usa la 3.1 su tutti i PC della partita LAN.
+invariate. Usa la 3.1.95 su tutti i PC della partita LAN.
 
 ## Novità della 2.8.8
 
@@ -283,7 +533,7 @@ scia d'acqua artificiale in entrambi i sensi. I guadi restano bagnati.
 Su Giappone C sono corretti i limiti di visibilità delle chiome in due
 zone e le foglie sono visibili anche dal lato opposto. Nessuna nuova
 texture. La calibrazione dei veicoli e l'aderenza restano invariate.
-Usa la 3.1 su tutti i PC della partita LAN.
+Usa la 3.1.95 su tutti i PC della partita LAN.
 
 Dalla versione 2.8.7
 
@@ -402,7 +652,7 @@ sorteggiate nella classe scelta. Con Diversi si usano modelli distinti
 quando possibile. Ogni pilota evita di ripetere la sua auto iniziale se
 ci sono almeno tre modelli. Con due modelli si alternano le due auto.
 Il limite di 11 modelli complessivi, incluse le auto iniziali, mantiene
-il carico entro il massimo precedente. Usa la 3.1 su tutti i PC in LAN.
+il carico entro il massimo precedente. Usa la 3.1.95 su tutti i PC in LAN.
 
 Come la 2.1.2, questa versione usa la distribuzione dei pesi, la frenata e le curve di tenuta laterale di FR3 per le 24 auto importate. Conserva motori, rapporti, masse totali, resistenza aerodinamica e trazione longitudinale della 2.1.1. La ripartizione dei carichi e le sospensioni possono comunque influenzare la partenza e l’uscita dalle curve.
 
@@ -449,7 +699,7 @@ python -B .\Verifica-RS200.py "D:\FR2-2.3" "D:\FR2-2.4"
 
 ## Verifica dello sterzo
 
-Con due copie separate del gioco puoi confrontare le curve della 2.2 e della 3.1. Il controllo legge i file installati senza avviare il gioco. Verifica gli angoli, la risposta ai comandi e il ritorno al centro. Confronta anche i file della fisica e dei motori.
+Con due copie separate del gioco puoi confrontare le curve della 2.2 e della 3.1.93. Il controllo legge i file installati senza avviare il gioco. Verifica gli angoli, la risposta ai comandi e il ritorno al centro. Confronta anche i file della fisica e dei motori.
 
 ```powershell
 python -B .\Verifica-sterzo.py "D:\FR2-2.2" "D:\FR2-2.8.6"
@@ -467,7 +717,7 @@ La velocità a pari giri e la forza motrice per chilo sono confronti teorici. Il
 
 ## Verifica delle dimensioni
 
-[Misure per le 24 auto](Misure-2.1.1.csv) confronta la 2.1, FR3 e la 2.1.1. Passo, carreggiate e dimensioni delle carrozzerie nella 3.1 sono quelli della 2.1.1. Le misure in metri sono ricavate dalla carrozzeria al dettaglio massimo, inclusi i gruppi ottici spenti. Passo e carreggiate sono misurati tra i centri dei mozzi. L’altezza indica l’ingombro verticale della scocca, esclusa la distanza da terra. Sono misure dei modelli di gioco.
+[Misure per le 24 auto](Misure-2.1.1.csv) confronta la 2.1, FR3 e la 2.1.1. Passo, carreggiate e dimensioni delle carrozzerie nella 3.1.95 sono quelli della 2.1.1. Le misure in metri sono ricavate dalla carrozzeria al dettaglio massimo, inclusi i gruppi ottici spenti. Passo e carreggiate sono misurati tra i centri dei mozzi. L’altezza indica l’ingombro verticale della scocca, esclusa la distanza da terra. Sono misure dei modelli di gioco.
 
 ## Ricompilare e confrontare
 
@@ -488,13 +738,13 @@ La procedura compila in una cartella temporanea usando `Sorgenti` e `Prepara-man
 Per confrontare gli installer anche manualmente
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Installa-FR2-Espansione-DLL-3.1.exe', '.\dist\Installa-FR2-Espansione-DLL-3.1.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Installa-FR2-Espansione-DLL-3.1.95.exe', '.\dist\Installa-FR2-Espansione-DLL-3.1.95.exe'
 ```
 
 SHA-256 dell'installer di riferimento
 
 ```text
-2a1f3ed3bd2d37d0f7cacad4381f9e7908801b9eb04e0f4dba144e1cbcd4def3
+306c882b2cecfbe2babe20ec992f86cccf7fdaa0dede78c66ba93b94330869cf
 ```
 
 ## Riproducibilità
@@ -507,7 +757,7 @@ Il compilatore genera ogni volta una data e un identificativo del modulo. Lo scr
 
 - `Sorgenti/Package.cs` e gli altri file C# generano il convertitore e l'installer. `events.c` e le intestazioni contengono la logica dell'espansione.
 - `Sorgenti/Patch251` contiene una copia dei soli sorgenti e dati di base necessari alla compilazione e ai test. L'installer non distribuisce i plugin della patch.
-- LocalAssets.cs verifica gli input e i risultati delle 789 trasformazioni mediante le impronte di manifest.txt. Generazione contiene le regole per i modelli, gli effetti e i percorsi. I file sono prodotti in una cartella temporanea dai dati locali di FR2 e FR3. Alla fine vengono applicate le correzioni della 3.1. Conserva FR2-Backup-Expansion per la disinstallazione.
+- LocalAssets.cs verifica gli input e i risultati delle 790 trasformazioni mediante le impronte di manifest.txt. Generazione contiene le regole per i modelli, gli effetti e i percorsi. I file sono prodotti in una cartella temporanea dai dati locali di FR2 e FR3. Alla fine vengono applicate le correzioni della 3.1.95. Conserva FR2-Backup-Expansion per la disinstallazione.
 - L'installer include un interprete Python temporaneo per eseguire le regole senza installare Python sul PC. archive.py estrae i componenti necessari dalla [distribuzione ufficiale CPython 3.12.8 x64](https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip) verificata tramite SHA-256. [Licenza Python](Sorgenti/vendor/PYTHON-LICENSE.txt). Per ricompilare servono i prerequisiti sopra indicati.
 
 [Note tecniche e test](Sorgenti/README.txt) · [Impronte del pacchetto](SHA256.txt)
@@ -539,7 +789,7 @@ Usare Private per la privata. La versione numerica deve essere superiore
 alla 25.86. Restano obbligatori i controlli sui moduli di base. La stringa
 segnala compatibilità e non certifica la provenienza di una DLL.
 
-Se cambiano i dati generati, aggiornare DataSignature in Package.cs dopo
+Se cambiano i dati generati, aggiornare FalconSignature in Package.cs dopo
 un'installazione di riferimento. È la SHA-256 delle righe dati del manifest
-senza intestazione, Expansion.ini e FR2X82.dll, ordinate con confronto
+senza intestazione, Expansion.ini, FR2X82.dll e le voci Extra311, ordinate con confronto
 ordinale, unite da LF senza terminatore finale e codificate in UTF-8 senza BOM.

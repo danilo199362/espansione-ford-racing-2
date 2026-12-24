@@ -1,19 +1,32 @@
-# Expansion 3.1
+# Ford Racing 2 - Expansion v3.1.95
 
-Changes since the previous public release, 3.0.8.
+## Changes since 3.1
 
-## Turbo mode
+- Adds Drift in Ford Collection, split screen and LAN. In single player, reach the required score and cross the finish line before time runs out. In multiplayer, a late lap scores zero and the race continues.
+- Adds Drift, Overtake, Turbo and Relay record improvements and updates trophy tracking for both directions.
+- Includes the classic tachometer fix and the grip adjustments for the GT70 Concept and Air Force Reserve Focus.
+- Localizes event descriptions, on-screen messages and results.
 
-- **Hold to boost.** Each driver starts each lap with 20 seconds of Turbo. Hold the assigned button to use it and release it to stop boosting immediately. You can save the remaining time for another straight. Starting a new lap refills the reserve to 20 seconds.
-- **Shorter gauge.** A single bar in the upper left shows 16 marks. Each mark represents 1.25 seconds. The forward and chase cameras show the same reserve.
-- **Bot drivers.** Bots use the same reserve and can release and reapply Turbo. They favour straights, ease off in tight turns or under heavy deceleration, and try to save some boost for later in the lap.
+## Installation
 
-These changes apply to single-player, split-screen and LAN Turbo races. Each driver has an independent reserve.
+Close the game. Install the public patch first and then run the expansion installer in the same Ford Racing 2 PC 2004 folder. Keep the existing `FR2-Backup-Expansion` folder. For a first installation or when prompted, select your local Ford Racing 3 folder containing `fr3.exe`. Use matching versions on all LAN computers.
 
-## Install or update
+**Installation order**  
+[Public Patch 25.97](https://github.com/danilo199362/mod-ford-racing-2/releases/tag/v25.97) → [Expansion 3.1.95](https://github.com/danilo199362/espansione-ford-racing-2/releases/tag/v3.1.95) → [Ford Challenge 0.8.32](https://github.com/danilo199362/ford-challenge-ford-racing-2/releases/tag/v0.8.32). Ford Challenge is optional.
 
-Use [Public Patch 25.94](https://github.com/danilo199362/mod-ford-racing-2/releases/tag/v25.94) on Ford Racing 2 for PC (2004). To update from Expansion 3.0.8 or 3.0.9, close the game, run **Installa-FR2-Espansione-DLL-3.1.exe** from **Assets**, select the folder containing `fr2.exe` and choose **Install / Update**. Keep the existing expansion installed and leave `FR2-Backup-Expansion` in place. For a first installation, also select your Ford Racing 3 folder. Use the same patch and expansion versions on every LAN PC.
+## Languages
 
-**Installer SHA-256** `19e6c7321ccfbb313b2661f175f9ff0f882ab890853e6cd8a4f27fa004199e3b`
+The new in-game text follows the language selected in Ford Racing 2. English (UK and US), German, French, Italian, Spanish, Portuguese, Czech, Polish and Russian are supported. Czech, Polish and Russian require the corresponding original language and font files. Voice recordings are unchanged.
 
-To rebuild the installer, extract **Source code (zip)** and run `.\Compila.ps1 -Verifica` in PowerShell. [Installation and build guide](https://github.com/danilo199362/espansione-ford-racing-2/blob/v3.1/INSTALL_EN.txt)
+## Downloads and source
+
+- `Installa-FR2-Espansione-DLL-3.1.95.exe` is the standalone installer.
+- `FR2-Expansion-DLL-3.1.95.zip` includes the installer, guides, build scripts and source files.
+- [Browse this version's source](https://github.com/danilo199362/espansione-ford-racing-2/tree/v3.1.95/Sorgenti) or download GitHub's **Source code (zip)**. Run `.\Compila.ps1 -Verifica` from the extracted folder in PowerShell. See the included build instructions for the required tools.
+
+## SHA-256
+
+```text
+f96cc6c38496fa022b8489b31f369a543662dd1fb619fe37efbbac812ac7a8d8  Installa-FR2-Espansione-DLL-3.1.95.exe
+9e71d2f129d18bfe816195b432556fc3ec3d9ffc16e31d4b7ea020e2b06e97c5  FR2-Expansion-DLL-3.1.95.zip
+```

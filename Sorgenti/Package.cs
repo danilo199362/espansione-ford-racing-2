@@ -11,14 +11,15 @@ using System.Drawing;
 using System.Text;
 using System.Threading;
 [assembly: AssemblyTitle("Ford Racing 2 - Multilingual Expansion")]
-[assembly: AssemblyVersion("3.1.0.0")]
-[assembly: AssemblyFileVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.1.95.0")]
+[assembly: AssemblyFileVersion("3.1.95.0")]
 class Package {
  const string Clean="DE0E88A1BDA9DF8AEBD1EA1D27CE7BAE500645AEA9722E96B385324812E49768";
- const string Title="DLL Expansion 3.1",Layer="Expansion";
+ const string Title="DLL Expansion 3.1.95",Layer="Expansion";
  const string Plugin=@"plugins\FR2Mod21.asi";
  const string Lan=@"plugins\FR2Lan25.asi";
  const string BaseLan="C7D284EEC1DF80E24C8C0AE41473D1A9C4CC6696A9B9598561C26532B9D98043";
+ static bool SupportedLoader(string h){return h==Loader251||h=="9D8D37D393C989BADF76714C3EAC111250503D61F53D1069F8094FF470F84FC0";}
  const string Loader251="E0942E503AFF3591BF8A51C3C4E8E30ECBD3640FED8395F0BA6890523ACF0AAA";
  // Released builds only. The edition also selects the local diagnostics default.
  static readonly Dictionary<string,string> RaceReleases=new Dictionary<string,string>{
@@ -26,7 +27,12 @@ class Package {
   {"135A2A56A8E2D8C67E4562809CA9FB5F9B05F128CFB8184790CB4D1D25D9EC3E","25.86 (Public)"},
  };
  const string Dll=@"FR2Mod\FR2X82.dll", Ini="Expansion.ini", Index=@"FR2-Backup-Expansion\manifest.txt";
- const string DataSignature="23194869CB11767F1BAF52C78B25A976CDB6A3F448FA633909AF61CB33A9AB76";
+ const string GripSignature="CA1148BFED28A16019119491BC44C3B158EE1FB291C32B47144D8F10AEFA4DC6";
+ const string DialSignature="0650D83D64696EC8A3564236636E2F4FB49959D74FA355BA5D05C092CC4D9F89";
+ const string FalconSignature="FB553B3DC915B479059869144B3FBFAF9DAEB53E212B9D5D54669DB32E4E1692";
+ const string DriftSignature="E72603E400F814DDD45CF8B330FD2B637A49FE8B8E2B39FE2FDCFB77A0B2C6C9";
+ const string DataSignature="EDEB4C3D1A90F2B3F192916E94D144BDF3A51617784E0216FBE54E829C9C52ED";
+ const string PreviousDataSignature="23194869CB11767F1BAF52C78B25A976CDB6A3F448FA633909AF61CB33A9AB76";
  // Later patches opt in at build time, never through an editable game setting.
  static string CompatibleRelease(string path){
   if(!File.Exists(path))return null;
@@ -36,8 +42,92 @@ class Package {
   if(matches.Count!=1||!Version.TryParse(matches[0].Groups[1].Value,out ver)||ver<=new Version(25,86))return null;
   return ver+" ("+matches[0].Groups[2].Value+")";
  }
+ const string Directions=@"plugins\FR2Directions314.asi",Collection=@"plugins\FR2Collection311.asi";
+ static bool Extra311(string path){
+  return path==Directions||path==Collection||path==@"GRAPHICS\GAME\TROPHY2\EXP311M3.dxg"||
+   path==@"GRAPHICS\GAME\MODEICON\DRIFT.DXG"||path==@"GRAPHICS\GAME\MODEICON\DRIFT.PAG"||path==@"GRAPHICS\GAME\TROPHY2\EXP311M0.dxg"||
+   path==@"GRAPHICS\GAME\TROPHY2\EXP311M1.dxg"||path==@"GRAPHICS\GAME\TROPHY2\EXP311M2.dxg";
+ }
+ // FR3 road rear/front ratios on FR2's grip scale: 36*47.58/47.07
+ // and 38*49.59/44.74. The Focus also has equal off-road grip in FR3.
+ // Apply after conversion or to a staged copy on update. X17/X20 and
+ // the native WRC/GT records remain intact.
+ static void RearGrip(string game,string stage){
+  const string rel=@"DATA\ASCII\CARS\TYREDATA.DAT";
+  const string prior="8E03E8E56088ED9596429CAFB4E4DF6C4089F2A834B6921B8AC47257AE06318D";
+  const string tuned="4D4FDFC9E3159190163658034FE634BD3B8587DEA86FC72A4976975719BBBCDA";
+  string dest=At(stage,rel);
+  string source=File.Exists(dest)?dest:At(game,rel);
+  string hash=Hash(source);
+  if(hash==tuned)return;
+  Require(hash==prior,"Unrecognized expansion tyre data. Check "+rel);
+  var enc=Encoding.GetEncoding(28591);
+  string data=enc.GetString(File.ReadAllBytes(source));
+  data=SetGrip(data,"Y17","ROAD","32.0","36.39");
+  data=SetGrip(data,"Y17","OFFROAD","30.0","33.5");
+  data=SetGrip(data,"Y20","ROAD","37.50","42.12");
+  Directory.CreateDirectory(Path.GetDirectoryName(dest));
+  File.WriteAllBytes(dest,enc.GetBytes(data));
+  Require(Hash(dest)==tuned,"Rear tyre verification failed.");
+ }
+ static string SetGrip(string data,string tyre,string surface,string before,string after){
+  int start=data.IndexOf(":TYPE "+tyre+"\r\n",StringComparison.Ordinal);
+  Require(start>=0,"Missing tyre "+tyre);
+  int end=data.IndexOf("\r\n:TYPE ",start,StringComparison.Ordinal);
+  Require(end>start,"Incomplete tyre "+tyre);
+  string key="\r\n:"+surface+"_MAGIC_GRIP_NUMBER ";
+  return data.Substring(0,start)+data.Substring(start,end-start).Replace(key+before+"\r\n",key+after+"\r\n")+data.Substring(end);
+ }
+ static void ExtraFiles(string game,string stage){
+  RearGrip(game,stage);
+  string path=At(stage,Collection);
+  Directory.CreateDirectory(Path.GetDirectoryName(path));
+  using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("collection"))
+  using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write))input.CopyTo(f);
+  using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("directions"))
+  using(var f=new FileStream(At(stage,Directions),FileMode.CreateNew,FileAccess.Write))input.CopyTo(f);
+  Cups311.Drift(game,stage);
+  Cups311.Create(game,stage);
+  // Both full conversions and incremental installs use the same staged fix.
+  const string falcon=@"3DDATA\CARS\X21";
+  string target=At(stage,falcon);
+  string source=File.Exists(Path.Combine(target,"3dobjs.xbx"))?target:At(game,falcon);
+  string mesh=Hash(Path.Combine(source,"3dobjs.xbx")),vertices=Hash(Path.Combine(source,"3dobjsp.xbx"));
+  const string fixedMesh="515AEB39E53E025D56DF37EECFFCD16352CDA394A9F3642E432CB10BD0A6C19C",
+               fixedVertices="CFC28D041117C740FB0FBD9664D1B8EE7F60F651A45D63FE61C90F7403B0E079";
+  if(mesh!=fixedMesh||vertices!=fixedVertices){
+   Require(mesh=="EA770F4793B16F141E7384557522545206C42B6E88C0E5B26F8629ED69C72335"&&
+           vertices=="918C1AEB1233D44B799F07E6EF98552D6BC667FE583991C571D3BF552434A57A","Unrecognized X21 model.");
+   Mesh.Falcon389(source,target);
+   Require(Hash(Path.Combine(target,"3dobjs.xbx"))==fixedMesh&&Hash(Path.Combine(target,"3dobjsp.xbx"))==fixedVertices,"X21 verification failed.");
+  }
+  // 3.1.8. Some AI cars are rendered without a tracked driver slot.
+  // Protect those draws in the asset itself. In the native distance
+  // loop (42F320), the first matching upper bound wins. Keep the near
+  // cut and the invisible level. Never change stock cars or course LODs.
+  for(int i=0;i<24;i++){
+   string rel=@"3DDATA\CARS\X"+i.ToString("00")+@"\3DOBJDB.BIN";
+   string dest=At(stage,rel);
+   var data=File.ReadAllBytes(File.Exists(dest)?dest:At(game,rel));
+   int pos=-1;
+   for(int o=4;o+20<=data.Length;o+=4){
+    if(BitConverter.ToInt32(data,o-4)!=5||BitConverter.ToInt32(data,o)!=0||
+       BitConverter.ToSingle(data,o+16)!=380f)continue;
+    float near=BitConverter.ToSingle(data,o+4),mid=BitConverter.ToSingle(data,o+8),far=BitConverter.ToSingle(data,o+12);
+    if((near!=10f&&near!=15f)||!(((mid==35f||mid==45f||mid==50f)&&(far==65f||far==70f))||
+       (mid==380f&&far==380f)))continue;
+    Require(pos<0,"Ambiguous vehicle detail table: "+rel);
+    pos=o;
+   }
+   Require(pos>=0,"Missing vehicle detail table: "+rel);
+   Buffer.BlockCopy(data,pos+16,data,pos+8,4);
+   Buffer.BlockCopy(data,pos+16,data,pos+12,4);
+   Directory.CreateDirectory(Path.GetDirectoryName(dest));
+   File.WriteAllBytes(dest,data);
+  }
+ }
  static string Signature(IEnumerable<string> lines){
-  var rows=lines.Where(s=>!s.StartsWith(Ini+"|",StringComparison.Ordinal)&&!s.StartsWith(Dll+"|",StringComparison.Ordinal));
+  var rows=lines.Where(s=>!Extra311(s.Split('|')[0])&&!s.StartsWith(Ini+"|",StringComparison.Ordinal)&&!s.StartsWith(Dll+"|",StringComparison.Ordinal));
   using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(String.Join("\n",rows.OrderBy(s=>s,StringComparer.Ordinal))))).Replace("-","");
  }
  // Only copy converter inputs. Read replaced originals from the initial backup.
@@ -72,9 +162,15 @@ class Package {
   }
   Require(old.ContainsKey(Dll)&&old[Dll][1]=="-"&&old.ContainsKey(Ini)&&old[Ini][1]=="-"&&old.ContainsKey(PacificLine)&&old.ContainsKey(JapanVertices),"Incomplete expansion backup.");
   Directory.CreateDirectory(stage);
-  bool same=Signature(lines.Skip(1))==DataSignature;
+  string signature=Signature(lines.Skip(1));
+  bool same=signature==GripSignature||signature==DialSignature||signature==FalconSignature||signature==DriftSignature||signature==DataSignature||signature==PreviousDataSignature;
   if(same){
-   log("Data verified. Updating the expansion module only...");
+   log("Data verified. Checking expansion components...");
+   if(signature!=GripSignature&&signature!=DialSignature){
+    log("Rebuilding the two 5000 rpm dials for the Model T and Model A...");
+    Mesh.UpdateDials(game,temp);
+   }
+   ExtraFiles(game,stage);
    string module=At(stage,Dll);
    Directory.CreateDirectory(Path.GetDirectoryName(module));
    using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("module"))
@@ -91,7 +187,7 @@ class Package {
   var next=new List<string>{lines[0]};
   foreach(var r in old.Values){
    string rel=r[0];
-   if(rel!=Ini&&(!same||rel==Dll)){
+   if(rel!=Ini&&(!same||File.Exists(At(stage,rel)))){
     string target=Hash(At(stage,rel));
     Require(target!="-","Unsupported expansion layout: "+rel);
     if(target!=r[2]){
@@ -101,18 +197,19 @@ class Package {
    }
    next.Add(String.Join("|",r));
   }
-  if(!same){
+  {
    foreach(string path in Directory.GetFiles(stage,"*",SearchOption.AllDirectories)){
     string rel=path.Substring(stage.Length+1);
     if(old.ContainsKey(rel))continue;
     Require(Allowed(rel),"Unexpected file: "+rel);
     string before=Hash(At(game,rel)),after=Hash(path);
+    if(Extra311(rel))Require(before=="-","Existing file outside expansion: "+rel);
     if(before==after)continue;
     Require(before=="-","Existing file outside the expansion backup: "+rel);
     rows.Add(new[]{rel,before,after});
     next.Add(rel+"|"+before+"|"+after);
    }
-   Require(Signature(next.Skip(1))==DataSignature,"Expansion data verification failed. The installed files have not been changed.");
+   Require(Signature(next.Skip(1))==GripSignature,"Expansion data verification failed. The installed files have not been changed.");
   }
   if(rows.Count==0)return;
   // Commit the manifest last through the same rollback journal as the installed files.
@@ -143,7 +240,7 @@ class Package {
  static void Require(bool ok,string message){if(!ok)throw new IOException(message);}
  static void Prepare(string game,string three,string temp,string stage,string id,Action<string> log){
   string plugin=Hash(At(game,Plugin));
-  Require(id==Clean&&plugin==Loader251,"Install DLL Patch 25.86 or a later compatible release on the original 2004 PC version of Ford Racing 2 first.");
+  Require(id==Clean&&SupportedLoader(plugin),"Install DLL Patch 25.86 or a later compatible release on the original 2004 PC version of Ford Racing 2 first.");
   bool priv=CheckBase(game,log);
   Require(Hash(At(game,Lan))==BaseLan,"Install DLL Patch 25.86 or a later compatible release first.");
   CheckAssets(game,three,temp,stage,priv,log);
@@ -154,7 +251,7 @@ class Package {
   if(!RaceReleases.TryGetValue(race,out release))release=CompatibleRelease(At(game,@"FR2Mod\FR2Race21.dll"));
   Require(release!=null,"Install Patch 25.86 or a later compatible release (public or private) before installing or updating the expansion.");
   string lan=Hash(At(game,Lan));
-  Require(lan==BaseLan&&Hash(At(game,Plugin))==Loader251,"The FR2Lan25.asi module from DLL Patch 25.86 or a later compatible release is required.");
+  Require(lan==BaseLan&&SupportedLoader(Hash(At(game,Plugin))),"The FR2Lan25.asi module from DLL Patch 25.86 or a later compatible release is required.");
   bool priv=release.EndsWith(" (Private)",StringComparison.Ordinal);
   Require(Hash(At(game,"dsound.dll"))=="9F77E5FC7DCCE8D34556A943191E43BF92386ED87EECC6E83423D143E83129F1","Unrecognized DLL loader.");
   foreach(string key in new[]{@"FR2Mod\Config.ini",@"UI\LAN10.UI",@"UI\NET19.UI",@"UI\R18H.UI"})
@@ -206,6 +303,7 @@ class Package {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(pair.Value))
    using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write))stream.CopyTo(f);
   }
+  ExtraFiles(game,stage);
   File.WriteAllText(At(stage,"Expansion.ini"),"[Game]\r\nMode=0\r\nTurboScan=64\r\nTurboScan2=65\r\n\r\n[Expansion]\r\n; Suoni motore FR3 solo sulle vetture importate.\r\nEngineSounds=1\r\n; Log locali e marcatori F9. 1 = attivi, 0 = disattivi.\r\nTelemetry="+(priv?"1":"0")+"\r\n",Encoding.ASCII);
  }
  static void Run(string path,string three,bool remove,Action<string> log,string export=null){
@@ -239,7 +337,7 @@ class Package {
    if(upgrade){
     final=Clean;
     PlanUpgrade(game,three,temp,stage,backup,rows,CheckBase(game,log),log);
-    if(rows.Count==0){log("Expansion 3.1 is already installed and verified.");return;}
+    if(rows.Count==0){log("Expansion 3.1.95 is already installed and verified.");return;}
    }else if(!remove){
     Directory.CreateDirectory(stage);Directory.CreateDirectory(prior);
     log("Checking the game version and preparing files...");
@@ -248,6 +346,7 @@ class Package {
     foreach(string file in Directory.GetFiles(stage,"*",SearchOption.AllDirectories)){
      string rel=file.Substring(stage.Length+1),target=At(game,rel),before=Hash(target),after=Hash(file);
      Require(Allowed(rel),"Unexpected file: "+rel);
+     if(Extra311(rel))Require(before=="-","Existing file outside expansion: "+rel);
      if(before==after){if(export!=null)File.Delete(file);continue;}
      if(before!="-"){string saved=At(prior,rel);Copy(target,saved);Require(Hash(saved)==before,rel);}
      rows.Add(new[]{rel,before,after});
@@ -327,7 +426,7 @@ class Package {
   if(new[]{@"UI\LAN10.UI",@"UI\NET19.UI",@"UI\R18H.UI"}.Contains(rel,StringComparer.OrdinalIgnoreCase))return false;
   if(rel.Equals(@"DATA\ASCII\CARS\CARSETUP.DAT",StringComparison.OrdinalIgnoreCase))return false;
   if(rel==@"FR2Mod\Terrain284.dat"||rel==@"FR2Mod\Engines88.dat"||System.Text.RegularExpressions.Regex.IsMatch(rel,@"^SOUNDS\\x88_[0-3]\.spc\z"))return true;
-  return rel=="Expansion.ini"||rel==@"FR2Mod\FR2X82.dll"||
+  return rel==Directions||rel==Collection||rel=="Expansion.ini"||rel==@"FR2Mod\FR2X82.dll"||
    new[]{@"3DDATA\",@"DATA\ASCII\",@"GRAPHICS\",@"UI\"}.Any(x=>rel.StartsWith(x,StringComparison.OrdinalIgnoreCase));
  }
  static TextBox PathRow(Form form,string label,int y){
@@ -373,7 +472,7 @@ class Package {
    worker.ProgressChanged+=(x,t)=>{status.Text=(string)t.UserState;};
    worker.RunWorkerCompleted+=(x,t)=>{
     busy=false;foreach(Control ctrl in f.Controls)ctrl.Enabled=true;
-    string result=t.Error!=null?t.Error.Message:del?"Expansion uninstalled. Your saved games have been preserved.":"Expansion 3.1 is ready. Run fr2.exe to play.";
+    string result=t.Error!=null?t.Error.Message:del?"Expansion uninstalled. Your saved games have been preserved.":"Expansion 3.1.95 is ready. Run fr2.exe to play.";
     if(t.Error!=null||!status.Text.Contains("saved in"))status.Text=result;
     MessageBox.Show(f,result,Title,MessageBoxButtons.OK,t.Error!=null?MessageBoxIcon.Warning:MessageBoxIcon.Information);
    };worker.RunWorkerAsync();

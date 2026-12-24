@@ -9,7 +9,7 @@ SCREENS=0x79000
 CAPACITY=2048
 # PC 2004 cut selector, activation and track budget. Keep relocation entries shared
 # between build.py and the x86 tests.
-HOOKS12={0xdc27c:(0x77220,"e81ff6ffff"),
+HOOKS12={0x8323a:(0x54b0,'e891010000'),0xdc27c:(0x77220,"e81ff6ffff"),
          0xdc0db:(0x743b0,"89c38b008945e0"),
          0x384dc:(0x77580,"e83f6effff"),
          0x3851d:(0x77620,"e8ae010000"),
@@ -231,14 +231,14 @@ def layout(extra,parts):
         mov edx,359
         jmp 0x4012e5
     """)
-    # FR2 copies 61 bytes on stock tracks. Each Sorpasso class has
+    # FR2 copies 61 bytes on stock tracks. Each expansion class has
     # exactly 5 x 12 bytes. Keep the next class's initials intact.
     relay91(0x74cc0,'b93d000000833d44947b0000740149e9c1c1cbff'+'00'*12,"""
         mov ecx,61
         cmp dword ptr [0x7b9444],0
         jne exact
-        cmp dword ptr [0x7b9024],2
-        jne done
+        cmp dword ptr [0x7b9024],0
+        je done
     exact:
         dec ecx
     done:
@@ -356,7 +356,7 @@ def layout(extra,parts):
         add esp,4
         jmp 0x7b7e80
     solo:
-        fld dword ptr [0x7b8008]
+        fld dword ptr [0x7b9e1c]
         jmp 0x7b7e80
     """)
     # Returning to solo must restore Relay as well as Turbo.
@@ -716,8 +716,10 @@ def layout(extra,parts):
     # adjusted viewport. Preserve native font and colour for the next pass.
     relay91(0x77220,None,'''pushfd
         pushad
-        cmp dword ptr [0x7b9024],1
-        jne restore
+        mov eax,[0x7b9024]
+        dec eax
+        cmp eax,1
+        ja restore
         cmp dword ptr [0x7b1000],0
         je restore
         push ecx
@@ -896,4 +898,6 @@ def layout(extra,parts):
     remember150(relay91)
     from visual151 import draw151
     draw151(relay91)
+    from drift315 import widgets
+    widgets(extra, relay91)
     return pointers
