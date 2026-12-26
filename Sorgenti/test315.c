@@ -44,6 +44,31 @@ int main(void){
   }
  }
  puts("OK Drift 391: 120 percent of 3.1.90 solo and per-lap multiplayer timers, 57 lengths x 4 levels");
+ // All off-road layouts, including the actual file names of each import.
+ const char *dirt[]={"DESA","DESB","DESC","JUNGA","JUNGB","JUNGC",
+  "ALASAF","ALASAR","ALASBF","ALASBR","ALASCF","ALASCR","PACAF","PACAR","PACBF","PACBR","PACCF","PACCR"};
+ const float lengths[]={3602.68f,3450.97f,3142.39f,3713.46f,3471.11f,4370.78f,
+  2784.26f,2766.10f,2614.53f,2607.40f,2951.35f,2981.11f,2956.38f,2899.82f,3258.47f,3268.60f,2931.10f,2927.94f};
+ for(unsigned k=0;k<sizeof dirt/sizeof dirt[0];k++){
+  strcpy(track18,dirt[k]);assert(dirt398(track18));
+  float m=lengths[k];int low=100*(int)roundf(60*m/3500.f);
+  for(int lvl=1;lvl<=4;lvl++){
+   init(2,200);begin315(m,lvl,143);
+   assert(end19>=150.f&&(lvl<3||end19==150.f));
+   assert(drift315.goal==(lvl==1?low:lvl==2?100*(int)roundf((low+9900)/200.f):9900));
+   init(4,200);begin316(m,3,6,lvl);
+   assert(limit316>=150.f&&(lvl<3||limit316==150.f));
+  }
+ }
+ assert(!dirt398("DESERT")&&!dirt398("PACIFINW")&&!dirt398("")&&dirt398("ALASA")&&dirt398("PACA"));
+ strcpy(track18,"PACAR");init(2,210);select315(1);net=0;humans=1;
+ begin315(2899.815186f,2,143);
+ assert(drift315.goal==7500&&end19==150.f);
+ assert(Event(326,(void*)1)==5000&&Event(326,(void*)2)==7500&&Event(326,(void*)3)==9900&&end19==150.f);
+ assert(!Event(326,(void*)5));
+ started=1;assert(!Event(326,(void*)1));started=0;
+ strcpy(track18,"JAPB");assert(!Event(326,(void*)3));
+ puts("OK Drift 398: 12 off-road tracks, solo and MP timers, FC69 levels and isolation");
  // FC07, X21 on Lost Village. Restrict changes to the deadline.
  for(int i=1;i<=4;i++){
   init(2,200);begin315(4407.404785f,i,160);

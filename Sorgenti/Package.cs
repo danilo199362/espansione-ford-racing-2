@@ -11,11 +11,11 @@ using System.Drawing;
 using System.Text;
 using System.Threading;
 [assembly: AssemblyTitle("Ford Racing 2 - Multilingual Expansion")]
-[assembly: AssemblyVersion("3.1.95.0")]
-[assembly: AssemblyFileVersion("3.1.95.0")]
+[assembly: AssemblyVersion("3.1.98.0")]
+[assembly: AssemblyFileVersion("3.1.98.0")]
 class Package {
  const string Clean="DE0E88A1BDA9DF8AEBD1EA1D27CE7BAE500645AEA9722E96B385324812E49768";
- const string Title="DLL Expansion 3.1.95",Layer="Expansion";
+ const string Title="DLL Expansion 3.1.98",Layer="Expansion";
  const string Plugin=@"plugins\FR2Mod21.asi";
  const string Lan=@"plugins\FR2Lan25.asi";
  const string BaseLan="C7D284EEC1DF80E24C8C0AE41473D1A9C4CC6696A9B9598561C26532B9D98043";
@@ -337,7 +337,7 @@ class Package {
    if(upgrade){
     final=Clean;
     PlanUpgrade(game,three,temp,stage,backup,rows,CheckBase(game,log),log);
-    if(rows.Count==0){log("Expansion 3.1.95 is already installed and verified.");return;}
+    if(rows.Count==0){log("Expansion 3.1.98 is already installed and verified.");return;}
    }else if(!remove){
     Directory.CreateDirectory(stage);Directory.CreateDirectory(prior);
     log("Checking the game version and preparing files...");
@@ -472,7 +472,7 @@ class Package {
    worker.ProgressChanged+=(x,t)=>{status.Text=(string)t.UserState;};
    worker.RunWorkerCompleted+=(x,t)=>{
     busy=false;foreach(Control ctrl in f.Controls)ctrl.Enabled=true;
-    string result=t.Error!=null?t.Error.Message:del?"Expansion uninstalled. Your saved games have been preserved.":"Expansion 3.1.95 is ready. Run fr2.exe to play.";
+    string result=t.Error!=null?t.Error.Message:del?"Expansion uninstalled. Your saved games have been preserved.":"Expansion 3.1.98 is ready. Run fr2.exe to play.";
     if(t.Error!=null||!status.Text.Contains("saved in"))status.Text=result;
     MessageBox.Show(f,result,Title,MessageBoxButtons.OK,t.Error!=null?MessageBoxIcon.Warning:MessageBoxIcon.Information);
    };worker.RunWorkerAsync();

@@ -42,8 +42,9 @@ static void reference91(float speed,float dt){
  if(speed>playerPace91)playerPace91=speed;
  else playerPace91=fmaxf(speed,playerPace91-9.f*dt);
 }
+enum { TRAFFIC_PACE_PERCENT = 80 };
 static float ceiling91(void){
- return playerPace91>0?fmaxf(5.f,.92f*playerPace91):5.f;
+ return playerPace91>0?fmaxf(5.f,(TRAFFIC_PACE_PERCENT/100.f)*playerPace91):5.f;
 }
 static void reset19(void){
  playerPace91=0;

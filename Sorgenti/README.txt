@@ -1,3 +1,44 @@
+3.1.98
+Drift315.h distingue le piste con l'identificativo attivo, comprese le
+varianti F/R. La soglia è usata solo nel singolo. Drift316.h usa il
+tempo per giro in multiplayer. L'evento 326 conferma il livello scelto
+dalla carriera prima del via e restituisce il punteggio richiesto.
+test315.c copre i tempi, i livelli, il ritorno su asfalto e FC69.
+
+3.1.97
+La registrazione locale usa il flusso della fisica già presente.
+I primi 48 campi del CSV mantengono lo stesso ordine. Frequenza indicativa
+di 20 campioni al secondo per veicolo, con campioni extra per le marcature.
+Per l'analisi usa le righe sample e separa ogni file per processo e race.
+
+native_mode identifica Inseguimento (1), Eliminazione (3), Gara standard
+(5) e Duello (8). Staffetta usa native_mode 5 con mode 3.
+engine_level è il livello del motore. super_hard legge il selettore
+supplementare locale per la modalità attiva. In LAN fa fede l'host.
+reverse indica l'inversione nativa. Per i percorsi importati leggi anche
+track. control_type identifica il pilota attuale (1 IA, 4 giocatore).
+model_id vale 0-34 per le auto del gioco, 100-123 per le importate
+e -1 se sconosciuto. slot indica il posto fisico, che può essere riusato.
+lap_raw e duel_round_raw sono contatori interni. active_rival vale 1
+per il rivale attivo in Duello. path_fraction è la posizione normalizzata
+sulla pista. Per il distacco correggi il passaggio da 1 a 0 e confronta
+le due vetture allo stesso istante tramite sample_ms.
+
+power_in e power_base sono i moltiplicatori letti prima e dopo la
+chiamata alla patch base. power_out è il valore al campionamento
+nell'espansione. kmh_in, kmh_base e kmh seguono lo stesso ordine.
+Questi valori sono istantanei. Il moltiplicatore di potenza non equivale
+alla variazione percentuale di velocità. accel_mps2 è la variazione
+della velocità scalare divisa per sim_interval_s, tempo di simulazione
+accumulato tra due campioni. Assente al primo campione o alla ripresa.
+Per isolare un sorpasso controlla anche acceleratore, marcia, regime,
+posizione, rettilineo e possibili urti. test397.c verifica i cinque casi
+su dati simulati.
+
+3.1.96
+Sorpasso usa TRAFFIC_PACE_PERCENT in overtake19.h per il limite dell'80%.
+Il controllo vale anche per spawn46. I test sono in events.c e test91.c.
+
 3.1.94
 Package.RearGrip aggiorna nel file temporaneo TYREDATA.DAT solo i
 coefficienti posteriori Y17 e Y20 dopo la conversione o in fase di

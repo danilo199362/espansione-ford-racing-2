@@ -298,6 +298,16 @@ __declspec(dllexport) int __cdecl RegisterExpansion251(const Host251 *api){
 #endif
 __declspec(dllexport) int __cdecl Event(int action,void *entity){
  if(!baseEvent)return 0;
+ // Career confirms the selected difficulty after course loading, including retries.
+ // Do not carry overrides to Collection, network games, or another event.
+ if(action==326){
+  DWORD level=(DWORD)entity;
+  if(!drift315.active||picked315!=1||started||finished||net||humans!=1||
+     level<1||level>4||!dirt398(track18))return 0;
+  drift315.goal=driftTarget398(soloMeters398,(int)level);
+  if(level>=3)end19=150.f;
+  return drift315.goal;
+ }
  if(action==321)return (int)open384();
  if(action==322)return (int)records384();
  if(action==324)return passSolo388()&&finished?points95():0;
@@ -615,6 +625,8 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   if(action==55||action==54)baseEvent(56,(void*)selection);
   return value;
  }
+ Pace397 pace={0};
+ if(action==9&&entity&&trace18)pace=before397(entity);
  int r=action==9&&entity&&net?dispatch304(entity):baseEvent(action,entity);
  // Event 17 re-enables the old window every frame on the LAN results menu.
  if(action==17&&nativeBoard384&&board384)board384->show=0;
@@ -707,7 +719,15 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
    U(raceBase+0x96e0)|=1u<<j;
    return 0;
   }
-  if(U(ctx)!=5)return r;
+  if(pace.drive==w){
+   pace.basePower=*(float*)(w+0xf4);
+   pace.baseSpeed=speed397(body);
+  }
+  if(U(ctx)!=5){
+   // Observe native races without running any expansion physics or input logic.
+   if(U(ctx)==1||U(ctx)==3||U(ctx)==8)sample18(j,props,body,0,entity,&pace);
+   return r;
+  }
   Keys303 *input=step303(j,body,props);
   if(human302(j)){
    if(!(enabled&&mode==3))sampleHuman302(j,props,body,w,*(float*)0x52e810);
@@ -734,10 +754,10 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
             *(float*)0x52e810,road32[j].ground);
   onGrid29(j,body,w,U(0x78e7c0+j*0x14c+0xb4),GetTickCount());
   if(enabled&&mode==4){
-   track151(j,props);sample18(j,props,body,0);
+   track151(j,props);sample18(j,props,body,0,entity,&pace);
    step316(j,props,body,w);return r;
   }
-  if(!enabled){track151(j,props);sample305(j,props,body,*(float*)0x52e810);sample18(j,props,body,0);return r;}
+  if(!enabled){track151(j,props);sample305(j,props,body,*(float*)0x52e810);sample18(j,props,body,0,entity,&pace);return r;}
   int key=0;
   if(playing303())key=input?input->turbo:0;
   else if(!j||(!net&&j<humans)){
@@ -757,7 +777,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
 #ifndef LABX
    if(j==1&&started&&elapsed>=5&&!logged48&&U(0x52cf9c)&&U(U(0x52cf9c)+4)){
     DWORD scene=U(U(0x52cf9c)+4);
-    char dbg[144];snprintf(dbg,sizeof dbg,"Traffic 92%% menu=%d engine=%lu expert=%d power=%.3f",difficulty39,U(scene+0x6c),U((raceBase+0x1f28))==5,*(float*)(w+0xf4));
+    char dbg[144];snprintf(dbg,sizeof dbg,"Traffic %d%% menu=%d engine=%lu expert=%d power=%.3f",TRAFFIC_PACE_PERCENT,difficulty39,U(scene+0x6c),U((raceBase+0x1f28))==5,*(float*)(w+0xf4));
     report(dbg);logged48=1;
    }
 #endif
@@ -825,7 +845,7 @@ __declspec(dllexport) int __cdecl Event(int action,void *entity){
   if(mode==2&&!drift315.active&&started&&!finished)recycle39(j,w,props,body);
   track151(j,props);
   sample305(j,props,body,*(float*)0x52e810);
-  sample18(j,props,body,key);
+  sample18(j,props,body,key,entity,&pace);
   if(mode==2&&started&&!ended42){
    U((raceBase+0x902c))=1;
 #ifndef LABX
@@ -941,16 +961,26 @@ int main(void){
    float bot[]={42,3,56};
    reference91(50,dt);
    for(int k=0;k<4*hz;k++)traffic47(2,hypotf(bot[0],bot[2]),dt,bot);
-   assert(fabsf(hypotf(bot[0],bot[2])-46.f)<.01f&&bot[1]==3);
-   assert(fabsf(ceiling91()-46.f)<.01f);
+   assert(fabsf(hypotf(bot[0],bot[2])-40.f)<.01f&&bot[1]==3);
+   assert(fabsf(ceiling91()-40.f)<.01f);
    float savedAvg=avg39;
    avg39=43.f;
    init(2,240);
    reference91(30,dt);
-   assert(fabsf(spawn46(3)-27.6f)<.01f);
+   assert(fabsf(spawn46(3)-24.f)<.01f);
    avg39=savedAvg;
    bot[0]=10;bot[2]=0;traffic47(2,10,dt,bot);assert(bot[0]==10);
    init(2,240);assert(!playerPace91);
+   assert(ceiling91()==5.f);
+   reference91(150.f/3.6f,dt);
+   assert(fabsf(ceiling91()*3.6f-120.f)<.01f);
+   for(int j=1;j<8;j++){
+    float v[]={0,2,150.f/3.6f};
+    for(int k=0;k<2*hz;k++)traffic47(j,v[2],dt,v);
+    assert(fabsf(v[2]*3.6f-120.f)<.01f&&v[1]==2);
+    assert(spawn46(j)<=ceiling91());
+   }
+   init(2,240);
   }
   init(3,240);
   for(int n=0;n<60*hz;n++){
@@ -994,7 +1024,7 @@ int main(void){
  for(int i=0;i<24;i++)assert(quality511(8+i,0,1,0)>quality511(9+i,0,1,0));
  for(int i=5;i<38;i++)assert(quality511(6,i*.1f,1,0)>quality511(6,(i+1)*.1f,1,0));
  puts("OK 306: relay 120 km/h, 10x, 30s, both orders at 30/60/120 Hz");
- puts("OK traffic 92%, paired relay both orders, 10x draft / 30s offset at 30/60/120 Hz");
+ puts("OK traffic 80%, paired relay both orders, 10x draft / 30s offset at 30/60/120 Hz");
  return 0;
 }
 #endif

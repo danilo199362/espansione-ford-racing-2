@@ -1,6 +1,39 @@
 FORD RACING 2 FOR PC
-Expansion DLL 3.1.95
+Expansion DLL 3.1.98
 Requires Patch 25.86 (public or private) or a later compatible release.
+
+Off-road Drift
+
+All 12 off-road tracks in both directions give you 2:30 on Hard and
+Super Hard. Easy and Medium give you at least 2:30, keeping longer
+limits where applicable. In solo play, reach the target and cross the
+finish line before the race timer expires. Scores above 9,900 count
+in full for records. Easy keeps the previous target. Medium is halfway
+between Easy and 9,900, rounded to the nearest hundred. Hard and Super
+Hard require 9,900 points. For the Escort RS2000 on White Sands reverse
+the targets are 5,000, 7,500, 9,900 and 9,900 points respectively.
+
+In LAN and split-screen Drift the timer applies to each lap. Timing out
+costs that lap's points only. Highest total wins. Update all LAN PCs.
+For career play install this expansion first, then Ford Challenge 0.8.40.
+Road tracks and ovals keep their existing rules.
+
+Race telemetry
+
+With Telemetry=1 in [Expansion] in Expansion.ini, local CSV files in
+FR2Mod\Telemetry record player and AI speed, acceleration, position,
+difficulty and power multipliers for Duel, Standard Race, Drafting,
+Elimination and Relay. Press F9 to mark a pass if desired. Recording
+is automatic. Updates retain your current setting. Racing rules and
+vehicle performance are unchanged.
+
+Overtake
+
+Traffic now targets a maximum of 80% of the player's reference speed,
+down from 92% in 3.1.95. At a steady 150 km/h the cap drops from 138 to
+120 km/h. This applies to returning cars and all difficulty settings in
+Ford Collection and Ford Challenge. The minimum cap of 18 km/h, gradual
+braking, gaps, time limits, goals and scoring remain unchanged.
 
 In-game languages
 
@@ -9,8 +42,8 @@ supports English (UK and US share translations), German, French, Italian,
 Spanish, Portuguese, Czech, Polish and Russian. Model and imported track
 names retain their catalogue names. Voices, gameplay and saves are unchanged.
 
-With the game closed, update your edition of Patch 25.97 first, followed by
-Expansion 3.1.95 and, if used, Ford Challenge 0.8.32. The base patch also
+With the game closed, update your edition of Patch 26.02 first, followed by
+Expansion 3.1.98 and, if used, Ford Challenge 0.8.40. The base patch also
 works on its own. Czech, Polish and Russian require their original language
 file and matching fontdata and fontbase files (.cz, .po or .ru) in FONTS.
 English is used if one of those pack files is missing. No registry writes.
@@ -23,10 +56,10 @@ on the GT70 and from 32 to 36.39 on the Focus. The Focus also gets
 equal off-road grip on both axles at 33.5. Front tyres, steering,
 suspension, engines and gearing stay unchanged.
 
-Close the game and run Installa-FR2-Espansione-DLL-3.1.95.exe in
+Close the game and run Installa-FR2-Espansione-DLL-3.1.98.exe in
 the extracted folder. Select the folder containing fr2.exe. Update
-directly from 3.1.93 and keep FR2-Backup-Expansion. Ford Challenge
-0.8.30 can stay installed. Update all LAN players to this release.
+directly from 3.1.95 and keep FR2-Backup-Expansion. Ford Challenge
+0.8.40 can stay installed. Update all LAN players to this release.
 
 Classic tachometers in 3.1.93
 
@@ -49,7 +82,7 @@ Drift time limit in 3.1.91
 
 Drift gives you 20% more time than 3.1.90 at every difficulty.
 In Ford Collection and Ford Challenge this applies to the whole run.
-In LAN and split-screen each lap gets the extra time. Install 3.1.95
+In LAN and split-screen each lap gets the extra time. Install 3.1.98
 on all LAN computers.
 
 Longer tracks still give you more time at the same difficulty and
@@ -90,7 +123,7 @@ the vehicle was not recorded. To transfer profile N, keep DriftN.dat,
 DriftCarsN.dat and OvertakeN.dat together in SAVEDATA\FR2Collection311.
 
 Existing Ford Challenge 0.8.25 users only need to update the expansion.
-For a new installation, install Patch 25.97, then Expansion 3.1.95 and
+For a new installation, install Patch 26.02, then Expansion 3.1.98 and
 optionally Ford Challenge 0.8.27.
 
 Multiplayer Drift
@@ -99,7 +132,7 @@ LAN and split-screen standings use the two original result columns
 for ranks, names and scores. DNF indicates a retirement. Players must
 complete every lap even when they miss a lap deadline.
 
-If Patch 25.97 is installed, update the expansion only. Use 3.1.95 on
+If Patch 25.97 is installed, update the expansion only. Use 3.1.98 on
 all LAN PCs. Scoring now compares movement against vehicle orientation.
 Start a slide at 6.5 degrees for 0.10 seconds or longer at about 33 km/h
 or above with at least 1.4 m/s of lateral speed. Maintain it at 4.5 degrees.
@@ -121,7 +154,7 @@ Update both packages before starting the game.
 Drift in LAN and split screen
 
 Close the game. Install Patch 25.97 for your edition, then Expansion
-3.1.95 in the same folder on every PC. Choose Drift after Relay.
+3.1.98 in the same folder on every PC. Choose Drift after Relay.
 The host selects laps and difficulty. Bots compete for points too.
 The timer resets each lap. A late lap scores zero and play continues.
 Highest total wins. Ties use lower total time, then lower player number.
@@ -148,7 +181,7 @@ Win both ways on all 30 circuits to earn the optional Drift cup.
 The overall trophy still requires the previous eleven cups.
 With Ford Challenge 0.8.25, win a Drift event in the career to unlock Drift.
 Close the game to upgrade
-from versions 3.1.87 through 3.1.93 using the 3.1.95 installer.
+from versions 3.1.87 through 3.1.93 using the 3.1.98 installer.
 
 Changes in 3.1.4
 
@@ -222,11 +255,11 @@ another race. No replay data is sent over LAN or saved to disk by this feature.
 
 Expansion 3.0.4 shows a single exhaust flash on a high-RPM upshift
 and up to three on a high-RPM lift while slowing down. The driver's PC
-sends the exhaust animation to the other players. Use 3.1.95 on all LAN
+sends the exhaust animation to the other players. Use 3.1.98 on all LAN
 PCs. AI exhaust timing is unchanged.
 
 Close the game. Update the base patch first if necessary. Launch
-Installa-FR2-Espansione-DLL-3.1.95.exe and select the folder with fr2.exe.
+Installa-FR2-Espansione-DLL-3.1.98.exe and select the folder with fr2.exe.
 From 3.1.91, 3.1.90, 3.1.89, 3.1.88 or 2.9.94 through 3.0.9, you can leave the Ford Racing 3 field empty. On a first
 install or when data needs updating, including upgrades from 2.8.9,
 select your local Ford Racing 3 folder containing DATA and SND.
@@ -450,7 +483,7 @@ separate sequence and favours different models on each lap. A driver
 uses the available deck before repeating a model. A two-car class still
 alternates. Single-paint models remain eligible in both settings.
 Each exchange distributes the available colours in shuffled order.
-Your ghost keeps its colour at handover. Use 3.1.95 on every LAN PC.
+Your ghost keeps its colour at handover. Use 3.1.98 on every LAN PC.
 
 Earlier versions
 
@@ -470,7 +503,7 @@ Same and Mixed. The replacement keeps its ghost's colour. In all modes
 the grid assigns random colours to AI cars and keeps human selections.
 Paints can repeat when drivers outnumber available colours. Large mixed
 grids can limit how many imported paint variants fit in the game cache.
-Single-colour models retain their only paint. Use 3.1.95 on all LAN
+Single-colour models retain their only paint. Use 3.1.98 on all LAN
 computers so everyone sees the same colours.
 
 In Relay, select Same to give all drivers the same model for each
@@ -494,7 +527,7 @@ FROM 2.8.9
 The 18 Turbo streaks are twice as long and move twice as fast as in
 2.8.8. The effect keeps its thickness and leaves the road centre clear
 in single player, LAN and split screen. Boost strength, duration and
-vehicle tuning are unchanged. Use 3.1.95 on all LAN computers.
+vehicle tuning are unchanged. Use 3.1.98 on all LAN computers.
 
 FROM 2.8.8
 
@@ -502,7 +535,7 @@ The dry pavement on five imported road courses no longer produces
 water spray in either direction. Streams still produce spray. Trees at
 two locations on Japan C now have wider visibility bounds and their
 leaf surfaces are visible from both sides. Vehicle tuning and grip
-are unchanged. Use 3.1.95 on all LAN computers.
+are unchanged. Use 3.1.98 on all LAN computers.
 
 FROM 2.8.7
 
@@ -614,7 +647,7 @@ gear, leaving a 500 rpm gap below the forced upshift.
 
 Relay draws replacements within the chosen class in single-player,
 split-screen and LAN. Mixed assigns distinct models when possible. Two-model classes alternate. The race uses at most 11 different
-models including starters. Use version 3.1.95 on every LAN computer.
+models including starters. Use version 3.1.98 on every LAN computer.
 
 Solo Relay requires at least two laps. On LAN the host selects laps. There is
 no vehicle change in a one-lap race. From lap four, each driver alternates
@@ -642,7 +675,7 @@ Internal module names can retain earlier version numbers.
 
 STEP 2   INSTALL THE OPTIONAL EXPANSION
 
-1. Run Installa-FR2-Espansione-DLL-3.1.95.exe.
+1. Run Installa-FR2-Espansione-DLL-3.1.98.exe.
 2. In the FR2 field, choose the same patched folder as in step 1.
    In the FR3 field, select the folder containing DATA and SND.
    Select the parent folder, not either subfolder.

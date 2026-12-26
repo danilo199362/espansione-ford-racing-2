@@ -10,7 +10,7 @@ static DWORD laps316;
 static float limit316;
 static void begin316(float meters,DWORD laps,DWORD bots,DWORD level){
  if(level<1||level>4)level=2;
- limit316=deadline383(meters,29.f,level);
+ limit316=driftClock398(meters,29.f,level);
  DWORD opt[]={laps,bots};
  laps316=baseEvent(221,opt)?laps:0;
  memset(drivers316,0,sizeof drivers316);

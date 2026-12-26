@@ -23,7 +23,7 @@ static void clock39(const char *track,float mph){
  float margin=fmaxf(-8.f,fminf(12.f,(length-3500.f)/125.f));
  float seconds=difficulty39==1?190.f:difficulty39==2?185.f:180.f;
  end19=ceilf((seconds+margin)*powf(43.f/avg39,.72f));
- char msg[128];snprintf(msg,sizeof msg,"Sorpasso %.0fm %.0fmph %.0fs level=%d target=%d AI=92%% player",length,mph,end19,difficulty39,goal39);report(msg);
+ char msg[128];snprintf(msg,sizeof msg,"Sorpasso %.0fm %.0fmph %.0fs level=%d target=%d AI=%d%% player",length,mph,end19,difficulty39,goal39,TRAFFIC_PACE_PERCENT);report(msg);
 }
 typedef struct {
  const wchar_t *passes,*total,*clean,*count,*notice,*loss;

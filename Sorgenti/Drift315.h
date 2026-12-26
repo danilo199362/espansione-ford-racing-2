@@ -11,6 +11,7 @@ typedef struct {
  float flash;
 } Drift315;
 static Drift315 drift315;
+static float soloMeters398;
 static const wchar_t *rules316(int versus){
  static const wchar_t *const text[]={
  L"REACH THE SCORE AND CROSS THE LINE BEFORE TIME RUNS OUT.",
@@ -86,14 +87,36 @@ static float deadline383(float meters,float pace,int level){
  unsigned cs390=(priorCs*11u+5u)/10u;
  return ((cs390*6u+2u)/5u)/100.f;
 }
+// Match the active track, never its donor, car category or UI language.
+// Imported layouts have F/R suffixes. The catalog also uses the bare ID.
+static int dirt398(const char *id){
+ if(!id)return 0;
+ int n=(!strncmp(id,"ALAS",4))?4:(!strncmp(id,"PAC",3)||!strncmp(id,"DES",3))?3:!strncmp(id,"JUNG",4)?4:0;
+ if(!n||id[n]<'A'||id[n]>'C')return 0;
+ char suffix=id[n+1];
+ return !suffix||((suffix=='F'||suffix=='R')&&!id[n+2]);
+}
+static float driftClock398(float meters,float pace,int level){
+ float standard=deadline383(meters,pace,level);
+ if(!dirt398(track18))return standard;
+ return level>=3?150.f:fmaxf(150.f,standard);
+}
+static int driftTarget398(float meters,int level){
+ float scale=fminf(1.7f,fmaxf(.45f,meters/3500.f));
+ if(!dirt398(track18))return 100*(int)roundf(60*level*scale);
+ // Keep Easy. Round the midpoint up to the nearest hundred on Medium.
+ int easy=(int)roundf(60*scale);
+ if(easy>99)easy=99;
+ return level==1?100*easy:level==2?100*((easy+100)/2):9900;
+}
 static void begin315(float meters,int level,float mph){
  drift315=(Drift315){.active=1,.mult=1};
  if(level<1||level>4)level=2;
  if(!(mph>=15&&mph<330))mph=130;
- float scale=fminf(1.7f,fmaxf(.45f,meters/3500.f));
- drift315.goal=100*(int)roundf(60*level*scale);
+ soloMeters398=meters;
+ drift315.goal=driftTarget398(meters,level);
  float pace=fminf(37,fmaxf(9,mph*.44704f*.52f));
- end19=deadline383(meters,pace,level);
+ end19=driftClock398(meters,pace,level);
  char msg[110];snprintf(msg,sizeof msg,"Drift %.0fm level=%d target=%d limit=%.2f s",meters,level,drift315.goal,end19);report(msg);
 }
 static void resetChain315(Drift315 *d){
